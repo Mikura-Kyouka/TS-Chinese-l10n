@@ -17,4 +17,4 @@ Build a Simplified Chinese localization for Tiberian Sun and Firestorm. Keep the
 
 ## Current checkpoint
 
-The resource builder supports one English Language.dll. Its 33 translated entries pass local readback. Verify dialog 226 in a separate game copy before expanding the menu translation.
+The resource builder supports one English Language.dll. Its 33 translated entries pass local readback. The 2.03 test copy loads the rebuilt DLL, but its animated base-game menu stays English. Investigate GMENU.MIX and compare a known dialog control separately. See DEVELOPMENT.md for the local COM manifest test.
