@@ -1,0 +1,8 @@
+/local/
+__pycache__/
+*.pyc
+*.dll
+*.exe
+*.mix
+*.vqa
+*.sav
