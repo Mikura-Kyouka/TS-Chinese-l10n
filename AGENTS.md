@@ -21,4 +21,4 @@ Use open fonts with verified redistribution rights for menu images, glyph atlase
 
 ## Current checkpoint
 
-Run `py -3 -m unittest -v` and build menu.py with the supported English archive. Both main menus use loose PCX overrides. Keep menu testing separate from experimental DLL work. The 33 DLL translations pass readback but Chinese was garbled in the dialog 180 probe. Next isolate bitmap font selection and byte handling. Restore the English DLL after diagnostic runs. See DEVELOPMENT.md for the local COM manifest test.
+Run `py -3 -m unittest -v` and build menu.py with the supported English archive. Both main menus use loose PCX overrides. Keep menu testing separate from experimental DLL work. The 33 DLL translations pass readback but Chinese was garbled in the dialog 180 probe. Run inspect_fonts.py to inspect the six bitmap font candidates. A loose-file glyph probe left @ visible. Confirm file selection before assigning font names. Restore the English DLL after diagnostic runs. See DEVELOPMENT.md for the local COM manifest test.

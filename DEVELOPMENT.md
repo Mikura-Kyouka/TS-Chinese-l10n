@@ -42,6 +42,12 @@ Loose PCX files changed the visible menus for both games. Base-game Skirmish, Ba
 
 For the independent skirmish probe, suffix candidate dialog labels with their numeric dialog IDs in a disposable DLL. ASCII B180 appeared for Bases, while Chinese characters next to the digits were garbled. Test dialog.180.32.1306 and dialog.180.33.1361 separately from menu images. Mission text remains unverified.
 
+## Bitmap font investigation
+
+Run `py -3 inspect_fonts.py "C:\Games\SUN"` to write grayscale contact sheets under local/atlases. Each PGM has 16 columns indexed by byte, with illustrative brightness rather than the game palette. The tested English archive yielded six candidates at offsets 704, 11344, 26624, 41424, 51232 and 78496. The first has 219 slots and the others have 255. Header matches alone can be spurious, including an overlapping match at 78482 with zero height.
+
+A loose-file probe targeting slot 64 in four candidate fonts left the @ marker visible in dialog 180. The mapping between these blocks, filenames and controls remains unconfirmed. Verify file selection before relying on replacement glyphs.
+
 ## Font provenance
 
 The unmodified SourceHanSansCN-Bold.otf version 2.005 comes from [Adobe](https://github.com/adobe-fonts/source-han-sans/tree/release/SubsetOTF/CN). Keep [SIL OFL 1.1](fonts/LICENSE.txt) alongside it when redistributing. The reserved font name is Source. The builder registers the face privately and checks the family and glyph coverage before drawing.
