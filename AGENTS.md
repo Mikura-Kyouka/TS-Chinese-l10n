@@ -15,6 +15,10 @@ Build a Simplified Chinese localization for Tiberian Sun and Firestorm. Keep the
 - Preserve UTF-8 text and resource IDs. Check translation context and format specifiers. Run the relevant commands in DEVELOPMENT.md before committing. Verify internal links and bilingual coverage for documentation edits.
 - Keep build validation separate from in-game observations. Record the game version, rendering conditions and remaining uncertainties. Never use the old trainer as the test launcher.
 
+## Fonts
+
+Use open fonts with verified redistribution rights for menu images, glyph atlases and subtitles. Keep the upstream license and copyright with each font. Document origin, version and modifications. Respect reserved font names when modifying fonts. Avoid silent system font fallback.
+
 ## Current checkpoint
 
 Run `py -3 -m unittest -v` and build menu.py with the supported English archive. Both main menus use loose PCX overrides. Keep menu testing separate from experimental DLL work. The 33 DLL translations pass readback but Chinese was garbled in the dialog 180 probe. Next isolate bitmap font selection and byte handling. Restore the English DLL after diagnostic runs. See DEVELOPMENT.md for the local COM manifest test.

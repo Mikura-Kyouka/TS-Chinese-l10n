@@ -1,5 +1,7 @@
 """Build loose Chinese menu PCX files from a known English GMENU.MIX."""
 import argparse
+import atexit
+from functools import lru_cache
 import configparser
 import ctypes as c
 import hashlib
@@ -56,8 +58,26 @@ def encode(rows):
     return bytes(buf)
 
 
+FONT = ROOT / "fonts" / "SourceHanSansCN-Bold.otf"
+FAMILY = "Source Han Sans CN"
+
+
+@lru_cache(maxsize=1)
+def load_font():
+    """Register the bundled face only in this process."""
+    g = c.WinDLL("gdi32")
+    data = FONT.read_bytes()
+    count = c.c_uint()
+    g.AddFontMemResourceEx.restype = c.c_void_p
+    handle = g.AddFontMemResourceEx(data, len(data), None, c.byref(count))
+    if not handle:
+        raise RuntimeError(f'Cannot load {FONT}')
+    atexit.register(g.RemoveFontMemResourceEx, c.c_void_p(handle))
+
+
 def mask(text, size, width, height):
     """Render white type on black at 3x, crop by ink and area-sample."""
+    load_font()
     g = c.WinDLL("gdi32")
     ptr = c.c_void_p
     for name in ("CreateCompatibleDC", "CreateDIBSection", "CreateFontW", "SelectObject"):
@@ -67,12 +87,20 @@ def mask(text, size, width, height):
     info = struct.pack("<IiiHH24x", 40, w, -h, 1, 32)
     bits = ptr()
     bmp = ptr(g.CreateDIBSection(dc, info, 0, c.byref(bits), None, 0))
-    font = ptr(g.CreateFontW(-size*3, 0, 0, 0, 700, 0, 0, 0, 134, 0, 0, 4, 0, "Microsoft YaHei"))
+    font = ptr(g.CreateFontW(-size*3, 0, 0, 0, 700, 0, 0, 0, 134, 0, 0, 4, 0, FAMILY))
     try:
         if not (dc and bmp and bits and font):
             raise RuntimeError("GDI allocation failed")
         g.SelectObject(dc, bmp)
         g.SelectObject(dc, font)
+        face = c.create_unicode_buffer(64)
+        g.GetTextFaceW(dc, len(face), face)
+        if face.value not in (FAMILY, "思源黑体 CN"):
+            raise RuntimeError(f"Unexpected font substitution: {face.value}")
+        glyphs = (c.c_ushort * len(text))()
+        result = g.GetGlyphIndicesW(dc, text, len(text), glyphs, 1)
+        if result != len(text) or 65535 in glyphs:
+            raise ValueError(f"Missing glyph in {text!r}")
         g.SetTextColor(dc, 0xffffff)
         g.SetBkMode(dc, 1)
         rect = (c.c_int*4)(0, 0, w, h)

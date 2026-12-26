@@ -36,11 +36,15 @@ The manifest declares the local COM class for this executable. No system registr
 With cnc-ddraw 7.1.0 windowed, 800 × 600 configured and ACP 936, selecting the base game showed the same English labels in both runs. The animated menu has separate LAN, Internet, Serial / Modem and Skirmish actions. Dialog 226 alone does not describe that layout.
 ## Image menus and dialog probe
 
-The supported English GMENU.MIX has SHA-256 `52ffd2e6c92799576dbb78857885e75d45723c8fcf7de8001e72908a8750e728`. The builder reads the embedded NewMenu.INI and three background PCX files at offsets tied to this digest. Edit menu.zh-CN.json to change labels. Windows GDI renders Microsoft YaHei at triple size before downsampling. Each state uses the original origin and image dimensions, which can differ from its clickable rectangle. All 44 RGB files must round-trip before output. Keep local/menu private because the generated images include game artwork.
+The supported English GMENU.MIX has SHA-256 `52ffd2e6c92799576dbb78857885e75d45723c8fcf7de8001e72908a8750e728`. The builder reads the embedded NewMenu.INI and three background PCX files at offsets tied to this digest. Edit menu.zh-CN.json to change labels. Windows GDI renders Source Han Sans CN Bold at triple size before downsampling. Each state uses the original origin and image dimensions, which can differ from its clickable rectangle. All 44 RGB files must round-trip before output. Keep local/menu private because the generated images include game artwork.
 
 Loose PCX files changed the visible menus for both games. Base-game Skirmish, Back and Firestorm Exit responded. The transition briefly showed the original English Exit. Disabled states were checked by file round trip only.
 
 For the independent skirmish probe, suffix candidate dialog labels with their numeric dialog IDs in a disposable DLL. ASCII B180 appeared for Bases, while Chinese characters next to the digits were garbled. Test dialog.180.32.1306 and dialog.180.33.1361 separately from menu images. Mission text remains unverified.
+
+## Font provenance
+
+The unmodified SourceHanSansCN-Bold.otf version 2.005 comes from [Adobe](https://github.com/adobe-fonts/source-han-sans/tree/release/SubsetOTF/CN). Keep [SIL OFL 1.1](fonts/LICENSE.txt) alongside it when redistributing. The reserved font name is Source. The builder registers the face privately and checks the family and glyph coverage before drawing.
 
 ## Video
 

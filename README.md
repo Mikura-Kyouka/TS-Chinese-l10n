@@ -8,7 +8,9 @@ The Chinese main menus work in our English 2.03 test copy of both games. The tra
 
 ## Try the menu preview
 
-1. Make a separate working copy of the English game. On Windows with Python 3.10+ and Microsoft YaHei installed, open PowerShell in this project and run the command below with your copy’s path.
+The builder loads the bundled Source Han Sans CN Bold privately. No font installation is needed. [Font license](fonts/LICENSE.txt)
+
+1. Make a separate working copy of the English game. On Windows with Python 3.10+ installed, open PowerShell in this project and run the command below with your copy’s path.
 2. Copy the 44 PCX files from `local/menu` next to the copy’s Game.exe. Stop if files would be overwritten. Keep the original Language.dll and GMENU.MIX.
 3. Launch the copy and select either game. To undo, remove only the files you added or use the original installation.
 
