@@ -8,6 +8,7 @@ import hashlib
 import json
 from pathlib import Path
 import struct
+import zlib
 
 ROOT = Path(__file__).resolve().parent
 DIGEST = "52ffd2e6c92799576dbb78857885e75d45723c8fcf7de8001e72908a8750e728"
@@ -144,6 +145,28 @@ def draw(rows, label, color, back):
                                    for v, c in zip(rows[y][x], color))
 
 
+def mix_id(name):
+    """Westwood TS filename CRC with the final partial word padded."""
+    raw = name.upper().encode("ascii")
+    tail = len(raw) % 4
+    if tail:
+        raw += bytes([tail]) + bytes([raw[-tail]]) * (3-tail)
+    return zlib.crc32(raw)
+
+
+def pack_mix(files):
+    entries = sorted(((mix_id(name), data) for name, data in files.items()),
+                     key=lambda entry: entry[0] ^ 0x80000000)
+    if len({key for key, _ in entries}) != len(entries):
+        raise ValueError("Duplicate MIX identifier")
+    index = bytearray()
+    body = bytearray()
+    for key, data in entries:
+        index.extend(struct.pack("<III", key, len(body), len(data)))
+        body.extend(data)
+    return struct.pack("<IHI", 0, len(entries), len(body)) + index + body
+
+
 def build(game):
     data = (game/"GMENU.MIX").read_bytes()
     if hashlib.sha256(data).hexdigest() != DIGEST:
@@ -182,6 +205,9 @@ def build(game):
         raise ValueError(f"Expected 44 button states, got {count}")
     for name, payload in files.items():
         (out/name).write_bytes(payload)
+    package = out.parent / "expand99.mix"
+    package.write_bytes(pack_mix(files))
+    print(f"Built {package}")
     print(f"Verified {count} PCX files in {out}")
 
 

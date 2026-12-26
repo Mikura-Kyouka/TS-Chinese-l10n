@@ -11,7 +11,7 @@
 构建工具仅在运行时加载随附的思源黑体 CN 粗体，无需安装字体。[字体许可](fonts/LICENSE.txt)
 
 1. 单独复制一份能正常运行的英文游戏。在装有 Python 3.10 或更新版本的 Windows 上，从项目目录打开 PowerShell，将下方命令中的路径改为游戏副本目录后运行。
-2. 把 `local/menu` 中的 44 个 PCX 文件复制到副本的 Game.exe 旁边。遇到同名文件请停止，不要覆盖。保留原有的 Language.dll 和 GMENU.MIX。
+2. 只把 `local/expand99.mix`复制到副本的 Game.exe 旁边。遇到同名文件请停止，不要覆盖。保留原有的 Language.dll 和 GMENU.MIX。
 3. 启动副本，任选本体或资料片。要撤销，请只移除本次添加的文件，或直接启动原安装。
 
 ```powershell

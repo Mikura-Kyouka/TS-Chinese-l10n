@@ -1,9 +1,24 @@
+import struct
 import unittest
+from menu import mix_id, pack_mix
 
 from menu import decode, encode, mask
 
 
 class MenuTests(unittest.TestCase):
+    def test_mix_layout(self):
+        files = {"TB02LM-G.PCX": b"gray", "TB01NC.PCX": b"cyan"}
+        data = pack_mix(files)
+        self.assertEqual(struct.unpack_from("<IHI", data), (0, 2, 8))
+        self.assertEqual(struct.unpack_from("<III", data, 10), (0xe199bf5e, 0, 4))
+        self.assertEqual(struct.unpack_from("<III", data, 22), (0x3a020f49, 4, 4))
+        self.assertEqual(data[34:], b"cyangray")
+        self.assertEqual(mix_id("tb01nc.pcx"), 0xe199bf5e)
+
+    def test_duplicate_identifier(self):
+        with self.assertRaises(ValueError):
+            pack_mix({"a": b"a", "A": b"b"})
+
     def test_rgb_planes_and_run_limits(self):
         for width in (1, 63, 64, 97, 140, 151, 312):
             rows = [[(i % 256, 192, 255) for i in range(width)],

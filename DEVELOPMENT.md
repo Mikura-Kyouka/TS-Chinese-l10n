@@ -54,6 +54,12 @@ Visual inspection of slots 63 through 66 in all six decoded blocks showed the ex
 
 Editing the main archive in place in the test copy and two experimental expansion packages each produced an initialization error. The experiments did not isolate archive loading from font validity. Restore the English archive and DLL, remove experimental overrides and verify startup between experiments. A future test should establish a positive control for package loading before testing fonts.
 
+## Menu package
+
+The 44 generated PCX files are also packed into local/expand99.mix. Entries use uppercase filename CRCs sorted as signed 32-bit integers. The unsigned order left the selector in English. Test without loose PCX overrides. A package with only the highlighted Exit image under its normal name showed white text even away from the cursor. The complete package displayed Chinese in both games. Keep this locally generated archive out of source control.
+
+A separate single-entry test using the unchanged font block at 41424 under 6POINT.FNT failed during initialization. The correct mapping is still unknown.
+
 ## Font provenance
 
 The unmodified SourceHanSansCN-Bold.otf version 2.005 comes from [Adobe](https://github.com/adobe-fonts/source-han-sans/tree/release/SubsetOTF/CN). Keep [SIL OFL 1.1](fonts/LICENSE.txt) alongside it when redistributing. The reserved font name is Source. The builder registers the face privately and checks the family and glyph coverage before drawing.
