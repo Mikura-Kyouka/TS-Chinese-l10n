@@ -48,6 +48,12 @@ Run `py -3 inspect_fonts.py "C:\Games\SUN"` to write grayscale contact sheets un
 
 A loose-file probe targeting slot 64 in four candidate fonts left the @ marker visible in dialog 180. The mapping between these blocks, filenames and controls remains unconfirmed. Verify file selection before relying on replacement glyphs.
 
+### Follow-up controls
+
+Visual inspection of slots 63 through 66 in all six decoded blocks showed the expected question mark, at sign, A and B. In the disposable 2.03 copy, redirecting slot 64 to a different digit in each of six loose FNT files left the repeated @ labels visible in the skirmish dialog. This result does not identify a renderer or prove that the files were opened.
+
+Editing the main archive in place in the test copy and two experimental expansion packages each produced an initialization error. The experiments did not isolate archive loading from font validity. Restore the English archive and DLL, remove experimental overrides and verify startup between experiments. A future test should establish a positive control for package loading before testing fonts.
+
 ## Font provenance
 
 The unmodified SourceHanSansCN-Bold.otf version 2.005 comes from [Adobe](https://github.com/adobe-fonts/source-han-sans/tree/release/SubsetOTF/CN). Keep [SIL OFL 1.1](fonts/LICENSE.txt) alongside it when redistributing. The reserved font name is Source. The builder registers the face privately and checks the family and glyph coverage before drawing.

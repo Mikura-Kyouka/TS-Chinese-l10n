@@ -6,6 +6,8 @@ import struct
 
 
 def inspect_font(data, start):
+    if start < 0 or start + 20 > len(data):
+        raise ValueError("Truncated font header")
     size, version, info, offsets, widths, pixels, heights = struct.unpack_from("<7H", data, start)
     count = heights - widths
     if not (version == 2 and info == 14 and offsets == 20 and 0 < count <= 256
