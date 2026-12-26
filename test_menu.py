@@ -1,0 +1,29 @@
+import unittest
+
+from menu import decode, encode, mask
+
+
+class MenuTests(unittest.TestCase):
+    def test_rgb_planes_and_run_limits(self):
+        for width in (1, 63, 64, 97, 140, 151, 312):
+            rows = [[(i % 256, 192, 255) for i in range(width)],
+                    [(0, 0, 0)] * width]
+            self.assertEqual(decode(encode(rows)), rows)
+
+    def test_reject_wrong_format(self):
+        with self.assertRaises(ValueError):
+            decode(bytes(128))
+
+    def test_chinese_ink(self):
+        a = mask("开始战役", 20, 312, 30)
+        b = mask("载入任务", 20, 312, 30)
+        self.assertNotEqual(a, b)
+        self.assertGreater(len(a), 12)
+
+    def test_reject_clipping(self):
+        with self.assertRaises(ValueError):
+            mask("开始战役" * 5, 20, 140, 25)
+
+
+if __name__ == "__main__":
+    unittest.main()

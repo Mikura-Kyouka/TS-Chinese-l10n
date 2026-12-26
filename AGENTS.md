@@ -17,4 +17,4 @@ Build a Simplified Chinese localization for Tiberian Sun and Firestorm. Keep the
 
 ## Current checkpoint
 
-The resource builder supports one English Language.dll. Its 33 translated entries pass local readback. The 2.03 test copy loads the rebuilt DLL, but its animated base-game menu stays English. Investigate GMENU.MIX and compare a known dialog control separately. See DEVELOPMENT.md for the local COM manifest test.
+Run `py -3 -m unittest -v` and build menu.py with the supported English archive. Both main menus use loose PCX overrides. Keep menu testing separate from experimental DLL work. The 33 DLL translations pass readback but Chinese was garbled in the dialog 180 probe. Next isolate bitmap font selection and byte handling. Restore the English DLL after diagnostic runs. See DEVELOPMENT.md for the local COM manifest test.

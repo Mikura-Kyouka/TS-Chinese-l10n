@@ -1,8 +1,10 @@
 # Development and testing
 
-Use Windows and Python 3.10 or later. Both scripts use the standard library. Run from the repository root with the path to an English installation.
+Use Windows and Python 3.10 or later. All scripts use the standard library. Run from the repository root with the path to an English installation.
 
 ```powershell
+py -3 -m unittest -v
+py -3 menu.py "C:\Games\SUN"
 py -3 ts_l10n.py "C:\Games\SUN"
 py -3 video_index.py "C:\Games\SUN"
 ```
@@ -31,7 +33,14 @@ A stale 32-bit COM registration pointed at a missing Blowfish.dll from another g
 
 The manifest declares the local COM class for this executable. No system registration or security setting was changed. Both English and localized runs reached the menu. The localized process loaded BLOWFISH.DLL, Language.dll and ddraw.dll from the copy.
 
-With cnc-ddraw 7.1.0 windowed, 800 × 600 configured and ACP 936, selecting the base game showed the same English labels in both runs. The animated menu has separate LAN, Internet, Serial / Modem and Skirmish actions. Dialog 226 alone does not describe that layout. Compare GMENU.MIX artwork and test a visible dialog control before drawing conclusions about font support. Firestorm menus and mission text remain unverified.
+With cnc-ddraw 7.1.0 windowed, 800 × 600 configured and ACP 936, selecting the base game showed the same English labels in both runs. The animated menu has separate LAN, Internet, Serial / Modem and Skirmish actions. Dialog 226 alone does not describe that layout.
+## Image menus and dialog probe
+
+The supported English GMENU.MIX has SHA-256 `52ffd2e6c92799576dbb78857885e75d45723c8fcf7de8001e72908a8750e728`. The builder reads the embedded NewMenu.INI and three background PCX files at offsets tied to this digest. Edit menu.zh-CN.json to change labels. Windows GDI renders Microsoft YaHei at triple size before downsampling. Each state uses the original origin and image dimensions, which can differ from its clickable rectangle. All 44 RGB files must round-trip before output. Keep local/menu private because the generated images include game artwork.
+
+Loose PCX files changed the visible menus for both games. Base-game Skirmish, Back and Firestorm Exit responded. The transition briefly showed the original English Exit. Disabled states were checked by file round trip only.
+
+For the independent skirmish probe, suffix candidate dialog labels with their numeric dialog IDs in a disposable DLL. ASCII B180 appeared for Bases, while Chinese characters next to the digits were garbled. Test dialog.180.32.1306 and dialog.180.33.1361 separately from menu images. Mission text remains unverified.
 
 ## Video
 
