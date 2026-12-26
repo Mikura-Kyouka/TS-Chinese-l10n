@@ -1,31 +1,11 @@
-# 泰伯利亚之日简体中文补丁实验
+# Tiberian Sun and Firestorm · Simplified Chinese patch
 
-先验证原版引擎能否显示中文。当前只处理一个版本的 Language.dll，未在游戏内验证。不会运行游戏、启动器或改写安装目录。
+[简体中文](README.zh-CN.md)
 
-## 在 Windows 上构建
+This project is in development. There is no installable release yet. Keep your original game files unchanged.
 
-需要 Python 3.10 或更新版本，无第三方依赖。将下方路径改成自己的游戏目录，在仓库根目录运行。
+The first test build contains 33 translated entries, including main menu, multiplayer and pause menu labels. Resource checks pass. In-game Chinese rendering is still under evaluation. Campaign translation and video subtitles are not included.
 
-```powershell
-py -3 ts_l10n.py "D:\CnC Games\SUN"
-py -3 video_index.py "D:\CnC Games\SUN"
-```
+If you test a build, use a separate copy of the English game. Report the game version, screen resolution, menu and a screenshot of any missing, garbled or clipped text. Return to your original copy to resume normal play.
 
-支持的 Language.dll SHA-256 为 ab40933f572103663900afb4a1d93ca31d8dcf05752a612ca2e6e4c0ebe660e6。工具按此版本的美式英语资源布局写入。遇到其他版本先核对语言、控件顺序和文本，避免译文错位。
-
-- local/en.json 是从本机导出的英文表。对照键名编辑 UTF-8 的 zh-CN.json，再构建即可。dialog 键依次为对话框 ID、控件序号、控件 ID，string 键为字符串编号。
-- local/Language.dll 是本地测试副本。构建时检查 GBK 可编码性和常见格式符，回读所有文字，并将原文代回重建的资源块做逐字节比对。
-- local/*-video.csv 按 WVQA 文件头扫描影片包和独立影片，包含字节偏移、帧数、帧率、估算秒数和 SHA-256。可能有重复片段，不能从偏移推断任务名。哈希相同可确认片段相同，哈希不同需另行核对画面和时间线。
-
-## 首轮实机验证
-
-1. 复制一份能独立启动的英文游戏用于测试，先记录英文菜单截图。把生成的 Language.dll 放进测试副本，保留原安装。不要叠加旧汉化启动器。
-2. 检查主菜单“开始战役”、多人菜单“遭遇战”、任务暂停菜单“查看简报”。分别记录正常、悬停、按下时的字形、居中和截断。再检查字符串表中的“任务完成”。
-3. 如果仍显示英文，先确认载入的资源路径及是否有图片覆盖。若显示问号、乱码或方框，分别检查代码页、双字节处理和字库。主菜单 226 的六个按钮均为 BS_OWNERDRAW，模板字体不一定控制最终显示。测试完删除测试副本即可恢复原有使用方式。
-
-## 后续计划
-
-- 菜单先验证绘字路径，再选可再分发的简体中文字体。以同一组截图比较不同字号、描边和缩放。
-- 剧情、任务提示、单位名称分表管理，记录阵营、关卡、上下文和术语。资源表条数不代表全游戏翻译进度。
-- 字幕从无字幕片源开始，先选一段对白做独立时间轴。建议按影片帧号校对，按最终输出分辨率绘字，比较单行和双行的清晰度。尚未实现游戏内字幕播放。
-- 公开仓库只纳入自写工具、文档和有权发布的译文。local/ 是本地构建目录。发布前确定代码及译文许可，检查待提交文件，不包含游戏文件或旧版汉化。
+[Developer guide](DEVELOPMENT.md)
