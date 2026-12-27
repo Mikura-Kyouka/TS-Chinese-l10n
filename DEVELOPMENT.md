@@ -70,6 +70,22 @@ This preview maps 62 distinct glyphs in 22 labels to byte slots 176–247. Slot 
 
 Both 2.03 games showed green Chinese skirmish labels with cnc-ddraw in windowed mode. Cancel returned to the menu. Small strokes remain hard to inspect at reduced scale. The map name and color values remained English. No match was started.
 
+## Dialog glyph budget
+
+The general catalog has 120 verified resource entries. These translations have passed write/read checks only. The 22 labels in skirmish.zh-CN.json are a separate experiment. Counts below use distinct Unicode characters including punctuation, before padding. Each row includes dialog 180 and only the listed additions.
+
+| Additional dialogs | Labels including 180 | Slots required |
+| --- | ---: | ---: |
+| None | 22 | 62 |
+| Campaign selection (148) | 27 | 64 |
+| Pause (181) | 29 | 81 |
+| Pause, abort, load, save and delete (181–183, 692, 693) | 51 | 90 |
+| Previous group plus campaign selection (148) | 56 | 92 |
+| Settings (126, 213, 214, 216, 245, 3003) | 74 | 110 |
+| All groups above plus in-game audio (184) | 116 | 144 |
+
+The current 72-slot experiment could fit dialog 148 alongside skirmish. Its actual renderer still needs verification. Do not truncate translations to fit. Test a scalable renderer with text measurement and drawing using the same glyph advances before targeting all groups. Keep dynamic player input and save names out of the remapped label set.
+
 ## Font provenance
 
 The unmodified SourceHanSansCN-Bold.otf version 2.005 comes from [Adobe](https://github.com/adobe-fonts/source-han-sans/tree/release/SubsetOTF/CN). Keep [SIL OFL 1.1](fonts/LICENSE.txt) alongside it when redistributing. The reserved font name is Source. The builder registers the face privately and checks the family and glyph coverage before drawing.
