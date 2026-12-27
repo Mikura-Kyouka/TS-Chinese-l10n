@@ -12,7 +12,7 @@ This unofficial project is a work in progress. **Only the main menu preview is r
 | --- | --- |
 | Main menus | Tested in both games on English 2.03. “Exit” may briefly appear in English during transitions. |
 | Dialogs | A separate experiment displayed Chinese campaign selection and skirmish controls in both games. Difficulty values were tested in Firestorm. Pause, load, save, delete and abort controls were inspected in a base-game Nod mission. No saves were written or deleted. |
-| Campaign text | Drafts cover 57 map titles, 56 briefings and 126 objectives. A separate experiment showed Chinese briefings with progressive reveal in the first GDI and Nod missions of the base game. It preserves ASCII but can affect other extended characters. The menu preview excludes this experiment. |
+| Campaign text | Drafts cover 57 map titles, 56 briefings and 126 objectives. A separate experiment showed Chinese briefings with progressive reveal in both base-game opening missions and the first Firestorm GDI mission. It preserves ASCII but can affect other extended characters. The menu preview excludes this experiment. |
 | Video subtitles | Video indexing only. No Chinese subtitle playback yet. |
 
 The dialog experiment requires Windows code page 936 and can garble other text. Campaign names, map names and color values remain in English. The menu preview does not install the experimental DLL, dialog fonts or campaign text.

@@ -15,9 +15,11 @@ WIDTH, HEIGHT = 640, 400
 LEFT, TOP, BOTTOM = 110, 60, 340
 PITCH = 20
 BODY = WIDTH - 2*LEFT
+TERMS = json.loads((ROOT/"terminology.zh-CN.json").read_text("utf8"))
+PROTECTED = "|".join(re.escape(t) for t in sorted(TERMS.values(), key=len, reverse=True))
 TOKEN = re.compile(
     r'(?:“[^”]{1,10}”|“*(?:特拉托斯|乌玛贡|奥克萨娜|杰克·麦克尼尔|麦克尼尔|布德罗|哈桑|凯恩|维加|所罗门|'
-    r'科迪亚克号|费城号|蒙托克号|塔西佗|泰伯利亚|猛犸二型|女妖战机|生化突击队员|'
+    rf'科迪亚克号|费城号|蒙托克号|塔西佗|泰伯利亚|{PROTECTED}|女妖战机|'
     r'变色龙间谍|幽灵追踪者|奥卡运输机|基地车|火风暴|[0-9]+ [座名处个]|[A-Za-z0-9]+|.))'
     r'[，、：！。”…·]*'
 )

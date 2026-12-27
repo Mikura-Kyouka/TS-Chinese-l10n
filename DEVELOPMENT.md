@@ -96,13 +96,15 @@ The earlier 68-glyph build displayed the campaign selector title and controls in
 
 ## Campaign text
 
+Use [the terminology list](terminology.zh-CN.json) across titles, paragraphs and DLL summaries. The wrapper protects longer matches first. Keep Cyborg Commando distinct from bio-toxin references.
+
 Run `py -3 missions.py "C:\Games\SUN"` to build local/missions.json for review. It joins the original map title, Chinese title, actual briefing reference and ordered English lines. Track Chinese titles in mission-titles.zh-CN.json and translated paragraphs in briefings.zh-CN.json. Keep the extracted English text local. Neither catalog is installed by the menu builder. Original single and double @ markers remain in the English lines. Chinese paragraphs are keyed by briefing reference, independent of physical line wrapping. The review index exposes them as zh_paragraphs. Base-game GDI covers 19 sections, 20 maps and 42 numbered objectives. GDI9B has two objectives with no @@ separator between them. GDI10B explicitly requires destroying the factory even though the shorter string 784 ends at recording its location.
 
 Base-game Nod covers 19 sections and 39 numbered objectives. NOD4A uses Object One for the first heading. NOD11A includes a second paragraph warning against detection. NOD10A calls the infiltration target a radar facility in the introduction and a communications center in the first objective. Verify the building in game before harmonizing those terms.
 
 Firestorm adds 18 sections and 45 numbered objectives for a total of 56 sections and 126 objectives. Its headings use ordinal words before Objective. Keep the faction-specific transmission ending on its own line before the objectives. Do not infer boundaries from the number of @ signs. FSNOD01 has three before its last objective, while FSGDI08 has one.
 
-The current text uses 870 distinct non-ASCII characters including punctuation. Ten individual sections exceed even the full 103-slot dialog budget. FSNOD03 uses 118. These are text counts, not evidence that briefing body text uses the dialog renderer. After building the mission index, run py -3 briefing_preview.py "C:\Games\SUN". Keep local/briefings/*.png private. Each proof uses the original indexed PCX from the corresponding SIDECD archive. The PCX bytes match those in the respective E01SCD archive. The Nod backdrop visually matches the NOD1A restatement screen. This does not establish runtime archive precedence.
+The current text uses 872 distinct non-ASCII characters including punctuation. Ten individual sections exceed even the full 103-slot dialog budget. FSNOD03 uses 118. These are text counts, not evidence that briefing body text uses the dialog renderer. After building the mission index, run py -3 briefing_preview.py "C:\Games\SUN". Keep local/briefings/*.png private. Each proof uses the original indexed PCX from the corresponding SIDECD archive. The PCX bytes match those in the respective E01SCD archive. The Nod backdrop visually matches the NOD1A restatement screen. This does not establish runtime archive precedence.
 
 ### Briefing text path
 
@@ -126,7 +128,7 @@ Run `py -3 briefing_probe.py "C:\Games\SUN" --bank` to build 56 independent test
 
 Each pair has a campaign INI and ecache99.mix. The builder checks the frame pixels, parses the INI again and allows at most 14 rows at 20 px with 20 px of horizontal padding. FSGDI08 reaches the 400 px text limit. NOD11A, FSNOD03 and FSNOD06 reach 14 rows. Numbered INI lines and compact paragraph gaps require in-game verification. All sections use extended slots only. FSGDI03 uses 112 and FSNOD03 uses all 118. The builder rejects overflow and checks that the ASCII frame headers and all original pixel data remain unchanged. Other extended characters may still be affected.
 
-These pairs passed offline checks only. Verify the MISSION1.INI filename and Firestorm resource priority before relying on either. Test the per-row format in GDI1A first. Automatic selection and restoration of shared glyphs remain unresolved.
+On windowed English Firestorm 2.03 with cnc-ddraw, ACP 936, the menu archive and the English DLL, the FSGDI01 pair loaded loose MISSION1.INI and ecache99.mix. Restate Briefing showed progressive green Chinese text, the transmission ending and both objectives clear of the native button. Resume Mission returned to gameplay. Other isolated pairs still need runtime checks. Automatic selection and restoration of shared glyphs remain unresolved.
 
 ## Font provenance
 
