@@ -57,6 +57,8 @@ def validate_briefing(lines, paragraphs):
     ordinals = dict(zip(("One", "Two", "Three", "Four", "Five"), "一二三四五"))
     # NOD4A spells the first heading "Object One".
     source = source.replace("Object One:", "Objective One:")
+    for ordinal, number in zip(("First", "Second", "Third", "Fourth", "Fifth"), ordinals):
+        source = source.replace(f"{ordinal} Objective:", f"Objective {number}:")
     objectives = re.findall(r"Objective (\w+):", source)
     expected = [ordinals[n] for n in objectives]
     actual = [p[2] for p in paragraphs if re.match(r"^目标.：\S", p)]
@@ -64,24 +66,30 @@ def validate_briefing(lines, paragraphs):
         raise ValueError(f"Objective mismatch: {actual} vs {expected}")
     # GDI9B separates its two objectives by a physical newline alone.
     intro = source.split("Objective One:", 1)[0].strip().strip("@")
-    if len(paragraphs) != len(intro.split("@@")) + len(expected):
+    intro_count = len(intro.split("@@"))
+    for ending, translation in (("END TRANSMISSION.", "传输结束。"),
+                                ("DATA LINK CLOSED.", "数据链路已关闭。")):
+        if intro.endswith(ending):
+            if paragraphs[intro_count:intro_count+1] != [translation]:
+                raise ValueError("Missing or incorrect transmission ending")
+            intro_count += 1
+    if len(paragraphs) != intro_count + len(expected):
         raise ValueError("Paragraph count mismatch")
     if any(not p.startswith("目标") for p in paragraphs[len(paragraphs)-len(expected):]):
         raise ValueError("Objectives must follow the briefing")
 
 
-def attach_briefings(records, translations, prefix=("GDI", "NOD")):
-    expected = {r["briefing"] for r in records.values() if r["briefing"].startswith(prefix)}
+def attach_briefings(records, translations):
+    expected = {r["briefing"] for r in records.values()}
     if translations.keys() != expected:
         raise ValueError(f"Briefing mismatch: {translations.keys() ^ expected}")
     for record in records.values():
         ref = record["briefing"]
-        if ref in translations:
-            try:
-                validate_briefing(record["lines"], translations[ref])
-            except ValueError as e:
-                raise ValueError(f"{ref}: {e}") from e
-            record["zh_paragraphs"] = translations[ref]
+        try:
+            validate_briefing(record["lines"], translations[ref])
+        except ValueError as e:
+            raise ValueError(f"{ref}: {e}") from e
+        record["zh_paragraphs"] = translations[ref]
 
 
 def generate(game):
@@ -115,6 +123,11 @@ def generate(game):
     count = len({item["briefing"] for item in result.values()})
     print(f"{len(result)} maps and {count} briefing sections in {out}")
     print(f"{len(translations)} localized briefing sections")
+    glyphs = {ref: {c for p in paragraphs for c in p if not c.isascii()}
+              for ref, paragraphs in translations.items()}
+    largest = max(glyphs, key=lambda ref: len(glyphs[ref]))
+    print(f"{len(set().union(*glyphs.values()))} distinct non-ASCII characters, "
+          f"peak {len(glyphs[largest])} in {largest}")
 
 
 if __name__ == "__main__":

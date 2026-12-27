@@ -92,6 +92,10 @@ Run `py -3 missions.py "C:\Games\SUN"` to build local/missions.json for review. 
 
 Base-game Nod covers 19 sections and 39 numbered objectives. NOD4A uses Object One for the first heading. NOD11A includes a second paragraph warning against detection. NOD10A calls the infiltration target a radar facility in the introduction and a communications center in the first objective. Verify the building in game before harmonizing those terms.
 
+Firestorm adds 18 sections and 45 numbered objectives for a total of 56 sections and 126 objectives. Its headings use ordinal words before Objective. Keep the faction-specific transmission ending on its own line before the objectives. Do not infer boundaries from the number of @ signs. FSNOD01 has three before its last objective, while FSGDI08 has one.
+
+The current text uses 871 distinct non-ASCII characters including punctuation. Ten individual sections exceed even the full 103-slot dialog budget. FSNOD03 alone uses 144. These are text counts, not evidence that briefing body text uses the dialog renderer. Compare a separate layout prototype against the NOD1A briefing screen, reserving room for the resume button. Check FSNOD03 for overflow and page breaks.
+
 The 39 base game map records and 18 Firestorm records reference 56 distinct briefing sections. GDI5C.MAP shares GDI5B with GDI5B.MAP. Do not infer a mission from its position in the list. Language.dll strings 768–804 contain short summaries and generic objectives, separate from full mission briefings. For instance, GDI1A describes construction objectives that are absent from the short generic string. Never feed these paragraphs into the fixed dialog atlas.
 
 ## Font provenance

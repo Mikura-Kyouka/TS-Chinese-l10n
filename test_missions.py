@@ -3,6 +3,20 @@ from missions import attach_briefings, parse, validate_briefing
 
 
 class MissionTests(unittest.TestCase):
+    def test_firestorm_transmission(self):
+        for source, ending in (("END TRANSMISSION.", "传输结束。"),
+                               ("DATA LINK CLOSED.", "数据链路已关闭。")):
+            lines = ["Intro@@", "Warning.@", source + "@@", "First Objective: Find.@",
+                     "Second Objective: Destroy.@@@", "Third Objective: Leave.@"]
+            valid = ["简报", "警告", ending, "目标一：找到。", "目标二：摧毁。", "目标三：撤离。"]
+            validate_briefing(lines, valid)
+            for bad in [valid[:-1], valid[:2] + ["结束。"] + valid[3:],
+                        valid[:3] + valid[3:][::-1]]:
+                with self.assertRaises(ValueError):
+                    validate_briefing(lines, bad)
+        with self.assertRaises(ValueError):
+            attach_briefings({"A.MAP": {"briefing": "FSNOD01"}}, {})
+
     def test_nod_heading_and_warning(self):
         lines = ["Intro@@", "@Warning@@", "Object One: Find.@",
                  "Objective Two: Destroy."]
