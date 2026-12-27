@@ -6,7 +6,15 @@ Run `py -3 campaigns.py ../SUN` on ACP 936. Keep local/campaigns private. Test B
 
 The earlier atlas encoding passed byte checks but produced unrelated characters in the list. Plain GBK displayed all four titles without clipping in native 800 × 600 cnc-ddraw screenshots on English 2.03, ACP 936. Use the configured renderer screenshot key in the disposable copy and keep captures local. The scaled desktop view obscured the error. This test does not identify the font or establish support on other code pages.
 
-Both base campaigns entered their respective opening battlefields. Firestorm Nod opened Operation Reboot. Firestorm GDI previously opened the Kodiak mission with the old title encoding and has not been relaunched with the new one. The Firestorm Nod save dialog showed 空位 after switching string.166 to native text. Save was cancelled. Skirmish controls appeared in Chinese in the same session. The default mission name remained English. SUN.INI showed no current mission during the earlier GDI test or after exit.
+Both base campaigns entered their respective opening battlefields. Firestorm Nod opened Operation Reboot. Firestorm GDI previously opened the Kodiak mission with the old title encoding and has not been relaunched with the new one. The Firestorm Nod save dialog showed 空位 after switching string.166 to native text. Save was cancelled. Skirmish controls appeared in Chinese in the same session. The selector alone left the default mission name in English. SUN.INI showed no current mission during the earlier GDI test or after exit.
+
+## Default save names
+
+Run `py -3 missions.py ../SUN --titles` to build local/mission-titles/MISSION.INI and MISSION1.INI. These private files contain original game text. The builder replaces only Name in map sections with GBK and verifies all 57 names. Preserve the separate titles of maps sharing a briefing. Use an unmodified disposable copy with no conflicting mission overrides.
+
+With the campaign preview and both title files on English 2.03, windowed cnc-ddraw, ACP 936, native 800 × 600 captures showed 增援凤凰基地 for GDI1A and Nod 01：重启行动 for FSNOD01 in the save edit field. Both saves were cancelled. Save persistence, loading and other missions remain unverified. Battlefield messages remained English.
+
+The --combined briefing build now includes titles in the same INI. Do not overwrite it with a title-only file. GDI1A and FSNOD01 combined builds matched all 57 title records and the corresponding isolated briefing data offline. Retest both together in game.
 
 ## Contributing
 

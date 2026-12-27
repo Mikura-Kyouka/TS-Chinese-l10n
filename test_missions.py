@@ -1,8 +1,20 @@
 import unittest
-from missions import attach_briefings, parse, validate_briefing
+from missions import attach_briefings, localize_titles, parse, validate_briefing
 
 
 class MissionTests(unittest.TestCase):
+    def test_native_names_preserve_shared_briefing_bytes(self):
+        data = (b"[A.MAP]\r\nName=First\r\nBriefing=Intro\r\nVoiceOver=A.AUD\r\n"
+                b"[B.MAP]\r\nName=Second\r\nBriefing=Intro\r\n"
+                b"[Intro]\r\n1=First@\x81\xe0\r\n")
+        titles = {"A.MAP": "增援", "B.MAP": "Nod 01：重启行动"}
+        expected = data.replace(b"Name=First", "Name=增援".encode("gbk"))
+        expected = expected.replace(b"Second", titles["B.MAP"].encode("gbk"))
+        self.assertEqual(localize_titles(data, titles), expected)
+        for bad in ("", "A;B", "A\nB", "A\0B", "A@B"):
+            with self.assertRaises(ValueError):
+                localize_titles(data, {**titles, "A.MAP": bad})
+
     def test_firestorm_transmission(self):
         for source, ending in (("END TRANSMISSION.", "传输结束。"),
                                ("DATA LINK CLOSED.", "数据链路已关闭。")):

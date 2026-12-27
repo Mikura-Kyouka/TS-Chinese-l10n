@@ -15,7 +15,7 @@ This unofficial project is a work in progress. **Only the main menu preview is r
 | Campaign text | Drafts cover 57 map titles, 56 briefings and 126 objectives. A separate experiment showed Chinese briefings with progressive reveal in all four opening missions across the two games. The first Firestorm Nod mission also showed the Chinese pause menu and a working Chinese resume button in the same test. It preserves ASCII but can affect other extended characters. The menu preview excludes this experiment. |
 | Video subtitles | Video indexing only. No Chinese subtitle playback yet. |
 
-The dialog experiment requires Windows code page 936 and can garble other text. All four campaign titles displayed in Chinese during testing. Map names and color values remain in English. The menu preview does not install the experimental DLL, dialog fonts or campaign text.
+The dialog experiment requires Windows code page 936 and can garble other text. All four campaign titles displayed in Chinese during testing. The default save name appeared in Chinese in the first GDI mission of the base game and the first Nod mission of Firestorm. Saving and reloading were not tested. Skirmish map names and color values remain in English. The menu preview does not install the experimental DLL, dialog fonts or campaign text.
 
 ## Try the menu preview
 

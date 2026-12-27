@@ -27,7 +27,7 @@ Use open fonts with verified redistribution rights for menu images, glyph atlase
 
 ## Current checkpoint
 
-Run campaigns.py on ACP 936 for both campaign selectors and the skirmish controls. Use direct GBK for Description and native string.166 for the empty save slot. Never apply the dialog atlas to these list rows. Check native cnc-ddraw screenshots, not scaled thumbnails. Test the default mission name in the save field next.
+Run campaigns.py on ACP 936 for both campaign selectors and the skirmish controls. Use direct GBK for Description and native string.166 for the empty save slot. Never apply the dialog atlas to these list rows. Check native cnc-ddraw screenshots, not scaled thumbnails. Run missions.py --titles with the game directory for private mission INIs. GDI1A and FSNOD01 showed the correct default save names. Cancel save. Use the combined builder for titles with a briefing, never overlay INIs. Check the combined display and investigate battlefield prompts next.
 
 Run briefing_bundle.py against the English game to verify offline map selection. Keep local/briefings.zip private. Runtime selection and restoration are still unverified.
 

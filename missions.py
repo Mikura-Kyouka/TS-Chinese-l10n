@@ -92,18 +92,46 @@ def attach_briefings(records, translations):
         record["zh_paragraphs"] = translations[ref]
 
 
-def generate(game):
+def localize_titles(data, titles):
+    """Change only map Name values. Briefing bytes may use a separate atlas."""
+    records = parse(data.decode("latin1"))
+    lines = data.splitlines(keepends=True)
+    section = None
+    changed = set()
+    for i, line in enumerate(lines):
+        body = line.rstrip(b"\r\n")
+        if body.startswith(b"[") and body.endswith(b"]"):
+            section = body[1:-1].decode("ascii").upper()
+        elif section in records and body.lower().startswith(b"name="):
+            title = titles[section]
+            if not title.strip() or any(c in title for c in "\r\n@;\0"):
+                raise ValueError(f"Invalid title: {section}")
+            raw = title.encode("gbk")
+            lines[i] = body[:5] + raw + line[len(body):]
+            records[section]["title"] = raw.decode("latin1")
+            changed.add(section)
+    result = b"".join(lines)
+    if changed != records.keys() or parse(result.decode("latin1")) != records:
+        raise ValueError("Unexpected mission title changes")
+    return result
+
+
+def generate(game, *, preview=False):
     titles = json.loads((ROOT/"mission-titles.zh-CN.json").read_text(encoding="utf8"))
     result = {}
-    for filename, digest, first, last, expected in SOURCES:
+    previews = {}
+    for index, (filename, digest, first, last, expected) in enumerate(SOURCES):
         data = (game/filename).read_bytes()
         if hashlib.sha256(data).hexdigest() != digest:
             raise ValueError(f"Unsupported {filename}")
         start = data.index(first)
-        group = parse(data[start:data.index(last, start)].decode("cp1252"))
+        ini = data[start:data.index(last, start)]
+        group = parse(ini.decode("cp1252"))
         if len(group) != expected or result.keys() & group.keys():
             raise ValueError(f"Unexpected mission list in {filename}")
         result.update(group)
+        if preview:
+            previews[("MISSION.INI", "MISSION1.INI")[index]] = ini
     if result.keys() != titles.keys():
         raise ValueError(f"Title mismatch: {result.keys() ^ titles.keys()}")
     for key, title in titles.items():
@@ -119,6 +147,13 @@ def generate(game):
     )
     out = ROOT/"local"/"missions.json"
     out.parent.mkdir(exist_ok=True)
+    for name, ini in previews.items():
+        path = out.parent / "mission-titles" / name
+        path.parent.mkdir(exist_ok=True)
+        path.write_bytes(localize_titles(ini, titles))
+        for key, record in parse(path.read_bytes().decode("latin1")).items():
+            if record["title"].encode("latin1").decode("gbk") != titles[key]:
+                raise ValueError(f"Title readback failed: {key}")
     out.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf8")
     count = len({item["briefing"] for item in result.values()})
     print(f"{len(result)} maps and {count} briefing sections in {out}")
@@ -133,4 +168,6 @@ def generate(game):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("game", type=Path)
-    generate(parser.parse_args().game)
+    parser.add_argument("--titles", action="store_true", help="Build private mission title INIs")
+    args = parser.parse_args()
+    generate(args.game, preview=args.titles)

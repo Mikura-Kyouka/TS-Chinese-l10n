@@ -7,7 +7,7 @@ import struct
 
 from briefing_preview import wrap
 from menu import pack_mix
-from missions import ROOT, SOURCES, parse, validate_briefing
+from missions import ROOT, SOURCES, localize_titles, parse, validate_briefing
 from pixel_font import glyph
 
 SLOTS = "".join(chr(n) for n in (*range(161, 249), *range(128, 160))
@@ -118,6 +118,8 @@ def package(ini, original, maps, translations, out, ini_name, isolated=False, di
         (out/"ecache99.mix").write_bytes(pack_mix({"FULLFNT3.SHP": font}))
     else:
         from skirmish import generate
+        titles = json.loads((ROOT/"mission-titles.zh-CN.json").read_text("utf8"))
+        new = localize_titles(new, titles)
         generate(dialogs, out=out, font=font)
     (out/ini_name).write_bytes(new)
     return len(codes)
