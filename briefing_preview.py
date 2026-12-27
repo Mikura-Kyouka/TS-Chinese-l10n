@@ -11,7 +11,8 @@ from menu import ROOT, mask
 from missions import validate_briefing
 
 WIDTH, HEIGHT = 640, 400
-LEFT, TOP, BOTTOM = 118, 110, 350
+LEFT, TOP, BOTTOM = 110, 60, 340
+PITCH = 20
 BODY = WIDTH - 2*LEFT
 TOKEN = re.compile(
     r'(?:“[^”]{1,10}”|“*(?:特拉托斯|乌玛贡|奥克萨娜|杰克·麦克尼尔|麦克尼尔|布德罗|哈桑|凯恩|维加|所罗门|'
@@ -43,10 +44,12 @@ def layout(paragraphs):
         for paragraph in paragraphs:
             for line in wrap(paragraph, BODY//size):
                 lines.append((y, line))
-                y += size + 4
+                y += PITCH
             y += 6
-        if y - 6 <= BOTTOM:
-            return size, lines
+        height = y - 6 - TOP
+        if height <= BOTTOM - TOP:
+            offset = (BOTTOM - TOP - height)//2
+            return size, [(y + offset, line) for y, line in lines]
     raise ValueError("Briefing would overlap the resume area")
 
 
@@ -86,12 +89,15 @@ def render(ref, background, paragraphs):
     color = (253, 54, 54) if "NOD" in ref else (255, 199, 58)
     rows = [bytearray(row) for row in background]
 
-    def label(ink, y, color, limit):
+    masks = [(y, mask(text, size, BODY+48, size*2)) for y, text in lines]
+    # Center the block as a unit, keeping a common left edge on every line.
+    x0 = LEFT + (BODY - max(len(ink[0]) for _, ink in masks))//2
+
+    def label(ink, y, color):
         width = len(ink[0])
-        if width > BODY or len(ink) > limit:
+        if width > BODY or len(ink) >= PITCH:
             raise ValueError(f"{ref}: ink overflow at row {y}")
-        x0 = LEFT
-        y0 = y + (limit-len(ink))//2
+        y0 = y + (PITCH-len(ink))//2
         for dy, row in enumerate(ink):
             target = rows[y0+dy]
             for x, alpha in enumerate(row, x0):
@@ -99,10 +105,9 @@ def render(ref, background, paragraphs):
                     for i, component in enumerate(color, 3*x):
                         target[i] += (component-target[i])*alpha//255
 
-    for y, text in lines:
-        ink = mask(text, size, BODY+48, size*2)
-        label(ink, y+1, (0, 0, 0), size+4)
-        label(ink, y, color, size+4)
+    for y, ink in masks:
+        label(ink, y+1, (0, 0, 0))
+        label(ink, y, color)
     data = b"".join(b"\0"+row for row in rows)
     header = struct.pack(">IIBBBBB", WIDTH, HEIGHT, 8, 2, 0, 0, 0)
     return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header)

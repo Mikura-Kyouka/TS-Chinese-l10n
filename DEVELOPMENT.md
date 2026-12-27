@@ -96,7 +96,14 @@ Firestorm adds 18 sections and 45 numbered objectives for a total of 56 sections
 
 The current text uses 871 distinct non-ASCII characters including punctuation. Ten individual sections exceed even the full 103-slot dialog budget. FSNOD03 alone uses 144. These are text counts, not evidence that briefing body text uses the dialog renderer. After building the mission index, run py -3 briefing_preview.py "C:\Games\SUN". Keep local/briefings/*.png private. Each proof uses the original indexed PCX from the corresponding SIDECD archive. The PCX bytes match those in the respective E01SCD archive. The Nod backdrop visually matches the NOD1A restatement screen. This does not establish runtime archive precedence.
 
-The 640x400 layout approximates the NOD1A body at x=118, y=110 with 404x240 available pixels. All 56 fit at 13 to 16 px. Keep a single text color with a dark shadow. Nod red approximates the captured screen. GDI gold is provisional. No extra title or controls are drawn. The game should retain its own button and progressive reveal. These static previews do not change runtime text.
+### Briefing text path
+
+Static observations for English 2.03 Game.exe with SHA-256 314b9a18de277064c3234493e309384b44691cc9be5a89fa68448af166852283 follow. Addresses refer to the mapped image at its preferred base.
+
+- RestateMission uses SCORE.PCX at 0x5C04AF. At 0x5C0509 the text rectangle starts at (110, 60) relative to the 640x400 panel and spans 420x280. The measured block is centered, with lines sharing a left edge. The preview approximates this with ink widths, a 20 px pitch and 6 px paragraph gaps. All 56 proofs fit. Nod red approximates the captured screen. GDI gold remains provisional.
+- The font constructor call at 0x5C0AEF selects FULLFNT3.SHP and SIDEFNT3.PAL via 0x571E50. The width routine at 0x572400 handles spaces separately and uses the third frame of each printable triplet, starting at byte 33. The advance is the frame width plus one. Measurement at 0x572310 steps through bytes. Do not pass UTF-8 directly to this path.
+- A candidate SHP in TIBSUN.MIX at byte 40076888 has a 20x20 canvas and 648 frames. Inspecting uncompressed frame 98 shows A and frame 197 shows b, consistent with the expected indexing. This does not prove which archive wins at runtime. Test a distinctive change to one ASCII letter in all three frames in a disposable copy before pursuing further overrides. The triplets cannot cover the entire Chinese catalog simultaneously.
+- The native button and progressive reveal are outside the static proof. Test them separately in game.
 
 The 39 base game map records and 18 Firestorm records reference 56 distinct briefing sections. GDI5C.MAP shares GDI5B with GDI5B.MAP. Do not infer a mission from its position in the list. Language.dll strings 768–804 contain short summaries and generic objectives, separate from full mission briefings. For instance, GDI1A describes construction objectives that are absent from the short generic string. Never feed these paragraphs into the fixed dialog atlas.
 

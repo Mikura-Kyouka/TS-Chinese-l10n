@@ -1,7 +1,7 @@
 import json
 import unittest
 
-from briefing_preview import BODY, BOTTOM, ROOT, TOP, layout, wrap
+from briefing_preview import BODY, BOTTOM, PITCH, ROOT, TOP, layout, wrap
 
 
 class LayoutTests(unittest.TestCase):
@@ -18,7 +18,10 @@ class LayoutTests(unittest.TestCase):
             with self.subTest(ref=ref):
                 size, rows = layout(paragraphs)
                 self.assertGreaterEqual(rows[0][0], TOP)
-                self.assertLessEqual(rows[-1][0]+size+4, BOTTOM)
+                self.assertLessEqual(rows[-1][0]+PITCH, BOTTOM)
+                above = rows[0][0] - TOP
+                below = BOTTOM - rows[-1][0] - PITCH
+                self.assertLessEqual(abs(above-below), 1)
                 content = ""
                 for _, line in rows:
                     self.assertLessEqual(len(line)*size, BODY)
