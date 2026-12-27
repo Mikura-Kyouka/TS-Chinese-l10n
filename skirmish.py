@@ -37,10 +37,10 @@ def load_labels(profile=PROFILE):
     return labels
 
 
-def map_labels(labels, allowed=None):
+def map_labels(labels, allowed=None, *, extra=""):
     if allowed is None:
         allowed = {key for key in labels if key.startswith("dialog.180.")}
-    chars = dict.fromkeys("".join(labels.values()).replace(" ", ""))
+    chars = dict.fromkeys(("".join(labels.values()) + extra).replace(" ", ""))
     if len(chars) > len(SLOTS):
         raise ValueError(f"Dialog preview requires {len(chars)} glyphs, limit {len(SLOTS)}")
     slots = dict(zip(chars, SLOTS))
@@ -153,7 +153,7 @@ def verify_output(out, labels, slots, font=None):
             raise ValueError(f"Windows byte mismatch: {key}")
 
 
-def generate(game, *, out=ROOT/"local"/"skirmish", font=None):
+def generate(game, *, out=ROOT/"local"/"skirmish", font=None, profile=PROFILE, extra=""):
     if ctypes.windll.kernel32.GetACP() != 936:
         raise ValueError("The preview requires Windows ACP 936")
     source = game/"Language.dll"
@@ -161,8 +161,8 @@ def generate(game, *, out=ROOT/"local"/"skirmish", font=None):
     if (hashlib.sha256(data).hexdigest() != ARCHIVE or
             hashlib.sha256(source.read_bytes()).hexdigest() != LANGUAGE):
         raise ValueError("Use the supported English game as input")
-    labels = load_labels()
-    slots, encoded = map_labels(labels, labels.keys())
+    labels = load_labels(profile)
+    slots, encoded = map_labels(labels, labels.keys(), extra=extra)
     files = {
         "DLGSYSA.PCX": make_sheet(data, 27965480, slots, True),
         "DLGSYSI.PCX": make_sheet(data, 27941112, slots, False),
@@ -177,6 +177,7 @@ def generate(game, *, out=ROOT/"local"/"skirmish", font=None):
     (out/"ecache99.mix").write_bytes(package)
     verify_output(out, labels, slots, font)
     print(f"{len(labels)} labels, {len(slots)-1} glyphs in {out}")
+    return slots
 
 
 if __name__ == "__main__":

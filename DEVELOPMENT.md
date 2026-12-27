@@ -1,5 +1,11 @@
 # Development and testing
 
+## Campaign selector experiment
+
+Run `py -3 campaigns.py ../SUN` on ACP 936. The supported English 2.03 archives supply the battle lists. The builder edits only Description values within the selected lists, preserving the initial maps, disc settings and Firestorm requirements. It reads back four names using native ASCII and extended atlas bytes. The separate campaign-preview.json omits dialog 180 to fit 39 dialog labels and four campaign names in 74 glyph slots.
+
+Keep local/campaigns private. Test BATTLE.INI, BATTLEFS.INI, Language.dll and ecache99.mix together in a disposable copy. Restore the original DLL and remove the three overrides after testing. File readback does not establish which atlas the list uses, whether the labels fit or whether each selection starts the correct map.
+
 ## Contributing
 
 Read the [component licenses](LICENSE) before submitting changes. Submit only material you have the right to contribute under the applicable terms. Code, tests and build configuration use GPL-3.0-only. Documentation and original localization content use CC BY-NC-SA 4.0. Keep executable logic separate from translation data. Record the source, author, version, license and modifications for third-party additions.
