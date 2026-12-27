@@ -1,5 +1,5 @@
 import unittest
-from skirmish import BLANK, load_labels, map_labels, unpack
+from skirmish import BLANK, SLOTS, load_labels, map_labels, unpack, windows_bytes
 
 
 class DialogTests(unittest.TestCase):
@@ -13,6 +13,8 @@ class DialogTests(unittest.TestCase):
         self.assertIn("dialog.148.0.65535", encoded)
         self.assertIn("dialog.180.24.1596", encoded)
         self.assertEqual(labels["string.148"], "简单")
+        self.assertEqual(labels["dialog.181.1.1004"], "查看简报")
+        self.assertEqual(labels["dialog.692.0.1"], "保存")
 
     def test_shared_glyphs_and_padding(self):
         slots, labels = map_labels({"dialog.180.1": "地基地", "dialog.180.2": "基地"})
@@ -22,11 +24,21 @@ class DialogTests(unittest.TestCase):
                          bytes([slots["基"], slots["地"]]))
 
     def test_capacity(self):
-        chars = "".join(chr(0x4e00+i) for i in range(73))
-        slots, _ = map_labels({"dialog.180.1": chars[:72]})
-        self.assertEqual(slots[chars[71]], BLANK-1)
+        chars = "".join(chr(0x4e00+i) for i in range(len(SLOTS)+1))
+        slots, _ = map_labels({"dialog.180.1": chars[:-1]})
+        self.assertEqual(slots[chars[71]], 247)
+        self.assertEqual(slots[chars[72]], 129)
         with self.assertRaises(ValueError):
             map_labels({"dialog.180.1": chars})
+
+    def test_all_gbk_pairs(self):
+        values = (*SLOTS, BLANK)
+        self.assertEqual(len(set(values)), len(values))
+        for a in values:
+            for b in values:
+                pair = bytes([a, b])
+                self.assertEqual(pair.decode("gbk").encode("gbk"), pair)
+                self.assertEqual(windows_bytes(pair.decode("gbk")), pair)
 
     def test_other_dialog(self):
         with self.assertRaises(ValueError):

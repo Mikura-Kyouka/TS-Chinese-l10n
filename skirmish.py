@@ -6,13 +6,16 @@ import json
 import struct
 from pathlib import Path
 
-from menu import ROOT, mask, pack_mix
-from ts_l10n import build, resources
+from menu import ROOT, mask, mix_id, pack_mix
+from ts_l10n import build, catalog, resources
 
 ARCHIVE = "23431290b211cd039315095e1987f1c411ecd3b6440861c4874572c92e5f6b2a"
 LANGUAGE = "ab40933f572103663900afb4a1d93ca31d8dcf05752a612ca2e6e4c0ebe660e6"
 WIDTH, HEIGHT = 640, 160
-BLANK = 248
+BLANK = 160
+# Keep the first 72 assignments stable. The extension bytes can occur
+# in either position of a GBK pair, unlike ASCII and reserved code points.
+SLOTS = (*range(176, 248), *range(129, BLANK))
 PROFILE = ROOT / "dialog-preview.json"
 
 
@@ -38,9 +41,9 @@ def map_labels(labels, allowed=None):
     if allowed is None:
         allowed = {key for key in labels if key.startswith("dialog.180.")}
     chars = dict.fromkeys("".join(labels.values()).replace(" ", ""))
-    if len(chars) > 72:
-        raise ValueError("Dialog preview exceeds 72 glyphs")
-    slots = dict(zip(chars, range(176, BLANK)))
+    if len(chars) > len(SLOTS):
+        raise ValueError(f"Dialog preview requires {len(chars)} glyphs, limit {len(SLOTS)}")
+    slots = dict(zip(chars, SLOTS))
     slots[" "] = BLANK
     encoded = {}
     for key, label in labels.items():
@@ -104,6 +107,48 @@ def make_sheet(data, offset, slots, mono):
     return bytes(out)
 
 
+def windows_bytes(text):
+    """Use the same ANSI code page as the target installation."""
+    buffer = ctypes.create_string_buffer(len(text) * 2 + 1)
+    size = ctypes.windll.kernel32.WideCharToMultiByte(
+        936, 0, text, len(text), buffer, len(buffer), None, None)
+    if not size:
+        raise ValueError("Windows CP936 conversion failed")
+    return buffer.raw[:size]
+
+
+def verify_output(out, labels, slots):
+    """Check the actual DLL and both images in the serialized MIX as a pair."""
+    strings = catalog(dict(resources(out/"Language.dll")))
+    archive = (out/"ecache99.mix").read_bytes()
+    flags, count, size = struct.unpack_from("<IHI", archive)
+    start = 10 + 12*count
+    if flags or count != 2 or size != len(archive)-start:
+        raise ValueError("Invalid atlas package")
+    index = {key: (offset, length) for key, offset, length in
+             struct.iter_unpack("<III", archive[10:start])}
+    for name, bg in (("DLGSYSA.PCX", 254), ("DLGSYSI.PCX", 0)):
+        offset, length = index[mix_id(name)]
+        if offset + length > size:
+            raise ValueError(name)
+        _, pixels, _ = unpack(archive[start+offset:start+offset+length], 0)
+        for char, slot in slots.items():
+            row, col = divmod(slot+1, 45)
+            cell = (row*18)*WIDTH + col*14
+            actual = {j*14+i for j in range(18) for i in range(14)
+                      if pixels[cell+j*WIDTH+i] != bg}
+            glyph = [] if char == " " else mask(char, 12, 32, 32)
+            expected = {(j+2)*14+i for j, line in enumerate(glyph)
+                        for i, alpha in enumerate(line) if alpha >= 75}
+            if actual != expected or (char != " " and not actual):
+                raise ValueError(f"Unexpected glyph in {name}, slot {slot}")
+    reverse = {slot: char for char, slot in slots.items()}
+    for key, label in labels.items():
+        decoded = "".join(reverse[b] for b in windows_bytes(strings[key]))
+        if decoded != label + " " * (len(label) % 2):
+            raise ValueError(f"Windows byte mismatch: {key}")
+
+
 def generate(game):
     if ctypes.windll.kernel32.GetACP() != 936:
         raise ValueError("The preview requires Windows ACP 936")
@@ -124,6 +169,7 @@ def generate(game):
     out.mkdir(exist_ok=True, parents=True)
     build(source, dict(resources(source)), encoded, out/"Language.dll")
     (out/"ecache99.mix").write_bytes(package)
+    verify_output(out, labels, slots)
     print(f"{len(labels)} labels, {len(slots)-1} glyphs in {out}")
 
 
