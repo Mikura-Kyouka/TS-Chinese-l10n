@@ -102,7 +102,7 @@ Base-game Nod covers 19 sections and 39 numbered objectives. NOD4A uses Object O
 
 Firestorm adds 18 sections and 45 numbered objectives for a total of 56 sections and 126 objectives. Its headings use ordinal words before Objective. Keep the faction-specific transmission ending on its own line before the objectives. Do not infer boundaries from the number of @ signs. FSNOD01 has three before its last objective, while FSGDI08 has one.
 
-The current text uses 871 distinct non-ASCII characters including punctuation. Ten individual sections exceed even the full 103-slot dialog budget. FSNOD03 alone uses 144. These are text counts, not evidence that briefing body text uses the dialog renderer. After building the mission index, run py -3 briefing_preview.py "C:\Games\SUN". Keep local/briefings/*.png private. Each proof uses the original indexed PCX from the corresponding SIDECD archive. The PCX bytes match those in the respective E01SCD archive. The Nod backdrop visually matches the NOD1A restatement screen. This does not establish runtime archive precedence.
+The current text uses 870 distinct non-ASCII characters including punctuation. Ten individual sections exceed even the full 103-slot dialog budget. FSNOD03 uses 118. These are text counts, not evidence that briefing body text uses the dialog renderer. After building the mission index, run py -3 briefing_preview.py "C:\Games\SUN". Keep local/briefings/*.png private. Each proof uses the original indexed PCX from the corresponding SIDECD archive. The PCX bytes match those in the respective E01SCD archive. The Nod backdrop visually matches the NOD1A restatement screen. This does not establish runtime archive precedence.
 
 ### Briefing text path
 
@@ -124,7 +124,7 @@ The 39 base game map records and 18 Firestorm records reference 56 distinct brie
 
 Run `py -3 briefing_probe.py "C:\Games\SUN" --bank` to build 56 independent test pairs under local/briefing-bank. The index maps all 57 map names to their sections, including the shared GDI5B section. The game does not read this index. Never combine the pairs or distribute their contents.
 
-Each pair has a campaign INI and ecache99.mix. The builder checks the frame pixels, parses the INI again and allows at most 14 rows at 20 px with 20 px of horizontal padding. FSGDI08 reaches the 400 px text limit. NOD11A, FSNOD03 and FSNOD06 reach 14 rows. Numbered INI lines and compact paragraph gaps require in-game verification. FSGDI03 and FSNOD03 borrow ASCII letters absent from the selected text, which may break unrelated screens. All other sections use extended slots only.
+Each pair has a campaign INI and ecache99.mix. The builder checks the frame pixels, parses the INI again and allows at most 14 rows at 20 px with 20 px of horizontal padding. FSGDI08 reaches the 400 px text limit. NOD11A, FSNOD03 and FSNOD06 reach 14 rows. Numbered INI lines and compact paragraph gaps require in-game verification. All sections use extended slots only. FSGDI03 uses 112 and FSNOD03 uses all 118. The builder rejects overflow and checks that the ASCII frame headers and all original pixel data remain unchanged. Other extended characters may still be affected.
 
 These pairs passed offline checks only. Verify the MISSION1.INI filename and Firestorm resource priority before relying on either. Test the per-row format in GDI1A first. Automatic selection and restoration of shared glyphs remain unresolved.
 

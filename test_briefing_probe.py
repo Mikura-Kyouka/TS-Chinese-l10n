@@ -9,9 +9,8 @@ class ProbeTests(unittest.TestCase):
         data = json.loads((ROOT/"briefings.zh-CN.json").read_text("utf8"))
         for ref, paragraphs in data.items():
             with self.subTest(ref=ref):
-                codes = mapping(paragraphs, isolated=True)
-                latin = {c for p in paragraphs for c in p if c.isascii()}
-                self.assertFalse(set(codes.values()) & latin)
+                codes = mapping(paragraphs)
+                self.assertTrue(all(ord(slot) >= 128 for slot in codes.values()))
                 rows = screen_lines(paragraphs)
                 self.assertLessEqual(len(rows), 14)
                 encoded = "@".join(rows).translate(str.maketrans(codes)).encode("latin1")

@@ -4,7 +4,6 @@ import hashlib
 import json
 from pathlib import Path
 import struct
-import string
 
 from briefing_preview import wrap
 from menu import pack_mix
@@ -15,15 +14,12 @@ SLOTS = "".join(chr(n) for n in (*range(161, 249), *range(128, 160))
                 if n not in (133, 176))
 
 
-def mapping(paragraphs, isolated=False):
+def mapping(paragraphs):
     used = set("".join(paragraphs))
     chars = sorted(c for c in used if not c.isascii())
-    slots = SLOTS
-    if isolated:
-        slots += "".join(c for c in string.ascii_letters if c not in used)
-    if len(chars) > len(slots):
-        raise ValueError(f"Need {len(chars)} characters, have {len(slots)} slots")
-    return dict(zip(chars, slots))
+    if len(chars) > len(SLOTS):
+        raise ValueError(f"Need {len(chars)} characters, have {len(SLOTS)} slots")
+    return dict(zip(chars, SLOTS))
 
 
 def screen_lines(paragraphs):
@@ -93,7 +89,7 @@ def source(game, index):
 def package(ini, original, maps, translations, out, ini_name, isolated=False):
     records = parse(ini.decode("latin1"))
     selected = {records[name.upper()+".MAP"]["briefing"] for name in maps}
-    codes = mapping((p for ref in selected for p in translations[ref]), isolated)
+    codes = mapping(p for ref in selected for p in translations[ref])
     new = ini
     for ref in sorted(selected):
         paragraphs = translations[ref]
@@ -118,7 +114,9 @@ def package(ini, original, maps, translations, out, ini_name, isolated=False):
         raise ValueError("Unexpected mission changes")
     font = replace_frames(original, codes)
     ascii_end = 8 + 24*3*(128-33)
-    if not isolated and original[:ascii_end] != font[:ascii_end]:
+    pixels = 8 + 24*648
+    if (original[:ascii_end] != font[:ascii_end]
+            or original[pixels:] != font[pixels:len(original)]):
         raise ValueError("ASCII headers changed")
     verify_frames(font, codes)
     for ref in selected:
