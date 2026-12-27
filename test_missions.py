@@ -3,6 +3,17 @@ from missions import attach_briefings, parse, validate_briefing
 
 
 class MissionTests(unittest.TestCase):
+    def test_nod_heading_and_warning(self):
+        lines = ["Intro@@", "@Warning@@", "Object One: Find.@",
+                 "Objective Two: Destroy."]
+        valid = ["简报", "警告", "目标一：找到。", "目标二：摧毁。"]
+        record = {"briefing": "NOD4A", "lines": lines}
+        attach_briefings({"A.MAP": record}, {"NOD4A": valid})
+        self.assertEqual(record["zh_paragraphs"], valid)
+        for missing in (1, 2):
+            with self.assertRaises(ValueError):
+                validate_briefing(lines, valid[:missing] + valid[missing+1:])
+
     def test_objective_without_separator(self):
         lines = ["Briefing@@", "Objective One: Build.", "Objective Two: Defend."]
         valid = ["简报", "目标一：建造。", "目标二：防守。"]

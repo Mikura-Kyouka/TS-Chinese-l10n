@@ -55,6 +55,8 @@ def validate_briefing(lines, paragraphs):
         paragraph.encode("gbk")
     source = " ".join(lines)
     ordinals = dict(zip(("One", "Two", "Three", "Four", "Five"), "一二三四五"))
+    # NOD4A spells the first heading "Object One".
+    source = source.replace("Object One:", "Objective One:")
     objectives = re.findall(r"Objective (\w+):", source)
     expected = [ordinals[n] for n in objectives]
     actual = [p[2] for p in paragraphs if re.match(r"^目标.：\S", p)]
@@ -68,7 +70,7 @@ def validate_briefing(lines, paragraphs):
         raise ValueError("Objectives must follow the briefing")
 
 
-def attach_briefings(records, translations, prefix="GDI"):
+def attach_briefings(records, translations, prefix=("GDI", "NOD")):
     expected = {r["briefing"] for r in records.values() if r["briefing"].startswith(prefix)}
     if translations.keys() != expected:
         raise ValueError(f"Briefing mismatch: {translations.keys() ^ expected}")
