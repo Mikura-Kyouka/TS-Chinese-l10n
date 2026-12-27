@@ -37,10 +37,14 @@ def load_labels(profile=PROFILE):
     return labels
 
 
-def map_labels(labels, allowed=None, *, extra=""):
+# List rows are decoded by the game as CP936, unlike bitmap controls.
+NATIVE = {"string.166"}
+
+
+def map_labels(labels, allowed=None):
     if allowed is None:
         allowed = {key for key in labels if key.startswith("dialog.180.")}
-    chars = dict.fromkeys(("".join(labels.values()) + extra).replace(" ", ""))
+    chars = dict.fromkeys("".join(v for k, v in labels.items() if k not in NATIVE).replace(" ", ""))
     if len(chars) > len(SLOTS):
         raise ValueError(f"Dialog preview requires {len(chars)} glyphs, limit {len(SLOTS)}")
     slots = dict(zip(chars, SLOTS))
@@ -49,6 +53,10 @@ def map_labels(labels, allowed=None, *, extra=""):
     for key, label in labels.items():
         if key not in allowed or not label.strip():
             raise ValueError(key)
+        if key in NATIVE:
+            label.encode("gbk")
+            encoded[key] = label
+            continue
         raw = bytes(slots[ch] for ch in label)
         if len(raw) % 2:
             raw += bytes([BLANK])
@@ -148,13 +156,16 @@ def verify_output(out, labels, slots, font=None):
                 raise ValueError(f"Unexpected glyph in {name}, slot {slot}")
     reverse = {slot: char for char, slot in slots.items()}
     for key, label in labels.items():
+        if key in NATIVE:
+            if windows_bytes(strings[key]) != label.encode("gbk"):
+                raise ValueError(f"Native list mismatch: {key}")
+            continue
         decoded = "".join(reverse[b] for b in windows_bytes(strings[key]))
         if decoded != label + " " * (len(label) % 2):
             raise ValueError(f"Windows byte mismatch: {key}")
 
 
-def generate(game, *, out=ROOT/"local"/"skirmish", font=None, profile=PROFILE,
-             extra="", planned=None):
+def generate(game, *, out=ROOT/"local"/"skirmish", font=None):
     if ctypes.windll.kernel32.GetACP() != 936:
         raise ValueError("The preview requires Windows ACP 936")
     source = game/"Language.dll"
@@ -162,14 +173,8 @@ def generate(game, *, out=ROOT/"local"/"skirmish", font=None, profile=PROFILE,
     if (hashlib.sha256(data).hexdigest() != ARCHIVE or
             hashlib.sha256(source.read_bytes()).hexdigest() != LANGUAGE):
         raise ValueError("Use the supported English game as input")
-    labels = load_labels(profile)
-    slots, encoded = map_labels(labels, labels.keys(), extra=extra)
-    if planned is not None:
-        if (not slots.items() <= planned.items()
-                or len(set(planned.values())) != len(planned)
-                or any(b < 129 or b > 248 for b in planned.values())):
-            raise ValueError("Invalid dialog atlas extension")
-        slots = planned
+    labels = load_labels()
+    slots, encoded = map_labels(labels, labels.keys())
     files = {
         "DLGSYSA.PCX": make_sheet(data, 27965480, slots, True),
         "DLGSYSI.PCX": make_sheet(data, 27941112, slots, False),
@@ -184,7 +189,6 @@ def generate(game, *, out=ROOT/"local"/"skirmish", font=None, profile=PROFILE,
     (out/"ecache99.mix").write_bytes(package)
     verify_output(out, labels, slots, font)
     print(f"{len(labels)} labels, {len(slots)-1} glyphs in {out}")
-    return slots
 
 
 if __name__ == "__main__":
