@@ -12,7 +12,7 @@ This unofficial project is a work in progress. **Only the main menu preview is r
 | --- | --- |
 | Main menus | Tested in both games on English 2.03. “Exit” may briefly appear in English during transitions. |
 | Dialogs | A separate experiment displayed Chinese campaign selection and skirmish controls in both games. Difficulty values were tested in Firestorm. Pause, load, save, delete and abort controls were inspected in a base-game Nod mission. No saves were written or deleted. |
-| Campaign text | Drafts cover 57 map titles, 56 briefings and 126 objectives. A single-mission experiment displayed the first Nod briefing and both objectives in Chinese with the original progressive reveal. It can corrupt unrelated text and is excluded from the menu preview. |
+| Campaign text | Drafts cover 57 map titles, 56 briefings and 126 objectives. A separate experiment showed Chinese briefings with progressive reveal in the first GDI and Nod missions of the base game. It preserves ASCII but can affect other extended characters. The menu preview excludes this experiment. |
 | Video subtitles | Video indexing only. No Chinese subtitle playback yet. |
 
 The dialog experiment requires Windows code page 936 and can garble other text. Campaign names, map names and color values remain in English. The menu preview does not install the experimental DLL, dialog fonts or campaign text.
@@ -40,6 +40,6 @@ See the [license overview](LICENSE) for the scope of each license.
 - **Code and build tools** use [GPL-3.0-only](LICENSES/GPL-3.0-only.txt). When distributing binaries, follow the GPL’s corresponding source requirements.
 - **Original contributions to translations, documentation, subtitles and artwork** use [CC BY-NC-SA 4.0](LICENSES/CC-BY-NC-SA-4.0.txt). Credit the project and contributors, indicate changes, use the material noncommercially and share adaptations alike.
 - **Adobe Source Han Sans CN Bold** retains its [SIL Open Font License 1.1](fonts/LICENSE.txt).
-- **Fusion Pixel 12px** is used in briefing previews and the single-mission experiment. See its [SIL Open Font License 1.1](fonts/fusion-pixel/OFL.txt) and [upstream notices](fonts/fusion-pixel/LICENSES).
+- **Fusion Pixel 12px** is used in briefing previews and in-game experiments. See its [SIL Open Font License 1.1](fonts/fusion-pixel/OFL.txt) and [upstream notices](fonts/fusion-pixel/LICENSES).
 
 Suggested credit for adapted text — [TS-Chinese-l10n](https://github.com/Mikura-Kyouka/TS-Chinese-l10n) by Mikura Kyouka and contributors, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Describe your edits alongside the credit.

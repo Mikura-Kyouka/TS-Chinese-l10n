@@ -33,23 +33,23 @@ def wrap(text, columns):
     for token in TOKEN.findall(text):
         if width((line + token).rstrip()) > columns*12:
             if line.strip():
-                lines.append(line.rstrip())
+                lines.append(line)
             line = ""
         line = (line + token).lstrip()
         if width(line.rstrip()) > columns*12:
             raise ValueError(f"Token too wide: {token}")
     if line:
-        lines.append(line.rstrip())
+        lines.append(line)
     if len(lines) > 1:
         tokens = TOKEN.findall(lines[-2])
         while len(tokens) > 1 and width(lines[-1]) < min(72, columns*6):
-            tail = (tokens[-1] + lines[-1]).strip()
+            tail = tokens[-1] + lines[-1]
             if width(tail) > columns*12 or width("".join(tokens[:-1])) < 48:
                 break
             tokens.pop()
             lines[-1] = tail
-            lines[-2] = "".join(tokens).rstrip()
-    yield from lines
+            lines[-2] = "".join(tokens)
+    yield from (line.strip() for line in lines)
 
 
 def layout(paragraphs):
@@ -100,7 +100,7 @@ def backdrop(game, nod):
 
 def render(ref, background, paragraphs):
     lines = layout(paragraphs)
-    color = (253, 54, 54) if "NOD" in ref else (255, 199, 58)
+    color = (253, 54, 54) if "NOD" in ref else (57, 221, 116)
     rows = [bytearray(row) for row in background]
 
     masks = [(y, pixel_mask(text)) for y, text in lines]

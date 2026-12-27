@@ -1,29 +1,33 @@
-"""Build a disposable single-section briefing test for English TS 2.03."""
+"""Build a disposable shared briefing font test for English TS 2.03."""
 import argparse
 import hashlib
 import json
 from pathlib import Path
 import struct
-import string
 
 from briefing_preview import wrap
 from menu import pack_mix
 from missions import ROOT, SOURCES, parse, validate_briefing
 from pixel_font import glyph
 
-SLOTS = string.ascii_letters + string.digits + "!$&()*+,-./:<>?^_~"
+SLOTS = "".join(chr(n) for n in (*range(161, 249), *range(128, 160))
+                if n not in (133, 176))
 
 
-def encode(paragraphs):
-    chars = sorted(set("".join(paragraphs)) - {" "})
+def mapping(paragraphs):
+    chars = sorted({c for p in paragraphs for c in p if not c.isascii()})
     if len(chars) > len(SLOTS):
-        raise ValueError("Too many characters for the ASCII probe")
-    codes = dict(zip(chars, SLOTS))
-    lines = ["@".join(wrap(p, 30)) for p in paragraphs]
+        raise ValueError(f"Need {len(chars)} characters, have {len(SLOTS)} slots")
+    return dict(zip(chars, SLOTS))
+
+
+def encode(paragraphs, codes):
+    # Leave room for the native Latin widths and one extra pixel per SHP frame.
+    lines = ["@".join(wrap(p, 28)) for p in paragraphs]
     text = "@@".join(lines).translate(str.maketrans(codes))
     if len(text) > 240:
         raise ValueError("Briefing exceeds the single-line probe budget")
-    return codes, text.encode("ascii")
+    return text.encode("latin1")
 
 
 def replace_frames(original, codes):
@@ -54,40 +58,47 @@ def verify_frames(font, codes):
                 raise ValueError(f"Bad pixels for {char}")
 
 
-def build(game, ref):
+def build(game, maps):
     filename, digest, start, stop, _ = SOURCES[0]
     data = (game/filename).read_bytes()
     if hashlib.sha256(data).hexdigest() != digest:
         raise ValueError("Unsupported game archive")
     pos = data.index(start)
     ini = data[pos:data.index(stop, pos)]
-    records = parse(ini.decode("cp1252"))
-    record = records[ref+".MAP"]
-    ref = record["briefing"]
-    paragraphs = json.loads((ROOT/"briefings.zh-CN.json").read_text("utf8"))[ref]
-    validate_briefing(record["lines"], paragraphs)
-    codes, encoded = encode(paragraphs)
-    first = ini.index(b"\r\n", ini.index(b"["+ref.encode("ascii")+b"]"))+2
-    last = ini.index(b"\r\n", ini.index(str(len(record["lines"])).encode()+b"=", first))
-    new = ini[:first]+b"1="+encoded+ini[last:]
-    check = parse(new.decode("cp1252"))
-    for key, entry in records.items():
-        if entry["briefing"] == ref:
-            entry["lines"] = [encoded.decode("ascii")]
-    if check != records:
+    records = parse(ini.decode("latin1"))
+    selected = {records[name.upper()+".MAP"]["briefing"] for name in maps}
+    translations = json.loads((ROOT/"briefings.zh-CN.json").read_text("utf8"))
+    codes = mapping(p for ref in selected for p in translations[ref])
+    new = ini
+    for ref in sorted(selected):
+        paragraphs = translations[ref]
+        entries = [r for r in records.values() if r["briefing"] == ref]
+        validate_briefing(entries[0]["lines"], paragraphs)
+        encoded = encode(paragraphs, codes)
+        first = new.index(b"\r\n", new.index(b"["+ref.encode("ascii")+b"]"))+2
+        end_key = str(len(entries[0]["lines"])).encode()+b"="
+        last = new.index(b"\r\n", new.index(end_key, first))
+        new = new[:first]+b"1="+encoded+new[last:]
+        for entry in entries:
+            entry["lines"] = [encoded.decode("latin1")]
+    if parse(new.decode("latin1")) != records:
         raise ValueError("Unexpected mission changes")
-    font = replace_frames(data[40076888:40076888+71960], codes)
+    original = data[40076888:40076888+71960]
+    font = replace_frames(original, codes)
+    ascii_end = 8 + 24*3*(128-33)
+    if original[:ascii_end] != font[:ascii_end]:
+        raise ValueError("ASCII headers changed")
     verify_frames(font, codes)
     out = ROOT/"local"/"briefing-probe"
     out.mkdir(parents=True, exist_ok=True)
     (out/"ecache99.mix").write_bytes(pack_mix({"FULLFNT3.SHP": font}))
     (out/"MISSION.INI").write_bytes(new)
-    print(f"{ref}: {len(codes)} slots, {len(encoded)} bytes in {out}")
+    print(f"{sorted(selected)}: {len(codes)} slots in {out}")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("game", type=Path)
-    parser.add_argument("ref", nargs="?", default="NOD1A")
+    parser.add_argument("maps", nargs="*", default=["GDI1A", "NOD1A"])
     args = parser.parse_args()
-    build(args.game, args.ref.upper())
+    build(args.game, args.maps)
