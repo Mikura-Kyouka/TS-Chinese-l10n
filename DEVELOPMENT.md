@@ -120,6 +120,14 @@ On windowed English 2.03 with cnc-ddraw and ACP 936, a control swapping all H an
 
 The 39 base game map records and 18 Firestorm records reference 56 distinct briefing sections. GDI5C.MAP shares GDI5B with GDI5B.MAP. Do not infer a mission from its position in the list. Language.dll strings 768–804 contain short summaries and generic objectives, separate from full mission briefings. For instance, GDI1A describes construction objectives that are absent from the short generic string. Never feed these paragraphs into the fixed dialog atlas.
 
+### Isolated briefing packages
+
+Run `py -3 briefing_probe.py "C:\Games\SUN" --bank` to build 56 independent test pairs under local/briefing-bank. The index maps all 57 map names to their sections, including the shared GDI5B section. The game does not read this index. Never combine the pairs or distribute their contents.
+
+Each pair has a campaign INI and ecache99.mix. The builder checks the frame pixels, parses the INI again and allows at most 14 rows at 20 px with 20 px of horizontal padding. FSGDI08 reaches the 400 px text limit. NOD11A, FSNOD03 and FSNOD06 reach 14 rows. Numbered INI lines and compact paragraph gaps require in-game verification. FSGDI03 and FSNOD03 borrow ASCII letters absent from the selected text, which may break unrelated screens. All other sections use extended slots only.
+
+These pairs passed offline checks only. Verify the MISSION1.INI filename and Firestorm resource priority before relying on either. Test the per-row format in GDI1A first. Automatic selection and restoration of shared glyphs remain unresolved.
+
 ## Font provenance
 
 Briefing proofs use the unmodified Simplified Chinese 12px monospaced BDF from

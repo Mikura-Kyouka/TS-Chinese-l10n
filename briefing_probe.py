@@ -4,6 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 import struct
+import string
 
 from briefing_preview import wrap
 from menu import pack_mix
@@ -14,17 +15,38 @@ SLOTS = "".join(chr(n) for n in (*range(161, 249), *range(128, 160))
                 if n not in (133, 176))
 
 
-def mapping(paragraphs):
-    chars = sorted({c for p in paragraphs for c in p if not c.isascii()})
-    if len(chars) > len(SLOTS):
-        raise ValueError(f"Need {len(chars)} characters, have {len(SLOTS)} slots")
-    return dict(zip(chars, SLOTS))
+def mapping(paragraphs, isolated=False):
+    used = set("".join(paragraphs))
+    chars = sorted(c for c in used if not c.isascii())
+    slots = SLOTS
+    if isolated:
+        slots += "".join(c for c in string.ascii_letters if c not in used)
+    if len(chars) > len(slots):
+        raise ValueError(f"Need {len(chars)} characters, have {len(slots)} slots")
+    return dict(zip(chars, slots))
+
+
+def screen_lines(paragraphs):
+    groups = [list(wrap(p, 28)) for p in paragraphs]
+    remaining = 14 - sum(map(len, groups))
+    if remaining < 0:
+        raise ValueError("Briefing exceeds 14 rows")
+    # Prefer a gap before the first objective when the screen is crowded.
+    gaps = list(range(1, len(groups)))
+    first = next((i for i in gaps if paragraphs[i].startswith("目标")), None)
+    if first:
+        gaps.insert(0, gaps.pop(first-1))
+    rows = []
+    for i, group in enumerate(groups):
+        if i in gaps[:remaining]:
+            rows.append("")
+        rows.extend(group)
+    return rows
 
 
 def encode(paragraphs, codes):
     # Leave room for the native Latin widths and one extra pixel per SHP frame.
-    lines = ["@".join(wrap(p, 28)) for p in paragraphs]
-    text = "@@".join(lines).translate(str.maketrans(codes))
+    text = "@".join(screen_lines(paragraphs)).translate(str.maketrans(codes))
     if len(text) > 240:
         raise ValueError("Briefing exceeds the single-line probe budget")
     return text.encode("latin1")
@@ -58,47 +80,92 @@ def verify_frames(font, codes):
                 raise ValueError(f"Bad pixels for {char}")
 
 
-def build(game, maps):
-    filename, digest, start, stop, _ = SOURCES[0]
+def source(game, index):
+    filename, digest, start, stop, _ = SOURCES[index]
     data = (game/filename).read_bytes()
     if hashlib.sha256(data).hexdigest() != digest:
         raise ValueError("Unsupported game archive")
     pos = data.index(start)
     ini = data[pos:data.index(stop, pos)]
+    return ini, data[40076888:40076888+71960] if index == 0 else None
+
+
+def package(ini, original, maps, translations, out, ini_name, isolated=False):
     records = parse(ini.decode("latin1"))
     selected = {records[name.upper()+".MAP"]["briefing"] for name in maps}
-    translations = json.loads((ROOT/"briefings.zh-CN.json").read_text("utf8"))
-    codes = mapping(p for ref in selected for p in translations[ref])
+    codes = mapping((p for ref in selected for p in translations[ref]), isolated)
     new = ini
     for ref in sorted(selected):
         paragraphs = translations[ref]
         entries = [r for r in records.values() if r["briefing"] == ref]
         validate_briefing(entries[0]["lines"], paragraphs)
-        encoded = encode(paragraphs, codes)
+        if isolated:
+            # Keep each physical INI value short. A section may exceed 240 bytes.
+            rows = screen_lines(paragraphs)
+            encoded = [line.translate(str.maketrans(codes)).encode("latin1")
+                       + (b"@" if i+1 < len(rows) else b"")
+                       for i, line in enumerate(rows)]
+        else:
+            encoded = [encode(paragraphs, codes)]
         first = new.index(b"\r\n", new.index(b"["+ref.encode("ascii")+b"]"))+2
         end_key = str(len(entries[0]["lines"])).encode()+b"="
         last = new.index(b"\r\n", new.index(end_key, first))
-        new = new[:first]+b"1="+encoded+new[last:]
+        body = b"\r\n".join(str(i).encode()+b"="+line for i, line in enumerate(encoded, 1))
+        new = new[:first]+body+new[last:]
         for entry in entries:
-            entry["lines"] = [encoded.decode("latin1")]
+            entry["lines"] = [line.decode("latin1") for line in encoded]
     if parse(new.decode("latin1")) != records:
         raise ValueError("Unexpected mission changes")
-    original = data[40076888:40076888+71960]
     font = replace_frames(original, codes)
     ascii_end = 8 + 24*3*(128-33)
-    if original[:ascii_end] != font[:ascii_end]:
+    if not isolated and original[:ascii_end] != font[:ascii_end]:
         raise ValueError("ASCII headers changed")
     verify_frames(font, codes)
-    out = ROOT/"local"/"briefing-probe"
+    for ref in selected:
+        for line in screen_lines(translations[ref]):
+            width = 0
+            for char in line:
+                if char == " ":
+                    width += 8
+                    continue
+                slot = ord(codes.get(char, char))
+                frame = 3*(slot-33)+2
+                width += 1 + struct.unpack_from("<H", font, 12+24*frame)[0]
+            if width + 20 > 420:
+                raise ValueError(f"{ref}: measured line too wide")
     out.mkdir(parents=True, exist_ok=True)
     (out/"ecache99.mix").write_bytes(pack_mix({"FULLFNT3.SHP": font}))
-    (out/"MISSION.INI").write_bytes(new)
-    print(f"{sorted(selected)}: {len(codes)} slots in {out}")
+    (out/ini_name).write_bytes(new)
+    return len(codes)
+
+
+def build(game, maps, bank=False):
+    translations = json.loads((ROOT/"briefings.zh-CN.json").read_text("utf8"))
+    base, original = source(game, 0)
+    if not bank:
+        out = ROOT/"local"/"briefing-probe"
+        count = package(base, original, maps, translations, out, "MISSION.INI")
+        print(f"{maps}: {count} slots in {out}")
+        return
+    out = ROOT/"local"/"briefing-bank"
+    index = {}
+    for ini, name in ((base, "MISSION.INI"), (source(game, 1)[0], "MISSION1.INI")):
+        for key, record in parse(ini.decode("latin1")).items():
+            ref = record["briefing"]
+            if ref not in index:
+                count = package(ini, original, [key[:-4]], translations, out/ref, name, True)
+                index[ref] = {"maps": [], "slots": count, "ini": name}
+            index[ref]["maps"].append(key)
+    if index.keys() != translations.keys():
+        raise ValueError("Incomplete briefing bank")
+    (out/"index.json").write_text(json.dumps(index, indent=2), encoding="utf8")
+    print(f"{len(index)} isolated briefing packages in {out}")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("game", type=Path)
+    parser.add_argument("--bank", action="store_true", help="Build all isolated test pairs")
     parser.add_argument("maps", nargs="*", default=["GDI1A", "NOD1A"])
     args = parser.parse_args()
-    build(args.game, args.maps)
+    build(args.game, args.maps, args.bank)
