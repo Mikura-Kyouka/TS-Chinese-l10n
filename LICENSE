@@ -15,7 +15,6 @@ the contributors hold in their own contributions.
    Project source code, tests, build configuration (including dialog-preview.json)
    and tools/Game.exe.manifest are licensed under the GNU General Public
    License, version 3 only. See LICENSES/GPL-3.0-only.txt.
-   The noncommercial condition for creative content does not apply to the code.
 
 2. Creative content — CC BY-NC-SA 4.0
    Original contributions to translations (zh-CN.json and *.zh-CN.json),
@@ -41,7 +40,7 @@ the contributors hold in their own contributions.
 1. 软件 — GPL-3.0-only
    项目源代码、测试、构建配置（含 dialog-preview.json）及
    tools/Game.exe.manifest 采用 GNU 通用公共许可证，仅限第 3 版。
-   详见 LICENSES/GPL-3.0-only.txt。创作内容的非商业限制不适用于代码。
+   详见 LICENSES/GPL-3.0-only.txt。
 
 2. 创作内容 — CC BY-NC-SA 4.0
    译文（zh-CN.json 和 *.zh-CN.json）、文档（*.md）、字幕文本和美术中

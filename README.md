@@ -37,7 +37,7 @@ This community mod is intended for free, noncommercial distribution under the [C
 
 See the [license overview](LICENSE) for the scope of each license.
 
-- **Code and build tools** use [GPL-3.0-only](LICENSES/GPL-3.0-only.txt). Commercial use of the code is permitted. When distributing binaries, follow the GPL’s corresponding source requirements.
+- **Code and build tools** use [GPL-3.0-only](LICENSES/GPL-3.0-only.txt). When distributing binaries, follow the GPL’s corresponding source requirements.
 - **Original contributions to translations, documentation, subtitles and artwork** use [CC BY-NC-SA 4.0](LICENSES/CC-BY-NC-SA-4.0.txt). Credit the project and contributors, indicate changes, use the material noncommercially and share adaptations alike.
 - **Adobe Source Han Sans CN Bold** retains its [SIL Open Font License 1.1](fonts/LICENSE.txt).
 

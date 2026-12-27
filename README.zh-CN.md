@@ -39,7 +39,7 @@
 
 各项许可的适用范围见[许可说明](LICENSE)。
 
-- **代码和构建工具**采用 [GPL-3.0-only](LICENSES/GPL-3.0-only.txt)。代码允许商用。分发二进制文件时，须遵守 GPL 关于提供对应源码的要求。
+- **代码和构建工具**采用 [GPL-3.0-only](LICENSES/GPL-3.0-only.txt)。分发二进制文件时，须遵守 GPL 关于提供对应源码的要求。
 - **译文、文档、字幕和美术中的原创贡献**采用 [CC BY-NC-SA 4.0](LICENSES/CC-BY-NC-SA-4.0.txt)。请注明项目和贡献者，说明改动，仅限非商业性使用，改编作品须以相同方式共享。
 - **Adobe 思源黑体 CN 粗体**保留其原有的 [SIL 开放字体许可证 1.1](fonts/LICENSE.txt)。
 

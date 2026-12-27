@@ -4,6 +4,8 @@ Build a Simplified Chinese localization for Tiberian Sun and Firestorm. Keep the
 
 ## Documentation
 
+- Keep software license summaries concise. State the license, scope and source distribution obligations without highlighting individual permissions.
+
 - Follow the component boundaries in LICENSE. Keep the EA disclaimer at the top of both READMEs and in LICENSE. Review licensing and provenance before adding third-party content. Keep upstream license texts separate from project summaries.
 
 - Write agent and developer documentation in English. A Chinese translation is optional.
