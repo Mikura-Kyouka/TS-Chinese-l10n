@@ -72,7 +72,7 @@ Both 2.03 games showed green Chinese skirmish labels with cnc-ddraw in windowed 
 
 ## Dialog glyph budget
 
-The general catalog has 120 verified resource entries. These translations have passed write/read checks only. The 22 labels in skirmish.zh-CN.json are a separate experiment. Counts below use distinct Unicode characters including punctuation, before padding. Each row includes dialog 180 and only the listed additions.
+The general catalog has 157 verified resource entries. These translations have passed write/read checks only. The 22 labels in skirmish.zh-CN.json are a separate experiment. Counts below use distinct Unicode characters including punctuation, before padding. Each row includes dialog 180 and only the listed additions.
 
 | Additional dialogs | Labels including 180 | Slots required |
 | --- | ---: | ---: |
@@ -85,6 +85,12 @@ The general catalog has 120 verified resource entries. These translations have p
 | All groups above plus in-game audio (184) | 116 | 144 |
 
 The earlier 68-glyph build displayed the campaign selector title and controls in both games. Initially the slider still showed Easy. Adding string IDs 148–150 raised the count from 64 to 68. All three values changed to Chinese when moving the Firestorm slider. The base game was checked before adding these three strings. The four English campaign names come from Description fields in TIBSUN.MIX and expand01.mix and remain untranslated. Do not truncate translations to fit. Test a scalable renderer with text measurement and drawing using the same glyph advances before targeting all groups. Keep dynamic player input and save names out of the remapped label set.
+
+## Campaign text
+
+Run `py -3 missions.py "C:\Games\SUN"` to build local/missions.json for review. It joins the original map title, Chinese title, actual briefing reference and ordered English lines. Only the Chinese titles in mission-titles.zh-CN.json belong in source control. These titles are not installed by the menu builder. Preserve the original single and double @ markers during briefing work.
+
+The 39 base game map records and 18 Firestorm records reference 56 distinct briefing sections. GDI5C.MAP shares GDI5B with GDI5B.MAP. Do not infer a mission from its position in the list. Language.dll strings 768–804 contain short summaries and generic objectives, separate from full mission briefings. For instance, GDI1A describes construction objectives that are absent from the short generic string. Never feed these paragraphs into the fixed dialog atlas.
 
 ## Font provenance
 
