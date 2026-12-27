@@ -2,10 +2,11 @@
 import argparse
 import hashlib
 import json
+import re
 from pathlib import Path
 
 from missions import SOURCES
-from skirmish import ROOT, generate
+from skirmish import BLANK, ROOT, generate, windows_bytes
 
 PROFILE = ROOT / "campaign-preview.json"
 TABLES = {
@@ -24,6 +25,20 @@ def titles():
     return names
 
 
+def encode_title(name, slots):
+    raw = bytearray()
+    for run in re.findall(r"[\x00-\x7f]+|[^\x00-\x7f]+", name):
+        if run.isascii():
+            raw.extend(run.encode("ascii"))
+        else:
+            raw.extend(slots[c] for c in run)
+            if len(run) % 2:
+                raw.append(BLANK)
+    if raw.decode("gbk").encode("gbk") != raw:
+        raise ValueError("Invalid campaign title encoding")
+    return bytes(raw)
+
+
 def translate(data, pairs, names, slots):
     # Keep the original ordering and all settings through the last campaign.
     start = data.index(b"[Battles]\r\n")
@@ -37,8 +52,7 @@ def translate(data, pairs, names, slots):
         if f"Scenario={scenario}.MAP".encode() not in lines[i:stop]:
             raise ValueError(f"Unexpected scenario for {key}")
         index, = (j for j in range(i, stop) if lines[j].startswith(b"Description="))
-        lines[index] = b"Description=" + bytes(ord(c) if c.isascii() else slots[c]
-                                               for c in names[key])
+        lines[index] = b"Description=" + encode_title(names[key], slots)
     return b"\r\n".join(lines) + b"\r\n"
 
 
@@ -54,8 +68,14 @@ def build(game):
             raise ValueError(f"Unsupported {filename}")
         path = out / target
         path.write_bytes(translate(data, pairs, names, slots))
-        actual = ["".join(chr(b) if b < 128 else reverse[b] for b in line.split(b"=", 1)[1])
-                  for line in path.read_bytes().splitlines() if line.startswith(b"Description=")]
+        actual = []
+        for line in path.read_bytes().splitlines():
+            if line.startswith(b"Description="):
+                raw = line.split(b"=", 1)[1]
+                if windows_bytes(raw.decode("gbk")) != raw:
+                    raise ValueError(f"Windows byte mismatch in {target}")
+                actual.append("".join(chr(b) if b < 128 else reverse[b]
+                                      for b in raw if b != BLANK))
         if actual != [names[key] for key, _ in pairs]:
             raise ValueError(f"Campaign readback failed for {target}")
         print(f"{target}: {len(actual)} titles verified")

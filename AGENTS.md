@@ -27,7 +27,7 @@ Use open fonts with verified redistribution rights for menu images, glyph atlase
 
 ## Current checkpoint
 
-Run campaigns.py against the supported game for a separate campaign selector preview. Keep both BATTLE INIs paired with the DLL and atlas in local/campaigns. Check all four names and starting maps in game before combining profiles.
+Run campaigns.py against the supported game for a separate campaign selector preview. Keep both BATTLE INIs paired with the DLL and atlas in local/campaigns. Pad each extended run before ASCII or end of line. FSGDI01 started correctly. Check the other three starting maps and inspect all four titles at native size before combining profiles.
 
 Run briefing_bundle.py against the English game to verify offline map selection. Keep local/briefings.zip private. Runtime selection and restoration are still unverified.
 

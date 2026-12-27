@@ -6,6 +6,10 @@ Run `py -3 campaigns.py ../SUN` on ACP 936. The supported English 2.03 archives 
 
 Keep local/campaigns private. Test BATTLE.INI, BATTLEFS.INI, Language.dll and ecache99.mix together in a disposable copy. Restore the original DLL and remove the three overrides after testing. File readback does not establish which atlas the list uses, whether the labels fit or whether each selection starts the correct map.
 
+Direct byte lookup missed incomplete GBK pairs in three titles. Pad odd runs with the blank atlas slot before ASCII or the end of the value. Check each serialized value through Windows CP936 before reversing the atlas mapping.
+
+Windowed English 2.03 with cnc-ddraw and ACP 936 showed changed lists in both games. The scaled capture was too small to verify individual characters or trailing text. The first Firestorm entry opened the GDI mission with the Kodiak and Tacitus objectives, matching FSGDI01. The remaining three starts need testing. SUN.INI showed no scenario, mission or FSGDI key during this run or after exit. Do not rely on that file for automatic briefing selection.
+
 ## Contributing
 
 Read the [component licenses](LICENSE) before submitting changes. Submit only material you have the right to contribute under the applicable terms. Code, tests and build configuration use GPL-3.0-only. Documentation and original localization content use CC BY-NC-SA 4.0. Keep executable logic separate from translation data. Record the source, author, version, license and modifications for third-party additions.
