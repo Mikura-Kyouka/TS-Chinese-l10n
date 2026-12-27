@@ -45,6 +45,43 @@ def parse(text):
     return records
 
 
+def validate_briefing(lines, paragraphs):
+    """Validate semantic paragraphs separately from Westwood's physical lines."""
+    if not isinstance(paragraphs, list) or not paragraphs:
+        raise ValueError("Missing briefing")
+    for paragraph in paragraphs:
+        if not paragraph.strip() or any(c in paragraph for c in "\r\n@"):
+            raise ValueError("Invalid paragraph")
+        paragraph.encode("gbk")
+    source = " ".join(lines)
+    ordinals = dict(zip(("One", "Two", "Three", "Four", "Five"), "一二三四五"))
+    objectives = re.findall(r"Objective (\w+):", source)
+    expected = [ordinals[n] for n in objectives]
+    actual = [p[2] for p in paragraphs if re.match(r"^目标.：\S", p)]
+    if actual != expected:
+        raise ValueError(f"Objective mismatch: {actual} vs {expected}")
+    # GDI9B separates its two objectives by a physical newline alone.
+    intro = source.split("Objective One:", 1)[0].strip().strip("@")
+    if len(paragraphs) != len(intro.split("@@")) + len(expected):
+        raise ValueError("Paragraph count mismatch")
+    if any(not p.startswith("目标") for p in paragraphs[len(paragraphs)-len(expected):]):
+        raise ValueError("Objectives must follow the briefing")
+
+
+def attach_briefings(records, translations, prefix="GDI"):
+    expected = {r["briefing"] for r in records.values() if r["briefing"].startswith(prefix)}
+    if translations.keys() != expected:
+        raise ValueError(f"Briefing mismatch: {translations.keys() ^ expected}")
+    for record in records.values():
+        ref = record["briefing"]
+        if ref in translations:
+            try:
+                validate_briefing(record["lines"], translations[ref])
+            except ValueError as e:
+                raise ValueError(f"{ref}: {e}") from e
+            record["zh_paragraphs"] = translations[ref]
+
+
 def generate(game):
     titles = json.loads((ROOT/"mission-titles.zh-CN.json").read_text(encoding="utf8"))
     result = {}
@@ -64,11 +101,18 @@ def generate(game):
             raise ValueError(key)
         title.encode("gbk")
         result[key]["zh_title"] = title
+    translations = json.loads((ROOT/"briefings.zh-CN.json").read_text(encoding="utf8"))
+    attach_briefings(result, translations)
+    result["GDI10B.MAP"]["review_note"] = (
+        "String 784 ends at recording the location. The full briefing also "
+        "requires destroying the factory. Keep the second objective."
+    )
     out = ROOT/"local"/"missions.json"
     out.parent.mkdir(exist_ok=True)
     out.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf8")
     count = len({item["briefing"] for item in result.values()})
     print(f"{len(result)} maps and {count} briefing sections in {out}")
+    print(f"{len(translations)} localized briefing sections")
 
 
 if __name__ == "__main__":

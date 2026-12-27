@@ -88,7 +88,7 @@ The earlier 68-glyph build displayed the campaign selector title and controls in
 
 ## Campaign text
 
-Run `py -3 missions.py "C:\Games\SUN"` to build local/missions.json for review. It joins the original map title, Chinese title, actual briefing reference and ordered English lines. Only the Chinese titles in mission-titles.zh-CN.json belong in source control. These titles are not installed by the menu builder. Preserve the original single and double @ markers during briefing work.
+Run `py -3 missions.py "C:\Games\SUN"` to build local/missions.json for review. It joins the original map title, Chinese title, actual briefing reference and ordered English lines. Track Chinese titles in mission-titles.zh-CN.json and translated paragraphs in briefings.zh-CN.json. Keep the extracted English text local. Neither catalog is installed by the menu builder. Original single and double @ markers remain in the English lines. Chinese paragraphs are keyed by briefing reference, independent of physical line wrapping. The review index exposes them as zh_paragraphs. Base-game GDI covers 19 sections, 20 maps and 42 numbered objectives. GDI9B has two objectives with no @@ separator between them. GDI10B explicitly requires destroying the factory even though the shorter string 784 ends at recording its location.
 
 The 39 base game map records and 18 Firestorm records reference 56 distinct briefing sections. GDI5C.MAP shares GDI5B with GDI5B.MAP. Do not infer a mission from its position in the list. Language.dll strings 768–804 contain short summaries and generic objectives, separate from full mission briefings. For instance, GDI1A describes construction objectives that are absent from the short generic string. Never feed these paragraphs into the fixed dialog atlas.
 
