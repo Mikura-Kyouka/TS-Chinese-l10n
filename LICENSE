@@ -1,0 +1,61 @@
+EA has not endorsed and does not support this product.
+本项目未经 EA 背书，也不受 EA 支持。
+
+TS-Chinese-l10n
+https://github.com/Mikura-Kyouka/TS-Chinese-l10n
+Copyright (c) 2026 Mikura Kyouka and contributors
+
+English
+
+Each license applies to a different part of the project. These are not
+alternative licenses for the same work. The grants below cover only rights
+the contributors hold in their own contributions.
+
+1. Software — GPL-3.0-only
+   Project source code, tests, build configuration (including dialog-preview.json)
+   and tools/Game.exe.manifest are licensed under the GNU General Public
+   License, version 3 only. See LICENSES/GPL-3.0-only.txt.
+   The noncommercial condition for creative content does not apply to the code.
+
+2. Creative content — CC BY-NC-SA 4.0
+   Original contributions to translations (zh-CN.json and *.zh-CN.json),
+   documentation (*.md), subtitle text and artwork are licensed under
+   Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International.
+   See LICENSES/CC-BY-NC-SA-4.0.txt. When sharing, credit the project and
+   contributors, retain the applicable notices, link to the source and
+   license, and indicate changes. Share adaptations under the same license
+   or another license permitted by its ShareAlike terms.
+
+3. Third-party material
+   Adobe Source Han Sans CN Bold is covered by the SIL Open Font License 1.1
+   in fonts/LICENSE.txt. Keep its copyright and license with the font.
+   No rights in the underlying game, its assets or trademarks are granted
+   by these project licenses. Generated files may contain game assets.
+   The software license does not automatically cover its output.
+
+简体中文
+
+各项许可分别适用于项目的不同部分，不能对同一作品任选其一。
+以下授权仅涵盖贡献者对自身贡献有权许可的部分。
+
+1. 软件 — GPL-3.0-only
+   项目源代码、测试、构建配置（含 dialog-preview.json）及
+   tools/Game.exe.manifest 采用 GNU 通用公共许可证，仅限第 3 版。
+   详见 LICENSES/GPL-3.0-only.txt。创作内容的非商业限制不适用于代码。
+
+2. 创作内容 — CC BY-NC-SA 4.0
+   译文（zh-CN.json 和 *.zh-CN.json）、文档（*.md）、字幕文本和美术中
+   的原创贡献采用知识共享署名—非商业性使用—相同方式共享 4.0 国际许可。
+   详见 LICENSES/CC-BY-NC-SA-4.0.txt。分享时请注明项目和贡献者，保留
+   适用声明，附上来源和许可链接，并说明改动。分享改编作品时，请采用
+   相同许可或其“相同方式共享”条款允许的其他许可。
+
+3. 第三方内容
+   Adobe 思源黑体 CN 粗体适用 fonts/LICENSE.txt 中的 SIL 开放字体许可证
+   1.1。分发字体时请保留其版权和许可声明。项目许可不授予原游戏、
+   游戏素材或商标的任何权利。生成文件可能包含游戏素材，软件许可证
+   不会自动适用于其输出。
+
+https://www.gnu.org/licenses/gpl-3.0.html
+https://creativecommons.org/licenses/by-nc-sa/4.0/
+https://www.ea.com/games/command-and-conquer/news/modding-faq

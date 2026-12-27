@@ -37,4 +37,10 @@
 
 本汉化遵循[《命令与征服》系列模组指南](https://www.ea.com/games/command-and-conquer/news/modding-faq)，计划免费、非商业分发。游戏素材及商标归各自权利人所有。请勿公开 `local/` 中的生成文件。
 
-项目自有代码、文档和译文的许可证尚未确定。如需复用或再分发，请先联系维护者。随附的 Adobe 思源黑体 CN 粗体单独适用 [SIL 开放字体许可证 1.1](fonts/LICENSE.txt)。
+各项许可的适用范围见[许可说明](LICENSE)。
+
+- **代码和构建工具**采用 [GPL-3.0-only](LICENSES/GPL-3.0-only.txt)。代码允许商用。分发二进制文件时，须遵守 GPL 关于提供对应源码的要求。
+- **译文、文档、字幕和美术中的原创贡献**采用 [CC BY-NC-SA 4.0](LICENSES/CC-BY-NC-SA-4.0.txt)。请注明项目和贡献者，说明改动，仅限非商业性使用，改编作品须以相同方式共享。
+- **Adobe 思源黑体 CN 粗体**保留其原有的 [SIL 开放字体许可证 1.1](fonts/LICENSE.txt)。
+
+改编文本时可参考此署名格式——[TS-Chinese-l10n](https://github.com/Mikura-Kyouka/TS-Chinese-l10n)，Mikura Kyouka 及项目贡献者，[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)。请在署名旁说明具体改动。

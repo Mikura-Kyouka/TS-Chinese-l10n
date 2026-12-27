@@ -4,6 +4,8 @@ Build a Simplified Chinese localization for Tiberian Sun and Firestorm. Keep the
 
 ## Documentation
 
+- Follow the component boundaries in LICENSE. Keep the EA disclaimer at the top of both READMEs and in LICENSE. Review licensing and provenance before adding third-party content. Keep upstream license texts separate from project summaries.
+
 - Write agent and developer documentation in English. A Chinese translation is optional.
 - Publish every player-facing document in both Simplified Chinese and English. Keep README.md and README.zh-CN.md linked and in sync, including limitations. Apply the same rule to installation, troubleshooting and release notes.
 - Review this file at each milestone. Update it in the same commit whenever the workflow, constraints, verified findings or next checks change. Keep technical details in DEVELOPMENT.md.

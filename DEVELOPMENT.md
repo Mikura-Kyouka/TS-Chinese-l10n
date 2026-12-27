@@ -1,5 +1,13 @@
 # Development and testing
 
+## Contributing
+
+Read the [component licenses](LICENSE) before submitting changes. Submit only material you have the right to contribute under the applicable terms. Code, tests and build configuration use GPL-3.0-only. Documentation and original localization content use CC BY-NC-SA 4.0. Keep executable logic separate from translation data. Record the source, author, version, license and modifications for third-party additions.
+
+Keep game-derived previews and extracted data in ignored `local/`. Review staged files for game assets and personal information. For a binary release of covered software, provide the corresponding source under GPLv3 and retain applicable notices. Check the [C&C modding guidelines](https://www.ea.com/games/command-and-conquer/news/modding-faq) separately for game-related distribution.
+
+## Local checks
+
 Use Windows and Python 3.10 or later. All scripts use the standard library. Run from the repository root with the path to an English installation.
 
 ```powershell
