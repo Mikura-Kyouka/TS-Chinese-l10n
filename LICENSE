@@ -28,6 +28,8 @@ the contributors hold in their own contributions.
 3. Third-party material
    Adobe Source Han Sans CN Bold is covered by the SIL Open Font License 1.1
    in fonts/LICENSE.txt. Keep its copyright and license with the font.
+   Fusion Pixel is covered by the SIL Open Font License 1.1 in
+   fonts/fusion-pixel/OFL.txt. Retain the notices in fonts/fusion-pixel/LICENSES/.
    No rights in the underlying game, its assets or trademarks are granted
    by these project licenses. Generated files may contain game assets.
    The software license does not automatically cover its output.
@@ -50,6 +52,8 @@ the contributors hold in their own contributions.
    相同许可或其“相同方式共享”条款允许的其他许可。
 
 3. 第三方内容
+   融合像素适用 fonts/fusion-pixel/OFL.txt 中的 SIL 开放字体许可证 1.1。
+   请保留 fonts/fusion-pixel/LICENSES/ 中的上游声明。
    Adobe 思源黑体 CN 粗体适用 fonts/LICENSE.txt 中的 SIL 开放字体许可证
    1.1。分发字体时请保留其版权和许可声明。项目许可不授予原游戏、
    游戏素材或商标的任何权利。生成文件可能包含游戏素材，软件许可证

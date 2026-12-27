@@ -42,5 +42,6 @@
 - **代码和构建工具**采用 [GPL-3.0-only](LICENSES/GPL-3.0-only.txt)。分发二进制文件时，须遵守 GPL 关于提供对应源码的要求。
 - **译文、文档、字幕和美术中的原创贡献**采用 [CC BY-NC-SA 4.0](LICENSES/CC-BY-NC-SA-4.0.txt)。请注明项目和贡献者，说明改动，仅限非商业性使用，改编作品须以相同方式共享。
 - **Adobe 思源黑体 CN 粗体**保留其原有的 [SIL 开放字体许可证 1.1](fonts/LICENSE.txt)。
+- **融合像素 12px** 用于离线简报预览，详见 [SIL 开放字体许可证 1.1](fonts/fusion-pixel/OFL.txt) 及[上游许可声明](fonts/fusion-pixel/LICENSES)。
 
 改编文本时可参考此署名格式——[TS-Chinese-l10n](https://github.com/Mikura-Kyouka/TS-Chinese-l10n)，Mikura Kyouka 及项目贡献者，[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)。请在署名旁说明具体改动。

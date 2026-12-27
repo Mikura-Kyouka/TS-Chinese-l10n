@@ -7,7 +7,8 @@ import re
 import struct
 import zlib
 
-from menu import ROOT, mask
+from menu import ROOT
+from pixel_font import glyph, pixel_mask
 from missions import validate_briefing
 
 WIDTH, HEIGHT = 640, 400
@@ -23,34 +24,47 @@ TOKEN = re.compile(
 
 
 def wrap(text, columns):
-    """Count ASCII conservatively, keeping words and attached punctuation intact."""
+    """Pack full and half cells without splitting protected tokens."""
+    def width(value):
+        return sum(len(glyph(c)[0]) for c in value)
+
+    lines = []
     line = ""
     for token in TOKEN.findall(text):
-        if len(line + token) > columns:
+        if width((line + token).rstrip()) > columns*12:
             if line.strip():
-                yield line.rstrip()
+                lines.append(line.rstrip())
             line = ""
         line = (line + token).lstrip()
-        if len(line) > columns:
+        if width(line.rstrip()) > columns*12:
             raise ValueError(f"Token too wide: {token}")
     if line:
-        yield line.rstrip()
+        lines.append(line.rstrip())
+    if len(lines) > 1:
+        tokens = TOKEN.findall(lines[-2])
+        while len(tokens) > 1 and width(lines[-1]) < min(72, columns*6):
+            tail = (tokens[-1] + lines[-1]).strip()
+            if width(tail) > columns*12 or width("".join(tokens[:-1])) < 48:
+                break
+            tokens.pop()
+            lines[-1] = tail
+            lines[-2] = "".join(tokens).rstrip()
+    yield from lines
 
 
 def layout(paragraphs):
-    for size in (16, 15, 14, 13):
-        lines = []
-        y = TOP
-        for paragraph in paragraphs:
-            for line in wrap(paragraph, BODY//size):
-                lines.append((y, line))
-                y += PITCH
-            y += 6
-        height = y - 6 - TOP
-        if height <= BOTTOM - TOP:
-            offset = (BOTTOM - TOP - height)//2
-            return size, [(y + offset, line) for y, line in lines]
-    raise ValueError("Briefing would overlap the resume area")
+    lines = []
+    y = TOP
+    for paragraph in paragraphs:
+        for line in wrap(paragraph, BODY//12):
+            lines.append((y, line))
+            y += PITCH
+        y += 6
+    height = y - 6 - TOP
+    if height > BOTTOM - TOP:
+        raise ValueError("Briefing would overlap the resume area")
+    offset = (BOTTOM - TOP - height)//2
+    return [(y + offset, line) for y, line in lines]
 
 
 def chunk(kind, data):
@@ -85,11 +99,11 @@ def backdrop(game, nod):
 
 
 def render(ref, background, paragraphs):
-    size, lines = layout(paragraphs)
+    lines = layout(paragraphs)
     color = (253, 54, 54) if "NOD" in ref else (255, 199, 58)
     rows = [bytearray(row) for row in background]
 
-    masks = [(y, mask(text, size, BODY+48, size*2)) for y, text in lines]
+    masks = [(y, pixel_mask(text)) for y, text in lines]
     # Center the block as a unit, keeping a common left edge on every line.
     x0 = LEFT + (BODY - max(len(ink[0]) for _, ink in masks))//2
 

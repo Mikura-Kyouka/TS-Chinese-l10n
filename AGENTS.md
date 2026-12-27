@@ -21,6 +21,8 @@ Build a Simplified Chinese localization for Tiberian Sun and Firestorm. Keep the
 
 ## Fonts
 
+Keep the native Fusion Pixel BDF for offline briefing layouts and Source Han Sans for menu images. Check NOD1A and FSNOD03 at native resolution after spacing changes.
+
 Use open fonts with verified redistribution rights for menu images, glyph atlases and subtitles. Keep the upstream license and copyright with each font. Document origin, version and modifications. Respect reserved font names when modifying fonts. Avoid silent system font fallback.
 
 ## Current checkpoint

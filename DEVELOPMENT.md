@@ -117,6 +117,14 @@ The 39 base game map records and 18 Firestorm records reference 56 distinct brie
 
 ## Font provenance
 
+Briefing proofs use the unmodified Simplified Chinese 12px monospaced BDF from
+[Fusion Pixel 2026.11.10](https://github.com/TakWolf/fusion-pixel-font/releases/tag/2026.11.10).
+The release ZIP SHA-256 is bbf8efa39f165dee5e52ed1c2ccc21f7d7d32dd6e536190cba55065220b2c0a5.
+Keep the bundled OFL and all three upstream notices. The renderer checks the BDF
+digest and reads the bitmap at native size with a 10 px ascent, no smoothing
+and no system fallback. Run the full test suite to check visible ink for every
+non-space character. This does not change the in-game font.
+
 The unmodified SourceHanSansCN-Bold.otf version 2.005 comes from [Adobe](https://github.com/adobe-fonts/source-han-sans/tree/release/SubsetOTF/CN). Keep [SIL OFL 1.1](fonts/LICENSE.txt) alongside it when redistributing. The reserved font name is Source. The builder registers the face privately and checks the family and glyph coverage before drawing.
 
 ## Video

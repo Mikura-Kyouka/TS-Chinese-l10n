@@ -1,22 +1,33 @@
 import json
 import unittest
+from pixel_font import glyph, pixel_mask
 
 from briefing_preview import BODY, BOTTOM, PITCH, ROOT, TOP, layout, wrap
 
 
 class LayoutTests(unittest.TestCase):
+    def test_native_pixels(self):
+        rows = pixel_mask("中A")
+        self.assertEqual(len(rows), 12)
+        self.assertEqual(len(rows[0]), 18)
+        self.assertEqual(set(b"".join(rows)), {0, 255})
+        with self.assertRaises(ValueError):
+            glyph(chr(0x10ffff))
+
     def test_keep_words_together(self):
+        self.assertEqual(list(wrap("一二三四五六七八九十。", 9)),
+                         ["一二三四五六", "七八九十。"])
         for word in ("特拉托斯", "猛犸二型", "CABAL", "4 名", "“说服”"):
             self.assertEqual(list(wrap("立即寻找" + word + "。", 6)),
                              ["立即寻找", word + "。"])
         with self.assertRaises(ValueError):
-            list(wrap("CABAL", 4))
+            list(wrap("CABAL", 2))
 
     def test_all_briefings_fit(self):
         data = json.loads((ROOT/"briefings.zh-CN.json").read_text(encoding="utf8"))
         for ref, paragraphs in data.items():
             with self.subTest(ref=ref):
-                size, rows = layout(paragraphs)
+                rows = layout(paragraphs)
                 self.assertGreaterEqual(rows[0][0], TOP)
                 self.assertLessEqual(rows[-1][0]+PITCH, BOTTOM)
                 above = rows[0][0] - TOP
@@ -24,7 +35,9 @@ class LayoutTests(unittest.TestCase):
                 self.assertLessEqual(abs(above-below), 1)
                 content = ""
                 for _, line in rows:
-                    self.assertLessEqual(len(line)*size, BODY)
+                    self.assertLessEqual(len(pixel_mask(line)[0]), BODY)
+                    for char in line.strip().replace(" ", ""):
+                        self.assertIn(255, b"".join(glyph(char)))
                     self.assertNotIn(line[0], "，、：！。”…·")
                     self.assertNotEqual(line[-1], "“")
                     content += line
