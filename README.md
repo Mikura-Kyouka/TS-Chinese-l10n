@@ -1,25 +1,38 @@
-# Tiberian Sun and Firestorm · Simplified Chinese patch
+# Simplified Chinese localization for Tiberian Sun and Firestorm · WIP
 
-[简体中文](README.zh-CN.md)
+**EA has not endorsed and does not support this product.**
 
-This project is in development. There is no installable release yet. Keep your original game files unchanged.
-The Chinese main menus work in our English 2.03 test copy of both games. The transition can briefly show “Exit” in English. Other dialogs, campaigns and subtitles are outside this preview. The experimental DLL can display garbled text.
+[简体中文](README.zh-CN.md) · [Developer guide](DEVELOPMENT.md)
 
+This unofficial project is a work in progress. **Only the main menu preview is ready to try.** There is no installer or complete patch. You need your own working copy of the English game with Firestorm.
+
+## What works today
+
+| Area | Status |
+| --- | --- |
+| Main menus | Tested in both games on English 2.03. “Exit” may briefly appear in English during transitions. |
+| Dialogs | A separate experiment displayed Chinese campaign selection and skirmish controls in both games. Difficulty values were tested in Firestorm. Pause, load, save, delete and abort controls were inspected in a base-game Nod mission. No saves were written or deleted. |
+| Campaign text | Draft translations cover 57 map titles, 56 distinct briefings and 126 objectives. The briefing previews are static images for review. The game still shows English briefing text. |
+| Video subtitles | Video indexing only. No Chinese subtitle playback yet. |
+
+The dialog experiment requires Windows code page 936 and can garble other text. Campaign names, map names and color values remain in English. The menu preview does not install the experimental DLL, dialog fonts or campaign text.
 
 ## Try the menu preview
 
-The builder loads the bundled Source Han Sans CN Bold privately. No font installation is needed. [Font license](fonts/LICENSE.txt)
+1. On Windows, make a separate copy of the game and check that it starts. Close the game. Keep the original installation untouched.
+2. With Python 3.10 or later, open PowerShell in the repository root. Replace the example path with the folder containing the copy’s `Game.exe` and run the following command.
 
-1. Make a separate working copy of the English game. On Windows with Python 3.10+ installed, open PowerShell in this project and run the command below with your copy’s path.
-2. Copy only `local/expand99.mix` next to the copy’s Game.exe. Stop if files would be overwritten. Keep the original Language.dll and GMENU.MIX.
-3. Launch the copy and select either game. To undo, remove only the files you added or use the original installation.
+   ```powershell
+   py -3 menu.py "C:\Games\SUN"
+   ```
 
-```powershell
-py -3 menu.py "C:\Games\SUN"
-```
+3. If the build succeeds, copy **only** `local/expand99.mix` beside the copy’s `Game.exe`. If that file already exists, stop. Keep `Language.dll` and `GMENU.MIX` unchanged.
+4. Start the copy and select either game. To undo the preview, close the game and remove only the `expand99.mix` you added.
 
-## Campaign selection and skirmish experiment
+The builder checks for the supported English menu archive and loads the bundled font privately. No font installation is needed. If the archive is unsupported, report your game edition and the error message. Please leave out personal paths, game files, saves and generated archives.
 
-A separate developer build displayed Chinese campaign selection and skirmish controls in both games. Campaign names remain in English. The three Chinese difficulty values were tested in Firestorm. It requires Windows code page 936. Map names and color values remain in English. The latest experimental build also includes pause and save management labels. These have only passed offline checks. The experimental font can disrupt other non-ASCII text. The menu preview above does not install this experiment.
+## Rights and reuse
 
-[Developer guide](DEVELOPMENT.md)
+This community mod is intended for free, noncommercial distribution under the [C&C modding guidelines](https://www.ea.com/games/command-and-conquer/news/modding-faq). Game assets and trademarks remain with their respective owners. Keep generated files in `local/` private.
+
+No license has been selected yet for the project’s own code, documentation or translations. Please ask before reusing or redistributing them. Adobe Source Han Sans CN Bold is distributed separately under the [SIL Open Font License 1.1](fonts/LICENSE.txt).
