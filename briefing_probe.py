@@ -86,7 +86,7 @@ def source(game, index):
     return ini, data[40076888:40076888+71960] if index == 0 else None
 
 
-def package(ini, original, maps, translations, out, ini_name, isolated=False):
+def package(ini, original, maps, translations, out, ini_name, isolated=False, dialogs=None):
     records = parse(ini.decode("latin1"))
     selected = {records[name.upper()+".MAP"]["briefing"] for name in maps}
     codes = mapping(p for ref in selected for p in translations[ref])
@@ -132,14 +132,27 @@ def package(ini, original, maps, translations, out, ini_name, isolated=False):
             if width + 20 > 420:
                 raise ValueError(f"{ref}: measured line too wide")
     out.mkdir(parents=True, exist_ok=True)
-    (out/"ecache99.mix").write_bytes(pack_mix({"FULLFNT3.SHP": font}))
+    if dialogs is None:
+        (out/"ecache99.mix").write_bytes(pack_mix({"FULLFNT3.SHP": font}))
+    else:
+        from skirmish import generate
+        generate(dialogs, out=out, font=font)
     (out/ini_name).write_bytes(new)
     return len(codes)
 
 
-def build(game, maps, bank=False):
+def build(game, maps, bank=False, combined=None):
     translations = json.loads((ROOT/"briefings.zh-CN.json").read_text("utf8"))
     base, original = source(game, 0)
+    if combined:
+        ref = combined.upper()
+        if ref not in translations:
+            raise ValueError("Unknown briefing section")
+        fs = ref.startswith("FS")
+        package(source(game, 1)[0] if fs else base, original, [ref], translations,
+                ROOT/"local"/"combined"/ref, "MISSION1.INI" if fs else "MISSION.INI",
+                isolated=True, dialogs=game)
+        return
     if not bank:
         out = ROOT/"local"/"briefing-probe"
         count = package(base, original, maps, translations, out, "MISSION.INI")
@@ -163,7 +176,9 @@ def build(game, maps, bank=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("game", type=Path)
-    parser.add_argument("--bank", action="store_true", help="Build all isolated test pairs")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--bank", action="store_true", help="Build all isolated test pairs")
+    mode.add_argument("--combined", metavar="SECTION", help="Include dialog labels for one briefing")
     parser.add_argument("maps", nargs="*", default=["GDI1A", "NOD1A"])
     args = parser.parse_args()
-    build(args.game, args.maps, args.bank)
+    build(args.game, args.maps, args.bank, args.combined)

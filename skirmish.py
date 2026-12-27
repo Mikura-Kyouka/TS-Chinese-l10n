@@ -117,16 +117,20 @@ def windows_bytes(text):
     return buffer.raw[:size]
 
 
-def verify_output(out, labels, slots):
+def verify_output(out, labels, slots, font=None):
     """Check the actual DLL and both images in the serialized MIX as a pair."""
     strings = catalog(dict(resources(out/"Language.dll")))
     archive = (out/"ecache99.mix").read_bytes()
     flags, count, size = struct.unpack_from("<IHI", archive)
     start = 10 + 12*count
-    if flags or count != 2 or size != len(archive)-start:
+    if flags or count != (2 if font is None else 3) or size != len(archive)-start:
         raise ValueError("Invalid atlas package")
     index = {key: (offset, length) for key, offset, length in
              struct.iter_unpack("<III", archive[10:start])}
+    if font is not None:
+        offset, length = index[mix_id("FULLFNT3.SHP")]
+        if length != len(font) or archive[start+offset:start+offset+length] != font:
+            raise ValueError("Briefing font mismatch")
     for name, bg in (("DLGSYSA.PCX", 254), ("DLGSYSI.PCX", 0)):
         offset, length = index[mix_id(name)]
         if offset + length > size:
@@ -149,7 +153,7 @@ def verify_output(out, labels, slots):
             raise ValueError(f"Windows byte mismatch: {key}")
 
 
-def generate(game):
+def generate(game, *, out=ROOT/"local"/"skirmish", font=None):
     if ctypes.windll.kernel32.GetACP() != 936:
         raise ValueError("The preview requires Windows ACP 936")
     source = game/"Language.dll"
@@ -159,17 +163,19 @@ def generate(game):
         raise ValueError("Use the supported English game as input")
     labels = load_labels()
     slots, encoded = map_labels(labels, labels.keys())
-    package = pack_mix({
+    files = {
         "DLGSYSA.PCX": make_sheet(data, 27965480, slots, True),
         "DLGSYSI.PCX": make_sheet(data, 27941112, slots, False),
-    })
-    out = ROOT/"local"/"skirmish"
+    }
+    if font is not None:
+        files["FULLFNT3.SHP"] = font
+    package = pack_mix(files)
     if out.resolve() == game.resolve():
         raise ValueError("Use a separate input directory")
     out.mkdir(exist_ok=True, parents=True)
     build(source, dict(resources(source)), encoded, out/"Language.dll")
     (out/"ecache99.mix").write_bytes(package)
-    verify_output(out, labels, slots)
+    verify_output(out, labels, slots, font)
     print(f"{len(labels)} labels, {len(slots)-1} glyphs in {out}")
 
 
