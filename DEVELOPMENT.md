@@ -66,7 +66,7 @@ Run `py -3 skirmish.py "C:\Games\SUN"` on ACP 936 with the original English file
 
 A white Exit control confirmed ECACHE loading. Filling six FNT bitmaps with solid pixels changed version text but left skirmish controls intact. Dialog 180 uses a separate pair of indexed images. DLGSYSA.PCX uses the monochrome sheet, DLGSYSI.PCX the color sheet. The 640 × 160 sheets use 45 columns of 14 × 18 cells starting with a reserved cell. Swapping the sheets produced faint text.
 
-This preview maps 62 distinct glyphs in 22 labels to byte slots 176–247. Slot 248 pads odd lengths so the bytes can round-trip through GBK and the Unicode dialog resource. These strings are meaningful only with the matching atlas. Reused high bytes can distort unrelated non-ASCII text. Keep dynamic names, input and general translation separate. The 72-slot limit belongs to this experiment.
+The default dialog-preview.json combines dialog 180, dialog 148 and difficulty strings 148–150. Integers select dialog IDs from each translation file. Quoted string keys select individual dynamic labels. The preview maps 68 distinct glyphs in 30 entries to byte slots 176–247. Slot 248 pads odd lengths so the bytes can round-trip through GBK and the Unicode dialog resource. These strings are meaningful only with the matching atlas. Reused high bytes can distort unrelated non-ASCII text. Keep dynamic names, input and general translation separate. The 72-slot limit belongs to this experiment.
 
 Both 2.03 games showed green Chinese skirmish labels with cnc-ddraw in windowed mode. Cancel returned to the menu. Small strokes remain hard to inspect at reduced scale. The map name and color values remained English. No match was started.
 
@@ -84,7 +84,7 @@ The general catalog has 120 verified resource entries. These translations have p
 | Settings (126, 213, 214, 216, 245, 3003) | 74 | 110 |
 | All groups above plus in-game audio (184) | 116 | 144 |
 
-The current 72-slot experiment could fit dialog 148 alongside skirmish. Its actual renderer still needs verification. Do not truncate translations to fit. Test a scalable renderer with text measurement and drawing using the same glyph advances before targeting all groups. Keep dynamic player input and save names out of the remapped label set.
+The combined build displayed the campaign selector title and controls in both games. Initially the slider still showed Easy. Adding string IDs 148–150 raised the count from 64 to 68. All three values changed to Chinese when moving the Firestorm slider. The base game was checked before adding these three strings. The four English campaign names come from Description fields in TIBSUN.MIX and expand01.mix and remain untranslated. Do not truncate translations to fit. Test a scalable renderer with text measurement and drawing using the same glyph advances before targeting all groups. Keep dynamic player input and save names out of the remapped label set.
 
 ## Font provenance
 

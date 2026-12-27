@@ -18,8 +18,8 @@ The builder loads the bundled Source Han Sans CN Bold privately. No font install
 py -3 menu.py "C:\Games\SUN"
 ```
 
-## Skirmish experiment
+## Campaign selection and skirmish experiment
 
-A separate developer build displayed Chinese setup labels in both games. It requires Windows code page 936. Map names and color values remain in English. The experimental font can disrupt other non-ASCII text. The menu preview above does not install this experiment.
+A separate developer build displayed Chinese campaign selection and skirmish controls in both games. Campaign names remain in English. The three Chinese difficulty values were tested in Firestorm. It requires Windows code page 936. Map names and color values remain in English. The experimental font can disrupt other non-ASCII text. The menu preview above does not install this experiment.
 
 [Developer guide](DEVELOPMENT.md)

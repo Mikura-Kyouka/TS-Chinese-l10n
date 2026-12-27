@@ -1,4 +1,4 @@
-"""Experimental CP936 dialog 180 atlas. Build only into the ignored output directory."""
+"""Experimental CP936 atlas for fixed dialog labels."""
 import argparse
 import ctypes
 import hashlib
@@ -13,16 +13,38 @@ ARCHIVE = "23431290b211cd039315095e1987f1c411ecd3b6440861c4874572c92e5f6b2a"
 LANGUAGE = "ab40933f572103663900afb4a1d93ca31d8dcf05752a612ca2e6e4c0ebe660e6"
 WIDTH, HEIGHT = 640, 160
 BLANK = 248
+PROFILE = ROOT / "dialog-preview.json"
 
 
-def map_labels(labels):
-    chars = dict.fromkeys("".join(labels.values()))
+def load_labels(profile=PROFILE):
+    labels = {}
+    for file, dialogs in json.loads(profile.read_text(encoding="utf8")).items():
+        source = json.loads((ROOT / file).read_text(encoding="utf8"))
+        for dialog in dialogs:
+            if isinstance(dialog, int):
+                prefix = f"dialog.{dialog}."
+                subset = {k: v for k, v in source.items() if k.startswith(prefix)}
+            elif dialog.startswith("string.") and dialog in source:
+                subset = {dialog: source[dialog]}
+            else:
+                raise ValueError(f"Unknown selector {dialog}")
+            if not subset or labels.keys() & subset.keys():
+                raise ValueError(f"Missing or repeated dialog {dialog} in {file}")
+            labels.update(subset)
+    return labels
+
+
+def map_labels(labels, allowed=None):
+    if allowed is None:
+        allowed = {key for key in labels if key.startswith("dialog.180.")}
+    chars = dict.fromkeys("".join(labels.values()).replace(" ", ""))
     if len(chars) > 72:
         raise ValueError("Dialog preview exceeds 72 glyphs")
     slots = dict(zip(chars, range(176, BLANK)))
+    slots[" "] = BLANK
     encoded = {}
     for key, label in labels.items():
-        if not key.startswith("dialog.180.") or not label:
+        if key not in allowed or not label.strip():
             raise ValueError(key)
         raw = bytes(slots[ch] for ch in label)
         if len(raw) % 2:
@@ -30,7 +52,6 @@ def map_labels(labels):
         encoded[key] = raw.decode("gbk")
         if encoded[key].encode("gbk") != raw:
             raise ValueError(key)
-    slots[" "] = BLANK
     return slots, encoded
 
 
@@ -91,8 +112,8 @@ def generate(game):
     if (hashlib.sha256(data).hexdigest() != ARCHIVE or
             hashlib.sha256(source.read_bytes()).hexdigest() != LANGUAGE):
         raise ValueError("Use the supported English game as input")
-    labels = json.loads((ROOT/"skirmish.zh-CN.json").read_text(encoding="utf8"))
-    slots, encoded = map_labels(labels)
+    labels = load_labels()
+    slots, encoded = map_labels(labels, labels.keys())
     package = pack_mix({
         "DLGSYSA.PCX": make_sheet(data, 27965480, slots, True),
         "DLGSYSI.PCX": make_sheet(data, 27941112, slots, False),

@@ -1,8 +1,19 @@
 import unittest
-from skirmish import BLANK, map_labels, unpack
+from skirmish import BLANK, load_labels, map_labels, unpack
 
 
 class DialogTests(unittest.TestCase):
+    def test_preview_round_trip(self):
+        labels = load_labels()
+        slots, encoded = map_labels(labels, labels.keys())
+        reverse = {v: k for k, v in slots.items()}
+        for key, value in encoded.items():
+            decoded = "".join(reverse[b] for b in value.encode("gbk"))
+            self.assertEqual(decoded.rstrip(), labels[key])
+        self.assertIn("dialog.148.0.65535", encoded)
+        self.assertIn("dialog.180.24.1596", encoded)
+        self.assertEqual(labels["string.148"], "简单")
+
     def test_shared_glyphs_and_padding(self):
         slots, labels = map_labels({"dialog.180.1": "地基地", "dialog.180.2": "基地"})
         self.assertEqual(labels["dialog.180.1"].encode("gbk"),
