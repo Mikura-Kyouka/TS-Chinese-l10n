@@ -60,6 +60,16 @@ The 44 generated PCX files are also packed into local/expand99.mix. Entries use 
 
 A separate single-entry test using the unchanged font block at 41424 under 6POINT.FNT failed during initialization. The correct mapping is still unknown.
 
+## Skirmish experiment
+
+Run `py -3 skirmish.py "C:\Games\SUN"` on ACP 936 with the original English files. In a disposable game copy only, back up Language.dll outside the copy and place both outputs from local/skirmish together beside Game.exe. Stop if ecache99.mix already exists. Do not combine with local/Language.dll. After testing remove the experimental archive and restore the original DLL.
+
+A white Exit control confirmed ECACHE loading. Filling six FNT bitmaps with solid pixels changed version text but left skirmish controls intact. Dialog 180 uses a separate pair of indexed images. DLGSYSA.PCX uses the monochrome sheet, DLGSYSI.PCX the color sheet. The 640 × 160 sheets use 45 columns of 14 × 18 cells starting with a reserved cell. Swapping the sheets produced faint text.
+
+This preview maps 62 distinct glyphs in 22 labels to byte slots 176–247. Slot 248 pads odd lengths so the bytes can round-trip through GBK and the Unicode dialog resource. These strings are meaningful only with the matching atlas. Reused high bytes can distort unrelated non-ASCII text. Keep dynamic names, input and general translation separate. The 72-slot limit belongs to this experiment.
+
+Both 2.03 games showed green Chinese skirmish labels with cnc-ddraw in windowed mode. Cancel returned to the menu. Small strokes remain hard to inspect at reduced scale. The map name and color values remained English. No match was started.
+
 ## Font provenance
 
 The unmodified SourceHanSansCN-Bold.otf version 2.005 comes from [Adobe](https://github.com/adobe-fonts/source-han-sans/tree/release/SubsetOTF/CN). Keep [SIL OFL 1.1](fonts/LICENSE.txt) alongside it when redistributing. The reserved font name is Source. The builder registers the face privately and checks the family and glyph coverage before drawing.
