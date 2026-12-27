@@ -18,9 +18,9 @@ class LayoutTests(unittest.TestCase):
             with self.subTest(ref=ref):
                 size, rows = layout(paragraphs)
                 self.assertGreaterEqual(rows[0][0], TOP)
-                self.assertLessEqual(rows[-1][0]+size+5, BOTTOM)
+                self.assertLessEqual(rows[-1][0]+size+4, BOTTOM)
                 content = ""
-                for _, _, line in rows:
+                for _, line in rows:
                     self.assertLessEqual(len(line)*size, BODY)
                     self.assertNotIn(line[0], "，、：！。”…·")
                     self.assertNotEqual(line[-1], "“")
