@@ -112,6 +112,18 @@ def package(ini, original, maps, translations, out, ini_name, isolated=False, di
             entry["lines"] = [line.decode("latin1") for line in encoded]
     if parse(new.decode("latin1")) != records:
         raise ValueError("Unexpected mission changes")
+    font = checked_font(original, codes, selected, translations)
+    out.mkdir(parents=True, exist_ok=True)
+    if dialogs is None:
+        (out/"ecache99.mix").write_bytes(pack_mix({"FULLFNT3.SHP": font}))
+    else:
+        from skirmish import generate
+        generate(dialogs, out=out, font=font)
+    (out/ini_name).write_bytes(new)
+    return len(codes)
+
+
+def checked_font(original, codes, selected, translations):
     font = replace_frames(original, codes)
     ascii_end = 8 + 24*3*(128-33)
     pixels = 8 + 24*648
@@ -131,14 +143,7 @@ def package(ini, original, maps, translations, out, ini_name, isolated=False, di
                 width += 1 + struct.unpack_from("<H", font, 12+24*frame)[0]
             if width + 20 > 420:
                 raise ValueError(f"{ref}: measured line too wide")
-    out.mkdir(parents=True, exist_ok=True)
-    if dialogs is None:
-        (out/"ecache99.mix").write_bytes(pack_mix({"FULLFNT3.SHP": font}))
-    else:
-        from skirmish import generate
-        generate(dialogs, out=out, font=font)
-    (out/ini_name).write_bytes(new)
-    return len(codes)
+    return font
 
 
 def build(game, maps, bank=False, combined=None):

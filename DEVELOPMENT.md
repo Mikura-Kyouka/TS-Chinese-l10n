@@ -136,6 +136,20 @@ Run `py -3 briefing_probe.py "C:\Games\SUN" --combined FSNOD01` on ACP 936. Use 
 
 On windowed English Firestorm 2.03 with cnc-ddraw, ACP 936 and the menu archive, FSNOD01 showed Chinese campaign controls, pause labels, red briefing text, the transmission ending and three objectives. The Chinese resume button returned to the battlefield. Save was cancelled and the Chinese abort prompt returned to the menu. The scaled empty slot still needs native-size review. Campaign names and battlefield messages remained English. Only one section is mapped per combined build.
 
+### Offline map selection
+
+Run `py -3 briefing_bundle.py "C:\Games\SUN"` to build local/briefings.zip.
+Keep this archive private. It contains game-derived SHP data and is not an
+installable MIX. The stock game does not read it.
+
+The maps.json member maps case-insensitive map filenames including .MAP to
+briefing IDs. Each ID identifies a .shp font and a .txt binary byte stream
+with @ row breaks. The byte stream is meaningful only with its paired font.
+The builder reopens the archive and verifies text and glyphs for every map.
+All pairs matched the standalone bank on English 2.03. Unknown maps return
+no pair. The next runtime check is to identify the active map at briefing
+entry and ensure the original font is restored on return to gameplay.
+
 ## Font provenance
 
 Briefing proofs use the unmodified Simplified Chinese 12px monospaced BDF from
