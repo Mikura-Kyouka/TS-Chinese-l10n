@@ -153,7 +153,8 @@ def verify_output(out, labels, slots, font=None):
             raise ValueError(f"Windows byte mismatch: {key}")
 
 
-def generate(game, *, out=ROOT/"local"/"skirmish", font=None, profile=PROFILE, extra=""):
+def generate(game, *, out=ROOT/"local"/"skirmish", font=None, profile=PROFILE,
+             extra="", planned=None):
     if ctypes.windll.kernel32.GetACP() != 936:
         raise ValueError("The preview requires Windows ACP 936")
     source = game/"Language.dll"
@@ -163,6 +164,12 @@ def generate(game, *, out=ROOT/"local"/"skirmish", font=None, profile=PROFILE, e
         raise ValueError("Use the supported English game as input")
     labels = load_labels(profile)
     slots, encoded = map_labels(labels, labels.keys(), extra=extra)
+    if planned is not None:
+        if (not slots.items() <= planned.items()
+                or len(set(planned.values())) != len(planned)
+                or any(b < 129 or b > 248 for b in planned.values())):
+            raise ValueError("Invalid dialog atlas extension")
+        slots = planned
     files = {
         "DLGSYSA.PCX": make_sheet(data, 27965480, slots, True),
         "DLGSYSI.PCX": make_sheet(data, 27941112, slots, False),

@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 
 from missions import SOURCES
-from skirmish import BLANK, ROOT, generate, windows_bytes
+from skirmish import BLANK, ROOT, SLOTS, generate, load_labels, map_labels, windows_bytes
 
 PROFILE = ROOT / "campaign-preview.json"
 TABLES = {
@@ -25,15 +25,66 @@ def titles():
     return names
 
 
+def title_chunks(name):
+    """Keep ASCII literal and pair extended characters within each run."""
+    for run in re.findall(r"[\x00-\x7f]+|[^\x00-\x7f]+", name):
+        if run.isascii():
+            yield run
+        else:
+            for i in range(0, len(run), 2):
+                yield run[i:i+2].ljust(2)
+
+
+def plan_shared_slots(names):
+    """Try a fixed-title extension without changing any dialog assignments."""
+    labels = load_labels()
+    slots, _ = map_labels(labels, labels)
+    pairs = list(dict.fromkeys(chunk for name in names.values()
+                              for chunk in title_chunks(name) if not chunk.isascii()))
+    # Only the actual pairs need to work. Reserve flexible bytes for leads
+    # and use 0xA1..0xAF and 0xF8 for constrained pairs.
+    free = [b for b in (*SLOTS, *range(161, 176), 248) if b not in slots.values()]
+    leads = list(dict.fromkeys(a for a, _ in pairs if a not in slots))
+    lead_order = sorted(free, key=lambda a: -sum(valid_pair(a, b) for b in free))
+    for char in leads:
+        for byte in lead_order:
+            if all(valid_pair(byte, slots.get(b, byte)) for a, b in pairs
+                   if a == char and (b in slots or b == char)):
+                slots[char] = byte
+                free.remove(byte)
+                lead_order.remove(byte)
+                break
+        else:
+            raise ValueError("No compatible lead slot for " + char)
+    for a, b in pairs:
+        if b not in slots:
+            for byte in free:
+                if all(valid_pair(slots[x], byte) for x, y in pairs if y == b):
+                    slots[b] = byte
+                    free.remove(byte)
+                    break
+            else:
+                raise ValueError("No compatible trail slot for " + b)
+        if not valid_pair(slots[a], slots[b]):
+            raise ValueError("Invalid fixed pair " + a + b)
+    return slots
+
+
+def valid_pair(a, b):
+    raw = bytes((a, b))
+    try:
+        return raw.decode("gbk").encode("gbk") == raw
+    except UnicodeError:
+        return False
+
+
 def encode_title(name, slots):
     raw = bytearray()
-    for run in re.findall(r"[\x00-\x7f]+|[^\x00-\x7f]+", name):
+    for run in title_chunks(name):
         if run.isascii():
             raw.extend(run.encode("ascii"))
         else:
-            raw.extend(slots[c] for c in run)
-            if len(run) % 2:
-                raw.append(BLANK)
+            raw.extend(BLANK if c == " " else slots[c] for c in run)
     if raw.decode("gbk").encode("gbk") != raw:
         raise ValueError("Invalid campaign title encoding")
     return bytes(raw)
@@ -56,11 +107,14 @@ def translate(data, pairs, names, slots):
     return b"\r\n".join(lines) + b"\r\n"
 
 
-def build(game):
-    out = ROOT / "local" / "campaigns"
+def build(game, *, shared=False):
+    out = ROOT / "local" / ("campaigns-shared" if shared else "campaigns")
     names = titles()
-    extra = "".join(c for name in names.values() for c in name if not c.isascii())
-    slots = generate(game, out=out, profile=PROFILE, extra=extra)
+    if shared:
+        slots = generate(game, out=out, planned=plan_shared_slots(names))
+    else:
+        extra = "".join(c for name in names.values() for c in name if not c.isascii())
+        slots = generate(game, out=out, profile=PROFILE, extra=extra)
     reverse = {v: k for k, v in slots.items()}
     for (filename, digest, *_), (target, pairs) in zip(SOURCES, TABLES.items()):
         data = (game / filename).read_bytes()
@@ -84,4 +138,7 @@ def build(game):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("game", type=Path)
-    build(parser.parse_args().game)
+    parser.add_argument("--shared", action="store_true",
+                        help="Check the experimental shared atlas offline")
+    args = parser.parse_args()
+    build(args.game, shared=args.shared)

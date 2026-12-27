@@ -27,6 +27,8 @@ Use open fonts with verified redistribution rights for menu images, glyph atlase
 
 ## Current checkpoint
 
+Use campaigns.py --shared for offline validation only until the separate selector checks below pass. Keep local/campaigns-shared separate from both existing profiles. Its 119 visible glyphs exhaust the planned range. Extra bytes are valid only in tested title pairs.
+
 Run campaigns.py against the supported game for a separate campaign selector preview. Keep both BATTLE INIs paired with the DLL and atlas in local/campaigns. Pad each extended run before ASCII or end of line. FSGDI01 started correctly. Check the other three starting maps and inspect all four titles at native size before combining profiles.
 
 Run briefing_bundle.py against the English game to verify offline map selection. Keep local/briefings.zip private. Runtime selection and restoration are still unverified.

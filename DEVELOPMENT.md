@@ -2,6 +2,10 @@
 
 ## Campaign selector experiment
 
+Run `py -3 campaigns.py ../SUN --shared` for a separate offline build in local/campaigns-shared. The 61 dialog labels retain all 96 glyph assignments. The four titles add 23 glyphs, filling bytes 129–248 including blank 160. Only the original 103 general slots and blank support arbitrary pairs. The planner ranks free bytes by their available trailing partners, assigns leads first and checks the exact padded pairs used by the titles. It can reject a new translation even if another assignment exists. Never use the extra bytes for arbitrary text.
+
+Both PCX sheets passed pixel readback and the generated Language.dll matched the skirmish preview byte for byte. This does not verify the game's handling of the added bytes. Finish the separate selector checks before testing the shared files together in a disposable copy. Check both lists and skirmish in the same session, especially the final character of the second Firestorm title (slot 248).
+
 Run `py -3 campaigns.py ../SUN` on ACP 936. The supported English 2.03 archives supply the battle lists. The builder edits only Description values within the selected lists, preserving the initial maps, disc settings and Firestorm requirements. It reads back four names using native ASCII and extended atlas bytes. The separate campaign-preview.json omits dialog 180 to fit 39 dialog labels and four campaign names in 74 glyph slots.
 
 Keep local/campaigns private. Test BATTLE.INI, BATTLEFS.INI, Language.dll and ecache99.mix together in a disposable copy. Restore the original DLL and remove the three overrides after testing. File readback does not establish which atlas the list uses, whether the labels fit or whether each selection starts the correct map.
