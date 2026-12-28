@@ -1,5 +1,13 @@
 # Development and testing
 
+## Battlefield messages
+
+Run `py -3 tutorial.py ../SUN`. The supported expand01.mix table includes both campaigns. Preserve its 416 IDs, including the gaps at 269 and 270. The builder checks the drafts in tutorial.zh-CN.json and activates only tutorial-preview.json. The 12 selected messages need 102 of 118 extended slots. Other rows stay in English. The private TUTORIAL.INI and ecache98.mix in local/tutorial must stay together. Never distribute these game-derived files. Use a disposable copy with neither file present and remove both after testing.
+
+On English 2.03 with Firestorm, windowed cnc-ddraw at 800 × 600 and ACP 936, direct GBK produced garbled text. Loose font markers did not change the opening message. A six-font expand98.mix test failed initialization and was removed. The ecache98.mix marker for GRAD6FNT.FNT appeared in GDI1A. The preview uses a bitmap template from TIBSUN.MIX offset 26624 with native 12 px Fusion Pixel glyphs and preserves the other glyph records. This does not establish the original filename of the template.
+
+With the campaign preview loaded, the same pair displayed GDI1A connection message 20 and FSNOD01 engineer objective 251 in Chinese. The builder verifies the serialized font pixels and decodes selected lines. Check contrast on light terrain, longer messages, other uses of extended characters and map-specific ID coverage. This static font cannot cover the whole translation.
+
 ## Campaign selector experiment
 
 Run `py -3 campaigns.py ../SUN` on ACP 936. Keep local/campaigns private. Test BATTLE.INI, BATTLEFS.INI, Language.dll and ecache99.mix together in a disposable copy. Restore the English DLL and remove the three overrides afterward. The builder changes Description values in the supported battle lists and checks their CP936 readback. It uses the same dialog files as skirmish.py.

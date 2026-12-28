@@ -27,6 +27,8 @@ Use open fonts with verified redistribution rights for menu images, glyph atlase
 
 ## Current checkpoint
 
+Run tutorial.py with the supported game. Pair local/tutorial/TUTORIAL.INI with ecache98.mix in a disposable copy only. Never overwrite existing archives. GDI1A message 20 and FSNOD01 message 251 displayed Chinese with GRAD6FNT.FNT. Keep the 416 IDs and gaps intact. Check map-specific message usage and bright backgrounds before extending the 102/118 glyph preview.
+
 Run campaigns.py on ACP 936 for both campaign selectors and the skirmish controls. Use direct GBK for Description and native string.166 for the empty save slot. Never apply the dialog atlas to these list rows. Check native cnc-ddraw screenshots, not scaled thumbnails. Run missions.py --titles with the game directory for private mission INIs. GDI1A and FSNOD01 showed the correct default save names. Cancel save. Use the combined builder for titles with a briefing, never overlay INIs. Check the combined display and investigate battlefield prompts next.
 
 Run briefing_bundle.py against the English game to verify offline map selection. Keep local/briefings.zip private. Runtime selection and restoration are still unverified.

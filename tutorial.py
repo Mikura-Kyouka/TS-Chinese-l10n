@@ -1,0 +1,136 @@
+"""Build a private battlefield message preview for the supported English game."""
+import argparse
+import hashlib
+import json
+import struct
+from pathlib import Path
+
+from missions import ROOT, SOURCES
+from inspect_fonts import inspect_font
+from menu import mix_id, pack_mix
+from pixel_font import glyph
+
+
+def messages(data):
+    rows = {}
+    for line in data.splitlines():
+        if not line or line.startswith(b";") or line == b"[Tutorial]":
+            continue
+        key, sep, value = line.partition(b"=")
+        if not sep or not key.isdigit() or key in rows:
+            raise ValueError(f"Invalid tutorial row {key!r}")
+        rows[key] = value
+    return rows
+
+
+def validate(rows, translations):
+    for key, text in translations.items():
+        ident = key.encode("ascii")
+        if (ident not in rows or not text.strip() or not text.isprintable()
+                or any(c in text for c in ";@%") or b"%" in rows[ident]):
+            raise ValueError(f"Invalid message {key}")
+        for char in text:
+            if not char.isascii():
+                glyph(char)
+
+
+def translate(data, translations, codes):
+    expected = messages(data)
+    validate(expected, translations)
+    for key, text in translations.items():
+        ident = key.encode("ascii")
+        expected[ident] = bytes(ord(c) if c.isascii() else codes[c] for c in text)
+    lines = data.split(b"\r\n")
+    for i, line in enumerate(lines):
+        key = line.partition(b"=")[0]
+        if key in expected:
+            lines[i] = key + b"=" + expected[key]
+    output = b"\r\n".join(lines)
+    if messages(output) != expected:
+        raise ValueError("Message readback failed")
+    return output
+
+
+def font_preview(data, codes):
+    start = 26624
+    font = bytearray(data[start:start+struct.unpack_from("<H", data, start)[0]])
+    original = inspect_font(font, 0)
+    _, _, _, offsets, widths, pixels, heights = struct.unpack_from("<7H", font)
+    result = bytearray(font)
+    result[18:20] = bytes((12, 12))
+    for char, slot in codes.items():
+        rows = glyph(char)
+        ink = b"".join(rows).replace(b"\xff", b"\x01")
+        if len(ink) != 144 or not any(ink):
+            raise ValueError(f"Unexpected glyph for {char}")
+        struct.pack_into("<H", result, offsets + slot*2, len(result)-pixels)
+        result[widths + slot] = 12
+        struct.pack_into("BB", result, heights + slot*2, 0, 12)
+        result.extend(ink)
+    struct.pack_into("<H", result, 0, len(result))
+    actual = inspect_font(result, 0)
+    for i, entry in enumerate(original):
+        if i not in codes.values() and actual[i] != entry:
+            raise ValueError("Unrelated glyph changed")
+    return result
+
+
+def verify_preview(path, preview, codes):
+    archive = (path.parent / "ecache98.mix").read_bytes()
+    size = len(archive) - 22
+    if struct.unpack_from("<IHIIII", archive) != (0, 1, size, mix_id("GRAD6FNT.FNT"), 0, size):
+        raise ValueError("Invalid tutorial font archive")
+    frames = inspect_font(archive, 22)
+    for char, slot in codes.items():
+        ink = b"".join(glyph(char)).replace(b"\xff", b"\x01")
+        if frames[slot] != (12, 0, 12, ink):
+            raise ValueError(f"Incorrect glyph for {char}")
+    reverse = {v: k for k, v in codes.items()}
+    rows = messages(path.read_bytes())
+    for key, text in preview.items():
+        if "".join(reverse.get(b, chr(b)) for b in rows[key.encode()]) != text:
+            raise ValueError(f"Incorrect message {key}")
+
+
+def build(game):
+    # The expansion table includes the base messages and the starred ID 20
+    # observed during the base GDI opening on the supported installation.
+    filename, digest, *_ = SOURCES[1]
+    data = (game / filename).read_bytes()
+    if hashlib.sha256(data).hexdigest() != digest:
+        raise ValueError("Unsupported expansion")
+    start = data.index(b"[Tutorial]\r\n")
+    table = data[start:data.index(b";==============[Hotkey]", start)]
+    keys = {str(i).encode() for i in range(1, 419) if i not in (269, 270)}
+    if messages(table).keys() != keys:
+        raise ValueError("Unexpected tutorial IDs")
+    translations = json.loads((ROOT / "tutorial.zh-CN.json").read_text("utf8"))
+    validate(messages(table), translations)
+    path = ROOT / "local" / "tutorial" / "TUTORIAL.INI"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    selected = json.loads((ROOT / "tutorial-preview.json").read_text("utf8"))
+    if not selected or len(set(selected)) != len(selected):
+        raise ValueError("Empty or repeated message selection")
+    preview = {str(k): translations[str(k)] for k in selected}
+    chars = dict.fromkeys(c for text in preview.values() for c in text if not c.isascii())
+    slots = [n for n in range(128, 249) if n not in (133, 160, 176)]
+    if len(chars) > len(slots):
+        raise ValueError("Battlefield font overflow")
+    codes = dict(zip(chars, slots))
+    output = translate(table, preview, codes)
+    base = (game / SOURCES[0][0]).read_bytes()
+    if hashlib.sha256(base).hexdigest() != SOURCES[0][1]:
+        raise ValueError("Unsupported base game")
+    archive = pack_mix({"GRAD6FNT.FNT": font_preview(base, codes)})
+    (path.parent / "ecache98.mix").write_bytes(archive)
+    path.write_bytes(output)
+    if path.read_bytes() != output:
+        raise ValueError("Tutorial file mismatch")
+    verify_preview(path, preview, codes)
+    print(f"{len(preview)}/{len(keys)} messages, {len(codes)} glyphs in {path}")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("game", type=Path)
+    build(parser.parse_args().game)
