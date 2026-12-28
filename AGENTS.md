@@ -29,7 +29,7 @@ Use open fonts with verified redistribution rights for menu images, glyph atlase
 
 ## Current checkpoint
 
-Prioritize cinematic subtitles. Run `py -3 -m tools.subtitles GAME` for frame and movie identity checks. Keep timed Chinese cues in translations/subtitles/ and original footage and audio private. Review the opening radio name and check compositing separately. The x86 companion detected GDI1A and opened its independent panel using Ctrl+Shift+B. Restrict scenario and movie clock reads to the verified English 2.03 child launched by the companion. Never write game memory.
+Prioritize cinematic subtitles. Run `py -3 -m tools.subtitles GAME` for frame and movie identity checks. Keep timed Chinese cues in translations/subtitles/ and original footage and audio private. The GDI intro clock was tested in game. The Nod intro and Kane return passed offline checks only. Review broadcast names and check fullscreen compositing during final QA. The x86 companion detected GDI1A and opened its independent panel using Ctrl+Shift+B. Restrict scenario and movie clock reads to the verified English 2.03 child launched by the companion. Never write game memory.
 
 Prioritize core functionality. Defer per-mission visual checks until final QA. Run `py -3 -m tools.runtime GAME` then `native\build.cmd` for the x86 renderer. Keep generated files and notices under local/runtime. The standalone DLL test covers the full catalog. Use the companion for the first game-facing display path. Do not treat offline routing as game integration.
 

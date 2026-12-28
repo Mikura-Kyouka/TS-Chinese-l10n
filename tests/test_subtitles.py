@@ -15,6 +15,13 @@ class SubtitleTests(unittest.TestCase):
         self.assertEqual(len(track["cues"]), 46)
         self.assertIn("GDI 部队全军覆没！", subrip(track))
 
+    def test_nod_slogans(self):
+        folder = TRANSLATIONS / "subtitles"
+        intro = subrip(json.loads((folder / "nod-intro.zh-CN.json").read_text("utf8")))
+        speech = subrip(json.loads((folder / "nod-return.zh-CN.json").read_text("utf8")))
+        self.assertIn("以科技缔造和平！", intro)
+        self.assertLess(speech.index("以科技缔造和平！"), speech.index("以力量求和平！"))
+
     def test_reject_ambiguous_movie_length(self):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)

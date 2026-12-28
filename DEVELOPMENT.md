@@ -24,7 +24,7 @@ py -3 -m tools.runtime "C:\Games\SUN"
 native\build.cmd
 ```
 
-The generator reads mission references from the two pinned archives. It stores 1,244 shared Fusion Pixel glyphs and 898 labels including 46 subtitle cues under local/runtime alongside the font notices. The x86 DLL renders into a caller-owned 8-bit opacity mask with a 20-pixel line pitch. The reference file is for the test program only. Keep generated artifacts private.
+The generator reads mission references from the two pinned archives. It stores shared Fusion Pixel glyphs and 852 labels plus one label per subtitle cue under local/runtime alongside the font notices. The x86 DLL renders into a caller-owned 8-bit opacity mask with a 20-pixel line pitch. The reference file is for the test program only. Keep generated artifacts private.
 
 Pass an uppercase map stem and BRIEF, TITLE, MSG/157 or UNIT/SLAV to ts_render. A null buffer measures the full layout. The reveal limit counts characters including spaces, excluding line breaks. Unit resolution prefers mission overrides, then expansion overrides, then common names. An unknown map or missing entry returns false so the caller can retain the original text. The test executable compares every mask with Python and exercises switching in one process. The separate companion supplies the live map name.
 
@@ -272,4 +272,6 @@ Tracks use zero-based start frames and exclusive end frames. Each cue contains o
 
 The English GDI intro is 2,716 frames at 15 fps. Its 46 Chinese cues were timed from the local audio. Review the base commander's radio call sign and name before release. At 0x5644D3 the player sets the active movie pointer at 0x806E1C and clears it at 0x5645B1. The player's first field points to the decoder. The companion samples its current frame and total at offsets 0x4F8 and 0x4FC while the game is foreground. A separate bottom panel uses centered white Fusion Pixel text on black. No movie files are modified. This is a development preview. Check final composition and exclusive fullscreen separately.
 
-The windowed English 2.03 run at 800×600 under cnc-ddraw logged SUB/0 through SUB/45 exactly once in sequence. Windows reported the companion panel visible during dialogue. Game-only captures did not show the overlay. Cue 5 text and two-line centering were corrected after this run and verified offline. The native check covers cue boundaries and all 898 masks.
+The windowed English 2.03 run at 800×600 under cnc-ddraw logged SUB/0 through SUB/45 exactly once in sequence. Windows reported the companion panel visible during dialogue. Game-only captures did not show the overlay. Cue 5 text and two-line centering were corrected after this run and verified offline. The native check covers cue boundaries and all generated masks.
+
+The Nod opening (2,506 frames, 42 cues) and Kane’s return (2,444 frames, 45 cues) passed offline archive and x86 checks at 15 fps. Verify the news anchor’s name and battle day number before release. The change in crowd response follows the dialogue and tutorial entries 17 and 126.
