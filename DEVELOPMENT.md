@@ -16,6 +16,10 @@ Run Python modules from the repository root with `py -3 -m tools.menu "C:\Games\
 
 ## Single-map preview
 
+In a window at 1920×1080, the FSNOD01 pixel preview showed aligned red CABAL, GDI and numeral glyphs, three objectives, message 251, 空位 and the default name Nod 01：重启行动 in one session. Save was cancelled. The separate battlefield font still places Latin letters high. Preserve the difference between the briefing's GDI base and message 251's Temple of Nod. Both match their English sources.
+
+For a separate display check, the test copy used cnc-ddraw with fullscreen=true, windowed=true and maintas=true. The version selector grew from approximately 366 to 732 displayed pixels across when switching from a window to borderless fullscreen. It still spanned roughly one third of the screen at 1920×1080 internal resolution. This observation covers the selector only. Check the briefing separately in fullscreen.
+
 Append `--pixel-latin` to the scenario command to write a separate ZIP under `local/scenarios-pixel/`. It replaces the three animation frames for each printable ASCII character used in the briefing except spaces and the @ separator. Character codes stay unchanged. Other screens sharing FULLFNT3 may inherit these shapes. Default builds preserve native ASCII frames.
 
 All 56 sections passed offline frame and width checks. In English 2.03 with Firestorm and cnc-ddraw at 1920×1080, the GDI1A restatement occupied the central 640×400 pixels. GDI and Nod aligned with adjacent Chinese text using 6×12 Latin cells. Message 20 was readable against black. Check native captures before judging legibility in a scaled window.
