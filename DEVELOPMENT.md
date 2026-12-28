@@ -32,7 +32,7 @@ Pass an uppercase map stem and BRIEF, TITLE, MSG/157 or UNIT/SLAV to ts_render. 
 
 Run `py -3 -m tools.preview GAME --name preview2` after building the native companion from the current catalog. The command creates a new local copy using the source video settings, the GDI1A package, menu archive and local COM manifest. It excludes saves. Start the printed command from the repository root. Log lines beginning with Movie, Caption and Panel indicate decoder recognition, cue selection and a successful layer upload respectively. None proves final screen composition. The original 1920×1080 borderless preview had no visible captions according to the player. The replacement uses UpdateLayeredWindow instead of WM_PAINT. Both dialog sheets now use 12 px Fusion Pixel masks (4,784 active pixels across 95 characters, previously 8,659).
 
-Keep private listening notes in local/dialogue/TRACK.en.json, using the filename stem before .zh-CN.json. Each row is an array of start frame, exclusive end frame, English transcription and an optional review note. Run `py -3 -m tools.dialogue_review` to validate alignment and rebuild the searchable HTML and CSV. Never commit private dialogue or generated reports.
+Track listening drafts in translations/subtitles/TRACK.en.json alongside TRACK.zh-CN.json. Each row contains the start frame, exclusive end frame, English transcription and an optional review note. Run `py -3 -m tools.dialogue_review` to validate alignment and rebuild the searchable HTML and CSV. Commit both tracks together. Keep generated reports, game audio and footage private.
 
 ### Briefing companion
 

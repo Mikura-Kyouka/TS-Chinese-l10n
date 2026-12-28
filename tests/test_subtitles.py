@@ -5,10 +5,16 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from tools.paths import TRANSLATIONS
+from tools.dialogue_review import aligned_rows
 from tools.subtitles import build, subrip, timestamp
 
 
 class SubtitleTests(unittest.TestCase):
+    def test_english_transcripts_match_chinese_frames(self):
+        movies, rows = aligned_rows()
+        self.assertEqual(set(movies), {row[0] for row in rows})
+        self.assertTrue(rows)
+
     def test_all_tracks_without_game_archives(self):
         lengths = set()
         digests = set()

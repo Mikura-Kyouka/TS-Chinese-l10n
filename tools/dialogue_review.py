@@ -1,4 +1,4 @@
-"""Join private listening notes with current cues for offline review."""
+"""Join tracked English listening drafts with Chinese cues for offline review."""
 import csv
 import json
 from html import escape
@@ -7,14 +7,13 @@ from tools.paths import ROOT, TRANSLATIONS
 from tools.subtitles import timestamp
 
 
-def build():
-    out = ROOT / "local/dialogue"
+def aligned_rows():
     rows = []
     movies = []
     for path in sorted((TRANSLATIONS / "subtitles").glob("*.zh-CN.json")):
         name = path.name.removesuffix(".zh-CN.json")
         track = json.loads(path.read_text("utf8"))
-        notes = json.loads((out / (name + ".en.json")).read_text("utf8"))
+        notes = json.loads(path.with_name(name + ".en.json").read_text("utf8"))
         movies.append(name)
         for i, (cue, line) in enumerate(zip(track["cues"], notes, strict=True), 1):
             a, b, zh = cue
@@ -23,6 +22,16 @@ def build():
             timing = " – ".join(timestamp(f, track["fps"]) for f in (a, b))
             rows.append([name, str(i), timing, f"[{a}, {b})", line[2], zh,
                          line[3] if len(line) == 4 else ""])
+    if set(movies) != {p.name.removesuffix(".en.json")
+                       for p in (TRANSLATIONS / "subtitles").glob("*.en.json")}:
+        raise ValueError("Unpaired English subtitle track")
+    return movies, rows
+
+
+def build():
+    movies, rows = aligned_rows()
+    out = ROOT / "local/dialogue"
+    out.mkdir(parents=True, exist_ok=True)
     headers = ["影片", "#", "时间码", "帧", "English · 听写", "简体中文", "待核对"]
     with (out / "review.csv").open("w", encoding="utf-8-sig", newline="") as stream:
         csv.writer(stream).writerows([headers, *rows])
