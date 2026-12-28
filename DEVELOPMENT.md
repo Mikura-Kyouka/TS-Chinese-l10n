@@ -275,3 +275,5 @@ The English GDI intro is 2,716 frames at 15 fps. Its 46 Chinese cues were timed 
 The windowed English 2.03 run at 800×600 under cnc-ddraw logged SUB/0 through SUB/45 exactly once in sequence. Windows reported the companion panel visible during dialogue. Game-only captures did not show the overlay. Cue 5 text and two-line centering were corrected after this run and verified offline. The native check covers cue boundaries and all generated masks.
 
 The Nod opening (2,506 frames, 42 cues) and Kane’s return (2,444 frames, 45 cues) passed offline archive and x86 checks at 15 fps. Verify the news anchor’s name and battle day number before release. The change in crowd response follows the dialogue and tutorial entries 17 and 126.
+
+The GDI11A Kodiak defense (1,753 frames, 26 cues) and Nod finale (2,118 frames, 20 cues) use 15 fps. The final Kodiak order matches the briefing objective. Review the whispered reference to mists at 00:58 before release. Preserve the reversed order of the two parts of the slogan in the Nod finale.

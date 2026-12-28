@@ -9,6 +9,20 @@ from tools.subtitles import build, subrip, timestamp
 
 
 class SubtitleTests(unittest.TestCase):
+    def test_all_tracks_without_game_archives(self):
+        lengths = set()
+        digests = set()
+        for path in (TRANSLATIONS / "subtitles").glob("*.zh-CN.json"):
+            with self.subTest(track=path.name):
+                track = json.loads(path.read_text("utf8"))
+                self.assertRegex(track["sha256"], r"^[0-9a-f]{64}$")
+                self.assertNotIn(track["sha256"], digests)
+                self.assertNotIn(track["frames"], lengths)
+                digests.add(track["sha256"])
+                lengths.add(track["frames"])
+                self.assertGreater(track["fps"], 0)
+                self.assertTrue(subrip(track))
+
     def test_intro(self):
         path = TRANSLATIONS / "subtitles/gdi-intro.zh-CN.json"
         track = json.loads(path.read_text("utf8"))
