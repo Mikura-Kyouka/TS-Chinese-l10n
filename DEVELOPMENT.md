@@ -14,6 +14,12 @@
 
 Run Python modules from the repository root with `py -3 -m tools.menu "C:\Games\SUN"` or the corresponding command below. See [Local checks](#local-checks) for the basic build sequence.
 
+## Single-map preview
+
+Run `py -3 -m tools.scenario "C:\Games\SUN" GDI1A` on ACP 936. Replace GDI1A with the target map ID. Each private archive in `local/scenarios/` contains the dialog DLL, ecache99.mix, both campaign selectors and one mission INI with localized titles and one selected briefing. The 45 maps with text actions also include TUTORIAL.INI and ecache98.mix. Start each test from a fresh disposable copy so the other 12 maps cannot inherit stale messages. Keep the original DLL and restore it after testing. Never publish these archives.
+
+All 57 packages passed offline comparison against the separate builds. In English 2.03 with Firestorm at 800×600 under cnc-ddraw, GDI1A displayed Chinese message 20, pause controls and three distinct green objectives in the progressive briefing. The combined save dialog still needs a check. The preview does not switch resources between missions.
+
 ## Battlefield messages
 
 Run `py -3 -m tools.tutorial ../SUN --bank` to rebuild all isolated pairs. The private local/tutorial/index.json lists message IDs and glyph counts for 57 maps. The 12 entries with no detected display-text actions have empty lists and zero glyphs. Do not reuse another map's pair for them. The 45 nonempty sets cover 246 distinct IDs, with 109 glyphs at most (NOD3A). Each table was compared with the English original and only the selected IDs changed.

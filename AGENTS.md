@@ -29,6 +29,10 @@ Use open fonts with verified redistribution rights for menu images, glyph atlase
 
 ## Current checkpoint
 
+### Single-map preview
+
+Run `py -3 -m tools.scenario GAME GDI1A` on ACP 936. Keep local/scenarios private. Use a fresh disposable copy for each ZIP. All 57 packages passed offline comparison. GDI1A showed message 20, pause controls and three numbered objectives together. Check the default save name with the combined package and cancel. Map switching remains unverified.
+
 ### Battlefield prompts
 
 Run `py -3 -m tools.tutorial GAME --bank` after message edits. All 246 IDs inferred from action 11 have drafts. The 45 isolated pairs pass offline readback, with 12 empty index entries. Never install the bank as a whole. Check GDI6B message 247 for clipping, GDI10A messages 229–230 for the preferred unit name and NOD10A message 157 against the infiltration target. Verify runtime selection and English fallback separately.
@@ -37,7 +41,7 @@ Run `py -3 -m tools.tutorial GAME` for the shared preview or append `--map GDI1A
 
 ### Campaigns and save names
 
-Run `py -3 -m tools.campaigns GAME` on ACP 936 for both campaign selectors and the skirmish controls. Use direct GBK for Description and native string.166 for the empty save slot. Never apply the dialog atlas to these list rows. Check native cnc-ddraw screenshots, not scaled thumbnails. Run `py -3 -m tools.missions GAME --titles` for private mission INIs. GDI1A and FSNOD01 showed the correct default save names. Cancel save. Use the combined builder for titles with a briefing, never overlay INIs. Check the combined display next.
+Run `py -3 -m tools.campaigns GAME` on ACP 936 for both campaign selectors and the skirmish controls. Use direct GBK for Description and native string.166 for the empty save slot. Never apply the dialog atlas to these list rows. Check native cnc-ddraw screenshots, not scaled thumbnails. Run `py -3 -m tools.missions GAME --titles` for private mission INIs. GDI1A and FSNOD01 showed the correct default save names. Cancel save. Use the combined builder for titles with a briefing, never overlay INIs. Check save names in the single-map preview.
 
 ### Briefing bundle
 
@@ -53,7 +57,7 @@ Run `py -3 -m tools.missions GAME` to validate all 57 map titles against 56 brie
 
 ### In-game briefing probes
 
-The H/X control and NOD1A Chinese restatement worked via FULLFNT3.SHP. Use `py -3 -m tools.briefing_probe GAME --combined FSNOD01` to test one briefing with dialogs. Never overlay two separate ecache99.mix files. GDI green and Nod red worked with one shared extended font. Run `py -3 -m tools.briefing_probe GAME --bank` for 56 isolated offline pairs. FSGDI01 loaded numbered lines from MISSION1.INI. FSNOD01 passed combined testing. Check GDI1A numbered lines and per-section selection. Never install the bank as a whole. Preserve ASCII in every package. FSNOD03 uses all 118 extended slots and 14 rows. Recheck both limits after translation edits. See the static briefing findings in DEVELOPMENT.md.
+The H/X control and NOD1A Chinese restatement worked via FULLFNT3.SHP. Use `py -3 -m tools.briefing_probe GAME --combined FSNOD01` to test one briefing with dialogs. Never overlay two separate ecache99.mix files. GDI green and Nod red worked with one shared extended font. Run `py -3 -m tools.briefing_probe GAME --bank` for 56 isolated offline pairs. FSGDI01 loaded numbered lines from MISSION1.INI. FSNOD01 passed combined testing. Check per-section selection. Never install the bank as a whole. Preserve ASCII in every package. FSNOD03 uses all 118 extended slots and 14 rows. Recheck both limits after translation edits. See the static briefing findings in DEVELOPMENT.md.
 
 ### Dialogs and skirmish
 

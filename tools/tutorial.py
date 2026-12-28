@@ -94,7 +94,7 @@ def verify_preview(path, preview, codes):
             raise ValueError(f"Incorrect message {key}")
 
 
-def build(game, scenario=None, *, bank=False):
+def resources(game):
     # The expansion table includes the base messages and the starred ID 20
     # observed during the base GDI opening on the supported installation.
     filename, digest, *_ = SOURCES[1]
@@ -108,10 +108,16 @@ def build(game, scenario=None, *, bank=False):
         raise ValueError("Unexpected tutorial IDs")
     translations = json.loads((TRANSLATIONS / "tutorial.zh-CN.json").read_text("utf8"))
     validate(messages(table), translations)
-    out = ROOT / "local" / "tutorial"
     base = (game / SOURCES[0][0]).read_bytes()
     if hashlib.sha256(base).hexdigest() != SOURCES[0][1]:
         raise ValueError("Unsupported base game")
+    return translations, table, base
+
+
+def build(game, scenario=None, *, bank=False):
+    translations, table, base = resources(game)
+    keys = messages(table).keys()
+    out = ROOT / "local" / "tutorial"
     if scenario is not None or bank:
         groups = index_maps(game)
         if any(str(k).encode() not in keys for ids in groups.values() for k in ids):

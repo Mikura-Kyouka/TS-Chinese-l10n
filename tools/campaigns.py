@@ -43,8 +43,12 @@ def translate(data, pairs, names):
 
 def build(game):
     out = ROOT / "local" / "campaigns"
-    names = titles()
     generate(game, out=out)
+    write_tables(game, out)
+
+
+def write_tables(game, out):
+    names = titles()
     for (filename, digest, *_), (target, pairs) in zip(SOURCES, TABLES.items()):
         data = (game / filename).read_bytes()
         if hashlib.sha256(data).hexdigest() != digest:
