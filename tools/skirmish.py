@@ -6,7 +6,8 @@ import json
 import struct
 from pathlib import Path
 
-from tools.menu import mask, mix_id, pack_mix
+from tools.menu import mix_id, pack_mix
+from tools.pixel_font import glyph as pixel_glyph
 from tools.paths import CONFIG, ROOT, TRANSLATIONS
 from tools.ts_l10n import build, catalog, resources
 
@@ -98,13 +99,13 @@ def make_sheet(data, offset, slots, mono):
             image[a:a+14] = bytes([254 if mono else 0])*14
         if ch == " ":
             continue
-        glyph = mask(ch, 12, 32, 32)
+        glyph = pixel_glyph(ch)
         if len(glyph) > 14 or len(glyph[0]) > 13:
             raise ValueError(f"Glyph too large: {ch}")
         for j, line in enumerate(glyph):
             for i, v in enumerate(line):
-                if v >= 75:
-                    image[start+(j+2)*WIDTH+i] = 255 if mono else (1 if v > 154 else 5)
+                if v:
+                    image[start+(j+2)*WIDTH+i] = 255 if mono else 1
     out = bytearray(header)
     for v in image:
         if v >= 192:
@@ -150,9 +151,9 @@ def verify_output(out, labels, slots, font=None):
             cell = (row*18)*WIDTH + col*14
             actual = {j*14+i for j in range(18) for i in range(14)
                       if pixels[cell+j*WIDTH+i] != bg}
-            glyph = [] if char == " " else mask(char, 12, 32, 32)
+            glyph = [] if char == " " else pixel_glyph(char)
             expected = {(j+2)*14+i for j, line in enumerate(glyph)
-                        for i, alpha in enumerate(line) if alpha >= 75}
+                        for i, alpha in enumerate(line) if alpha}
             if actual != expected or (char != " " and not actual):
                 raise ValueError(f"Unexpected glyph in {name}, slot {slot}")
     reverse = {slot: char for char, slot in slots.items()}

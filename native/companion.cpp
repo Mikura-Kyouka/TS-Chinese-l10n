@@ -90,20 +90,28 @@ static const Cue* active_caption(HANDLE game) {
 
 static Label title, body, caption;
 static const Cue* active = nullptr;
-static int scale = 1;
-static LRESULT CALLBACK panel(HWND window, UINT msg, WPARAM wp, LPARAM lp) {
-    if (msg != WM_PAINT) return DefWindowProc(window, msg, wp, lp);
-    PAINTSTRUCT ps{};
-    auto dc = BeginPaint(window, &ps);
-    FillRect(dc, &ps.rcPaint, static_cast<HBRUSH>(GetStockObject(BLACK_BRUSH)));
+static bool present(HWND window, POINT origin, SIZE size, int scale) {
+    HDC screen = GetDC(nullptr);
+    HDC dc = CreateCompatibleDC(screen);
+    auto surface = CreateCompatibleBitmap(screen, size.cx, size.cy);
+    auto old = SelectObject(dc, surface);
+    PatBlt(dc, 0, 0, size.cx, size.cy, BLACKNESS);
     if (active) {
         caption.paint(dc, 8*scale, 4*scale, scale);
     } else {
         title.paint(dc, 16*scale, 12*scale, scale);
         body.paint(dc, 16*scale, 36*scale, scale);
     }
-    EndPaint(window, &ps);
-    return 0;
+    POINT source{};
+    BLENDFUNCTION blend{AC_SRC_OVER, 0, 255, 0};
+    bool ok = surface && old && UpdateLayeredWindow(window, screen, &origin, &size,
+        dc, &source, 0, &blend, ULW_ALPHA);
+    if (!ok) std::fprintf(stderr, "Overlay upload failed: %lu\n", GetLastError());
+    SelectObject(dc, old);
+    DeleteObject(surface);
+    DeleteDC(dc);
+    ReleaseDC(nullptr, screen);
+    return ok;
 }
 
 int wmain(int argc, wchar_t** argv) {
@@ -117,14 +125,14 @@ int wmain(int argc, wchar_t** argv) {
     if (!ok) { CloseHandle(file); return 3; }
     SetProcessDPIAware();
     WNDCLASS wc{};
-    wc.lpfnWndProc = panel;
+    wc.lpfnWndProc = DefWindowProc;
     wc.hInstance = GetModuleHandle(nullptr);
     wc.lpszClassName = L"TSChineseBriefing";
     if (!RegisterClass(&wc)) return 4;
     auto overlay = CreateWindowEx(WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW | WS_EX_LAYERED |
         WS_EX_TRANSPARENT, wc.lpszClassName, L"TS Chinese Briefing", WS_POPUP,
         0, 0, 0, 0, nullptr, nullptr, wc.hInstance, nullptr);
-    if (!overlay || !SetLayeredWindowAttributes(overlay, 0, 245, LWA_ALPHA)) return 5;
+    if (!overlay) return 5;
     STARTUPINFO si{};
     si.cb = sizeof(si);
     PROCESS_INFORMATION pi{};
@@ -134,6 +142,7 @@ int wmain(int argc, wchar_t** argv) {
     if (!ok) return 6;
     CloseHandle(pi.hThread);
     bool bound = false, visible = false;
+    int scale = 0;
     std::string current;
     while (WaitForSingleObject(pi.hProcess, 25) == WAIT_TIMEOUT) {
         auto window = GetForegroundWindow();
@@ -141,14 +150,14 @@ int wmain(int argc, wchar_t** argv) {
         GetWindowThreadProcessId(window, &pid);
         auto id = pid == pi.dwProcessId ? scenario(pi.hProcess) : std::string{};
         auto cue = pid == pi.dwProcessId ? active_caption(pi.hProcess) : nullptr;
-        if (cue != active) {
+        const bool changed = cue != active;
+        if (changed) {
             active = cue;
             if (active) {
                 caption.load(nullptr, active->key, 0xffffff);
                 std::printf("Caption %s [%u,%u)\n", active->key, active->start, active->stop);
                 std::fflush(stdout);
             }
-            InvalidateRect(overlay, nullptr, FALSE);
         }
         if (id != current) {
             visible = false;
@@ -184,12 +193,20 @@ int wmain(int argc, wchar_t** argv) {
         if (fit < 1) { ShowWindow(overlay, SW_HIDE); continue; }
         int next = std::min(fit, 3);
         if (active) next = std::min(next, std::max(1, int(rect.bottom)/360));
-        if (next != scale || !IsWindowVisible(overlay)) InvalidateRect(overlay, nullptr, FALSE);
-        scale = next;
-        int y = active ? int(rect.bottom)*9/10-h*scale : (int(rect.bottom)-h*scale)/2;
-        SetWindowPos(overlay, HWND_TOPMOST, origin.x + (rect.right-w*scale)/2,
-                     origin.y + y, w*scale, h*scale,
-                     SWP_SHOWWINDOW | SWP_NOACTIVATE);
+        int y = active ? int(rect.bottom)*9/10-h*next : (int(rect.bottom)-h*next)/2;
+        POINT pos{origin.x + (rect.right-w*next)/2, origin.y + y};
+        SIZE size{w*next, h*next};
+        if (changed || next != scale || !IsWindowVisible(overlay)) {
+            if (!present(overlay, pos, size, next)) {
+                ShowWindow(overlay, SW_HIDE);
+                continue;
+            }
+            scale = next;
+            std::printf("Panel %ldx%ld at %ld,%ld\n", size.cx, size.cy, pos.x, pos.y);
+            std::fflush(stdout);
+        }
+        SetWindowPos(overlay, HWND_TOPMOST, pos.x, pos.y, 0, 0,
+                     SWP_SHOWWINDOW | SWP_NOACTIVATE | SWP_NOSIZE);
     }
     CloseHandle(pi.hProcess);
     DestroyWindow(overlay);

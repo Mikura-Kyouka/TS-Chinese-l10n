@@ -28,6 +28,12 @@ The generator reads mission references from the two pinned archives. It stores s
 
 Pass an uppercase map stem and BRIEF, TITLE, MSG/157 or UNIT/SLAV to ts_render. A null buffer measures the full layout. The reveal limit counts characters including spaces, excluding line breaks. Unit resolution prefers mission overrides, then expansion overrides, then common names. An unknown map or missing entry returns false so the caller can retain the original text. The test executable compares every mask with Python and exercises switching in one process. The separate companion supplies the live map name.
 
+### Combined preview and dialogue review
+
+Run `py -3 -m tools.preview GAME --name preview2` after building the native companion from the current catalog. The command creates a new local copy using the source video settings, the GDI1A package, menu archive and local COM manifest. It excludes saves. Start the printed command from the repository root. Log lines beginning with Movie, Caption and Panel indicate decoder recognition, cue selection and a successful layer upload respectively. None proves final screen composition. The original 1920×1080 borderless preview had no visible captions according to the player. The replacement uses UpdateLayeredWindow instead of WM_PAINT. Both dialog sheets now use 12 px Fusion Pixel masks (4,784 active pixels across 95 characters, previously 8,659).
+
+Keep private listening notes in local/dialogue/TRACK.en.json, using the filename stem before .zh-CN.json. Each row is an array of start frame, exclusive end frame, English transcription and an optional review note. Run `py -3 -m tools.dialogue_review` to validate alignment and rebuild the searchable HTML and CSV. Never commit private dialogue or generated reports.
+
 ### Briefing companion
 
 After building, run `local\runtime\briefing.exe "C:\Games\SUN"` against a disposable English 2.03 copy. The executable checks Game.exe size and SHA-256 before launch. It reads only its own game child's scenario and movie playback fields. The MISSION.INI lookup at 0x5DDD3F uses the pointer at 0x7E2438 and the name at offset 0x800. The companion accepts known campaign filenames and hides the panel on focus loss or map change.

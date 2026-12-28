@@ -4,7 +4,7 @@
 
 [简体中文](README.zh-CN.md) · [Developer guide](DEVELOPMENT.md)
 
-This unofficial project is a work in progress. **Only the main menu preview is ready to try.** There is no installer or complete patch. You need your own working copy of the English game with Firestorm.
+This unofficial project is a work in progress. **The main menu preview is available. A separate GDI opening preview requires a developer build.** There is no installer or complete patch. You need your own working copy of the English game with Firestorm.
 
 ## What works today
 
@@ -18,6 +18,12 @@ This unofficial project is a work in progress. **Only the main menu preview is r
 | Video subtitles | 19 base-game movies have 440 draft Chinese cues, including both campaigns’ openings and endings. Only the GDI opening has been tested in game. An experimental Windows companion follows the game's playback frame. The menu preview does not include subtitles. Fullscreen display remains unverified. |
 
 The dialog experiment requires Windows code page 936 and can garble other text. All four campaign titles displayed in Chinese during testing. The default save name appeared in Chinese in the first GDI mission of the base game and the first Nod mission of Firestorm. Saving and reloading were not tested. Skirmish map names and color values remain in English. The menu preview does not install the experimental DLL, dialog fonts or campaign text.
+
+## Experimental GDI opening
+
+After the [native build](DEVELOPMENT.md), run `py -3 -m tools.preview "C:\Games\SUN"` on Windows with code page 936 and a clean English 2.03 installation with Firestorm and cnc-ddraw. Run the printed command in PowerShell and start the base GDI campaign. Use a new folder name with `--name preview2` for another build. Each copy needs space for the game archives.
+
+Only the first map has matching native text. Stop before changing maps. The companion shows available captions automatically and Ctrl+Shift+B toggles a separate briefing. The first GDI line starts about 17 seconds into the movie. Captions were missing in a borderless test. The revised overlay and lighter dialog text still need in-game verification. Keep the generated copy private.
 
 ## Try the menu preview
 

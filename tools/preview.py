@@ -1,0 +1,55 @@
+"""Create a fresh private Windows GDI opening preview."""
+import argparse
+import shutil
+from pathlib import Path
+from zipfile import ZipFile
+
+from tools import menu, scenario
+from tools.paths import ROOT
+
+
+def build(game, name="preview"):
+    if not name.isascii() or not name.replace("-", "").isalnum():
+        raise ValueError("Use letters, digits and hyphens for the preview name")
+    local = ROOT / "local"
+    out = local / name
+    if out.exists():
+        raise FileExistsError(f"{out} exists. Use --name to choose a new folder.")
+    menu.build(game)
+    package = scenario.build(game, "GDI1A")
+    dest = out / "game"
+    dest.mkdir(parents=True)
+    for item in game.iterdir():
+        if item.is_file() and (
+            item.suffix.lower() in {".mix", ".vqa", ".tlb", ".dsk", ".016", ".256"}
+            or item.name.lower() in {
+                "game.exe", "game.icd", "sun.ini", "keyboard.ini", "sun.lcf",
+                "ddraw.ini", "ddraw.dll", "blowfish.dll", "clcd16.dll",
+                "clcd32.dll", "dplayerx.dll", "drvmgt.dll", "patchw32.dll",
+            }
+        ):
+            if item.name.lower() in {"expand99.mix", "ecache98.mix", "ecache99.mix"}:
+                raise ValueError("Use an English copy without preview overrides")
+            shutil.copyfile(item, dest / item.name)
+    if (game / "Shaders").is_dir():
+        shutil.copytree(game / "Shaders", dest / "Shaders")
+    shutil.copyfile(ROOT / "tools/Game.exe.manifest", dest / "Game.exe.manifest")
+    shutil.copyfile(local / "expand99.mix", dest / "expand99.mix")
+    with ZipFile(package) as archive:
+        for name in archive.namelist():
+            if name != Path(name).name:
+                raise ValueError(name)
+            with (dest / name).open("xb") as stream:
+                stream.write(archive.read(name))
+    for name in ("briefing.exe", "ts_l10n.dll", "OFL.txt"):
+        shutil.copyfile(local / "runtime" / name, out / name)
+    shutil.copytree(local / "runtime/LICENSES", out / "LICENSES")
+    print(f'.\\local\\{out.name}\\briefing.exe .\\local\\{out.name}\\game')
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("game", type=Path)
+    parser.add_argument("--name", default="preview")
+    args = parser.parse_args()
+    build(args.game, args.name)
