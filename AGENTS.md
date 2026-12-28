@@ -29,6 +29,10 @@ Use open fonts with verified redistribution rights for menu images, glyph atlase
 
 ## Current checkpoint
 
+### Unit names
+
+Run `py -3 -m tools.units GAME` after editing translations/units.zh-CN.json. Keep the local review catalog private. Preserve the unnamed JEEP entry and check Firestorm overrides separately. Identify the renderer and mission-specific names before testing labels. Never install the catalog as game rules.
+
 ### Single-map preview
 
 Use 1920×1080 for primary in-game checks and 800×600 for comparison. Confirm exit in the desktop session before restoring files. Sandboxed process lists can miss the running game.

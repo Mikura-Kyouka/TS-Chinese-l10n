@@ -14,6 +14,12 @@
 
 Run Python modules from the repository root with `py -3 -m tools.menu "C:\Games\SUN"` or the corresponding command below. See [Local checks](#local-checks) for the basic build sequence.
 
+## Unit and building names
+
+Run `py -3 -m tools.units "C:\Games\SUN"` to compare the four type lists in the pinned archives and write a private bilingual review index to `local/units.json`. List numbers can repeat. Use object IDs as keys. The two base catalogs agree on 237 IDs. The Firestorm layer adds 28 and changes two existing names. ABAN02 has a spelling change with the same Chinese rendering. CA0016 has a separate translation in the firestorm object. JEEP has no Name field in either catalog.
+
+The tool reads text from known archive regions and checks coverage and GBK encoding. It does not determine runtime precedence, include map overrides, build rules files or verify glyph rendering. Check these separately before testing in game.
+
 ## Single-map preview
 
 In a window at 1920×1080, the FSNOD01 pixel preview showed aligned red CABAL, GDI and numeral glyphs, three objectives, message 251, 空位 and the default name Nod 01：重启行动 in one session. Save was cancelled. The separate battlefield font still places Latin letters high. Preserve the difference between the briefing's GDI base and message 251's Temple of Nod. Both match their English sources.
