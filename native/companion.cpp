@@ -1,0 +1,161 @@
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
+#define UNICODE
+#include <windows.h>
+#include <bcrypt.h>
+#include <algorithm>
+#include <array>
+#include <cstdio>
+#include <cstring>
+#include <filesystem>
+#include <string>
+#include <vector>
+#include "renderer.h"
+
+namespace fs = std::filesystem;
+
+static bool supported(HANDLE file) {
+    std::vector<BYTE> bytes(3457296);
+    LARGE_INTEGER size{};
+    DWORD read = 0;
+    if (!GetFileSizeEx(file, &size) || size.QuadPart != 3457296 ||
+        !ReadFile(file, bytes.data(), DWORD(bytes.size()), &read, nullptr) ||
+        read != bytes.size()) return false;
+    BCRYPT_ALG_HANDLE algorithm{};
+    if (BCryptOpenAlgorithmProvider(&algorithm, BCRYPT_SHA256_ALGORITHM, nullptr, 0)) return false;
+    BYTE hash[32]{};
+    auto status = BCryptHash(algorithm, nullptr, 0, bytes.data(), read, hash, sizeof(hash));
+    BCryptCloseAlgorithmProvider(algorithm, 0);
+    if (status) return false;
+    char hex[65]{};
+    for (int i = 0; i < 32; ++i) std::snprintf(hex + i*2, 3, "%02x", hash[i]);
+    return !std::strcmp(hex, "314b9a18de277064c3234493e309384b44691cc9be5a89fa68448af166852283");
+}
+
+// English 2.03 only. The campaign INI lookup uses Scenario + 0x800.
+static std::string scenario(HANDLE game) {
+    DWORD base = 0;
+    char name[16]{};
+    if (!ReadProcessMemory(game, reinterpret_cast<void*>(0x7e2438), &base, sizeof(base), nullptr)
+        || !base || base > 0x7ffff000 ||
+        !ReadProcessMemory(game, reinterpret_cast<void*>(base + 0x800), name, sizeof(name), nullptr)
+        || !std::memchr(name, 0, sizeof(name))) return {};
+    std::string id(name);
+    for (char& c : id) if (c >= 'a' && c <= 'z') c = char(c - 'a' + 'A');
+    if (id.size() < 5 || id.compare(id.size()-4, 4, ".MAP")) return {};
+    id.resize(id.size()-4);
+    unsigned w, h;
+    return ts_render(id.c_str(), "BRIEF", 0, nullptr, 0, &w, &h) ? id : std::string{};
+}
+
+struct Label {
+    unsigned w{}, h{};
+    std::vector<DWORD> pixels;
+    void load(const char* id, const char* key, DWORD ink) {
+        ts_render(id, key, ~0u, nullptr, 0, &w, &h);
+        std::vector<unsigned char> mask(w*h);
+        ts_render(id, key, ~0u, mask.data(), w*h, &w, &h);
+        pixels.resize(w*h);
+        for (unsigned i = 0; i < w*h; ++i) pixels[i] = mask[i] ? ink : 0;
+    }
+    void paint(HDC dc, int x, int y, int scale) const {
+        BITMAPINFO bmp{};
+        bmp.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
+        bmp.bmiHeader.biWidth = LONG(w);
+        bmp.bmiHeader.biHeight = -LONG(h);
+        bmp.bmiHeader.biPlanes = 1;
+        bmp.bmiHeader.biBitCount = 32;
+        StretchDIBits(dc, x, y, int(w)*scale, int(h)*scale, 0, 0, w, h,
+                      pixels.data(), &bmp, DIB_RGB_COLORS, SRCCOPY);
+    }
+};
+
+static Label title, body;
+static int scale = 1;
+static LRESULT CALLBACK panel(HWND window, UINT msg, WPARAM wp, LPARAM lp) {
+    if (msg != WM_PAINT) return DefWindowProc(window, msg, wp, lp);
+    PAINTSTRUCT ps{};
+    auto dc = BeginPaint(window, &ps);
+    FillRect(dc, &ps.rcPaint, static_cast<HBRUSH>(GetStockObject(BLACK_BRUSH)));
+    title.paint(dc, 16*scale, 12*scale, scale);
+    body.paint(dc, 16*scale, 36*scale, scale);
+    EndPaint(window, &ps);
+    return 0;
+}
+
+int wmain(int argc, wchar_t** argv) {
+    if (argc != 2) return 1;
+    auto dir = fs::absolute(argv[1]);
+    auto exe = dir / L"Game.exe";
+    HANDLE file = CreateFile(exe.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr,
+                             OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (file == INVALID_HANDLE_VALUE) return 2;
+    bool ok = supported(file);
+    if (!ok) { CloseHandle(file); return 3; }
+    SetProcessDPIAware();
+    WNDCLASS wc{};
+    wc.lpfnWndProc = panel;
+    wc.hInstance = GetModuleHandle(nullptr);
+    wc.lpszClassName = L"TSChineseBriefing";
+    if (!RegisterClass(&wc)) return 4;
+    auto overlay = CreateWindowEx(WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW | WS_EX_LAYERED |
+        WS_EX_TRANSPARENT, wc.lpszClassName, L"TS Chinese Briefing", WS_POPUP,
+        0, 0, 0, 0, nullptr, nullptr, wc.hInstance, nullptr);
+    if (!overlay || !SetLayeredWindowAttributes(overlay, 0, 245, LWA_ALPHA)) return 5;
+    STARTUPINFO si{};
+    si.cb = sizeof(si);
+    PROCESS_INFORMATION pi{};
+    ok = CreateProcess(exe.c_str(), nullptr, nullptr, nullptr, FALSE, 0, nullptr,
+                       dir.c_str(), &si, &pi) != FALSE;
+    CloseHandle(file);
+    if (!ok) return 6;
+    CloseHandle(pi.hThread);
+    bool bound = false, visible = false;
+    std::string current;
+    while (WaitForSingleObject(pi.hProcess, 80) == WAIT_TIMEOUT) {
+        auto window = GetForegroundWindow();
+        DWORD pid = 0;
+        GetWindowThreadProcessId(window, &pid);
+        auto id = pid == pi.dwProcessId ? scenario(pi.hProcess) : std::string{};
+        if (id != current) {
+            visible = false;
+            ShowWindow(overlay, SW_HIDE);
+            if (bound) UnregisterHotKey(overlay, 1);
+            bound = false;
+            current = id;
+            if (!id.empty()) {
+                title.load(id.c_str(), "TITLE", 0xffd979);
+                body.load(id.c_str(), "BRIEF", id.find("NOD") != std::string::npos ?
+                          0xff6961 : 0x55ed93);
+                bound = RegisterHotKey(overlay, 1, MOD_CONTROL | MOD_SHIFT | MOD_NOREPEAT, 'B') != FALSE;
+                std::printf("Campaign %s, shortcut %s\n", id.c_str(), bound ? "ready" : "unavailable");
+                std::fflush(stdout);
+            }
+        }
+        MSG msg{};
+        while (PeekMessage(&msg, nullptr, 0, 0, PM_REMOVE)) {
+            if (msg.message == WM_HOTKEY && bound) visible = !visible;
+            else DispatchMessage(&msg);
+        }
+        if (!visible) {
+            if (IsWindowVisible(overlay)) ShowWindow(overlay, SW_HIDE);
+            continue;
+        }
+        RECT rect{};
+        GetClientRect(window, &rect);
+        POINT origin{};
+        ClientToScreen(window, &origin);
+        int w = int(std::max(title.w, body.w)) + 32, h = int(body.h) + 48;
+        int fit = std::min(int(rect.right)/w, int(rect.bottom)/h);
+        if (fit < 1) { ShowWindow(overlay, SW_HIDE); continue; }
+        int next = std::min(fit, 3);
+        if (next != scale || !IsWindowVisible(overlay)) InvalidateRect(overlay, nullptr, FALSE);
+        scale = next;
+        SetWindowPos(overlay, HWND_TOPMOST, origin.x + (rect.right-w*scale)/2,
+                     origin.y + (rect.bottom-h*scale)/2, w*scale, h*scale,
+                     SWP_SHOWWINDOW | SWP_NOACTIVATE);
+    }
+    CloseHandle(pi.hProcess);
+    DestroyWindow(overlay);
+    return 0;
+}

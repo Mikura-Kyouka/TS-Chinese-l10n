@@ -29,7 +29,9 @@ Use open fonts with verified redistribution rights for menu images, glyph atlase
 
 ## Current checkpoint
 
-Prioritize core functionality. Defer per-mission visual checks until final QA. Run `py -3 -m tools.runtime GAME` then `native\build.cmd` for the x86 renderer. Keep generated files and notices under local/runtime. The standalone DLL test covers the full catalog. Next connect the renderer to a game-facing display path and identify the active scenario. Do not treat offline routing as game integration.
+Prioritize cinematic subtitles next. The x86 companion detected GDI1A and opened its independent panel using Ctrl+Shift+B. Check final overlay composition separately. Restrict scenario reads to the verified English 2.03 child launched by the companion. Never write game memory.
+
+Prioritize core functionality. Defer per-mission visual checks until final QA. Run `py -3 -m tools.runtime GAME` then `native\build.cmd` for the x86 renderer. Keep generated files and notices under local/runtime. The standalone DLL test covers the full catalog. Use the companion for the first game-facing display path. Do not treat offline routing as game integration.
 
 ### Unit names
 

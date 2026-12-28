@@ -26,7 +26,13 @@ native\build.cmd
 
 The generator reads mission references from the two pinned archives. It stores 1,219 shared Fusion Pixel glyphs and 852 labels under local/runtime alongside the font notices. The x86 DLL renders into a caller-owned 8-bit opacity mask with a 20-pixel line pitch. The reference file is for the test program only. Keep generated artifacts private.
 
-Pass an uppercase map stem and BRIEF, TITLE, MSG/157 or UNIT/SLAV to ts_render. A null buffer measures the full layout. The reveal limit counts characters including spaces, excluding line breaks. Unit resolution prefers mission overrides, then expansion overrides, then common names. An unknown map or missing entry returns false so the caller can retain the original text. The test executable compares every mask with Python and exercises switching in one process. No game loader or live scenario detection is included.
+Pass an uppercase map stem and BRIEF, TITLE, MSG/157 or UNIT/SLAV to ts_render. A null buffer measures the full layout. The reveal limit counts characters including spaces, excluding line breaks. Unit resolution prefers mission overrides, then expansion overrides, then common names. An unknown map or missing entry returns false so the caller can retain the original text. The test executable compares every mask with Python and exercises switching in one process. The separate companion supplies the live map name.
+
+### Briefing companion
+
+After building, run `local\runtime\briefing.exe "C:\Games\SUN"` against a disposable English 2.03 copy. The executable checks Game.exe size and SHA-256 before launch. It reads only its own game child's scenario pointer and a 16-byte map field. The MISSION.INI lookup at 0x5DDD3F uses the pointer at 0x7E2438 and the name at offset 0x800. The companion accepts known campaign filenames and hides the panel on focus loss or map change.
+
+Ctrl+Shift+B toggles a separate click-through panel while the game has focus. It does not pause the game or replace the original briefing. In windowed cnc-ddraw at 800×600 the companion reported GDI1A during the opening movie. Windows reported its panel visible after the shortcut. Game-only screenshots exclude this panel. Composition, map transitions and fullscreen remain unverified.
 
 ## Unit and building names
 
