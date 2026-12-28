@@ -1,0 +1,13 @@
+@echo off
+setlocal
+for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set "VSROOT=%%i"
+if not defined VSROOT exit /b 1
+call "%VSROOT%\VC\Auxiliary\Build\vcvars32.bat" || exit /b 1
+set "SRC=%~dp0"
+pushd "%SRC%..\local\runtime" || exit /b 1
+cl /nologo /std:c++17 /EHsc /W4 /WX /MT /O2 /LD /I. "%SRC%renderer.cpp" /Fe:ts_l10n.dll || exit /b 1
+cl /nologo /std:c++17 /EHsc /W4 /WX /MT /O2 "%SRC%check.cpp" ts_l10n.lib /Fe:check.exe || exit /b 1
+check.exe
+set "RESULT=%errorlevel%"
+popd
+exit /b %RESULT%

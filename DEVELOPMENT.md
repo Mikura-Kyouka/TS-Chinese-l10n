@@ -7,12 +7,26 @@
 | [translations](translations/) | Simplified Chinese text and terminology. The general DLL catalog is [zh-CN.json](translations/zh-CN.json). |
 | [config](config/) | Dialog and battlefield preview selections. Catalog filenames in the dialog profile are relative to translations/. |
 | [tools](tools/) | Python build and inspection modules, shared paths and the local game manifest. |
+| [native](native/) | Standalone x86 text renderer and pixel comparison program. |
 | [tests](tests/) | Unit tests discovered from the repository root. |
 | [fonts](fonts/) | Pinned font files and their upstream notices. |
 | [LICENSES](LICENSES/) | License texts for project contributions. |
 | `local/` | Ignored output, private extracts and disposable game copies. |
 
 Run Python modules from the repository root with `py -3 -m tools.menu "C:\Games\SUN"` or the corresponding command below. See [Local checks](#local-checks) for the basic build sequence.
+
+## Native renderer
+
+From the repository root with Visual Studio C++ x86 tools installed, run
+
+```powershell
+py -3 -m tools.runtime "C:\Games\SUN"
+native\build.cmd
+```
+
+The generator reads mission references from the two pinned archives. It stores 1,219 shared Fusion Pixel glyphs and 852 labels under local/runtime alongside the font notices. The x86 DLL renders into a caller-owned 8-bit opacity mask with a 20-pixel line pitch. The reference file is for the test program only. Keep generated artifacts private.
+
+Pass an uppercase map stem and BRIEF, TITLE, MSG/157 or UNIT/SLAV to ts_render. A null buffer measures the full layout. The reveal limit counts characters including spaces, excluding line breaks. Unit resolution prefers mission overrides, then expansion overrides, then common names. An unknown map or missing entry returns false so the caller can retain the original text. The test executable compares every mask with Python and exercises switching in one process. No game loader or live scenario detection is included.
 
 ## Unit and building names
 
@@ -24,7 +38,7 @@ The missions object contains 59 different Name assignments across 28 maps relati
 
 For later missions, run `py -3 -m tools.scenario "C:\Games\SUN" NOD10A --pixel-latin --direct-start`. The separate ZIP under `local/scenarios-pixel-direct/` redirects the matching campaign's Scenario row. Without pixel fonts the directory is `local/scenarios-direct/`. Choose the normal campaign entry for that side. Use a disposable copy and stop after the selected mission. Prior campaign flags and carryover units may be missing.
 
-In windowed English 2.03 with Firestorm and cnc-ddraw at 1920×1080, the base Nod selector launched NOD10A. Native captures showed message 157 and both briefing objectives. The target read GDI 升级中心 and 猛犸 Mk.II stayed on one line. Infiltration was not attempted. FSNOD03 passed packaging only.
+In windowed English 2.03 with Firestorm and cnc-ddraw at 1920×1080, the base Nod selector launched NOD10A. Native captures showed message 157 and both briefing objectives. The target read GDI 升级中心 and 猛犸 Mk.II stayed on one line. Infiltration was not attempted. The Firestorm Nod selector launched FSNOD03 with messages 409–411 and all 14 briefing rows clear of the resume button. These captures used the legacy per-map packages.
 
 In a window at 1920×1080, the FSNOD01 pixel preview showed aligned red CABAL, GDI and numeral glyphs, three objectives, message 251, 空位 and the default name Nod 01：重启行动 in one session. Save was cancelled. The separate battlefield font still places Latin letters high. Preserve the difference between the briefing's GDI base and message 251's Temple of Nod. Both match their English sources.
 

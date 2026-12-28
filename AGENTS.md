@@ -29,13 +29,15 @@ Use open fonts with verified redistribution rights for menu images, glyph atlase
 
 ## Current checkpoint
 
+Prioritize core functionality. Defer per-mission visual checks until final QA. Run `py -3 -m tools.runtime GAME` then `native\build.cmd` for the x86 renderer. Keep generated files and notices under local/runtime. The standalone DLL test covers the full catalog. Next connect the renderer to a game-facing display path and identify the active scenario. Do not treat offline routing as game integration.
+
 ### Unit names
 
 Run `py -3 -m tools.units GAME` after editing translations/units.zh-CN.json. Keep the local review catalog private. Preserve the unnamed JEEP entry and check Firestorm overrides separately. Keep 59 mission overrides in translations/mission-units.zh-CN.json separate from general names. Split maps at Digest, since names can precede Basic. Verify the renderer and check NOD3A and FSGDI05 in game. Never install the catalog as game rules.
 
 ### Single-map preview
 
-Append `--direct-start` to the scenario command for isolated later missions. Never use this to test carryover. NOD10A launched from the base Nod entry and displayed 157 and the mixed-script briefing. Check FSNOD03 in Firestorm next.
+Append `--direct-start` to the scenario command for isolated later missions. Never use this to test carryover. NOD10A showed 157 and the mixed-script briefing. FSNOD03 showed all three opening messages and the full briefing.
 
 Use 1920×1080 for primary in-game checks and 800×600 for comparison. Confirm exit in the desktop session before restoring files. Sandboxed process lists can miss the running game.
 

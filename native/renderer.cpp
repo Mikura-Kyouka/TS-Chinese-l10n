@@ -1,0 +1,61 @@
+#define TS_BUILD
+#include "renderer.h"
+#include <algorithm>
+#include <cstdio>
+#include <cstring>
+#include <iterator>
+
+struct Glyph { unsigned short width, rows[12]; };
+struct Entry { const char* key; unsigned offset, length, width, height; };
+#include "catalog.inc"
+
+static const Entry* lookup(const char* key) {
+    auto item = std::lower_bound(std::begin(entries), std::end(entries), key,
+        [](const Entry& e, const char* k) { return std::strcmp(e.key, k) < 0; });
+    return item != std::end(entries) && !std::strcmp(item->key, key) ? item : nullptr;
+}
+
+static const Entry* resolve(const char* map, const char* key) {
+    if (!map) return lookup(key);
+    char path[128];
+    auto scoped = [&](const char* name) -> const Entry* {
+        int size = std::snprintf(path, sizeof(path), "%s/%s", map, name);
+        return size > 0 && size < int(sizeof(path)) ? lookup(path) : nullptr;
+    };
+    if (!scoped("TITLE")) return nullptr;
+    if (auto entry = scoped(key)) return entry;
+    if (!std::strncmp(key, "UNIT/", 5)) {
+        if (!std::strncmp(map, "FS", 2)) {
+            map = "FS";
+            if (auto entry = scoped(key)) return entry;
+        }
+        return lookup(key);
+    }
+    return !std::strncmp(key, "MSG/", 4) ? lookup(key) : nullptr;
+}
+
+bool ts_render(const char* map, const char* key, unsigned reveal,
+               unsigned char* mask, unsigned capacity, unsigned* width, unsigned* height) {
+    if (!key || !width || !height) return false;
+    auto entry = resolve(map, key);
+    if (!entry) return false;
+    *width = entry->width;
+    *height = entry->height;
+    if (!mask) return true;
+    unsigned size = entry->width * entry->height;
+    if (capacity < size) return false;
+    std::memset(mask, 0, size);
+    unsigned x = 0, y = 0;
+    for (unsigned i = 0; i < entry->length; ++i) {
+        auto id = text[entry->offset + i];
+        if (!id) { x = 0; y += 20; continue; }
+        if (!reveal) break;
+        --reveal;
+        auto& g = glyphs[id];
+        for (unsigned j = 0; j < 12; ++j)
+            for (unsigned k = 0; k < g.width; ++k)
+                if (g.rows[j] & (1u << k)) mask[(y+j)*entry->width+x+k] = 255;
+        x += g.width;
+    }
+    return true;
+}
