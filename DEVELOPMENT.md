@@ -278,4 +278,6 @@ The Nod opening (2,506 frames, 42 cues) and Kane’s return (2,444 frames, 45 cu
 
 The GDI11A Kodiak defense (1,753 frames, 26 cues) and Nod finale (2,118 frames, 20 cues) use 15 fps. The final Kodiak order matches the briefing objective. Review the whispered reference to mists at 00:58 before release. Preserve the reversed order of the two parts of the slogan in the Nod finale.
 
-The GDI finale (2,630 frames, 33 cues) and Hammerfest briefing (2,301 frames, 32 cues) use 15 fps. Check Umagon’s closing nickname against other mutant dialogue before release. Cue numbers in logs reflect sorted track order at build time. The original GDI opening test predates these two tracks. Use the same build’s cues.inc to interpret logs.
+The GDI finale (2,630 frames, 33 cues) and Hammerfest briefing (2,301 frames, 32 cues) use 15 fps. Cue numbers in logs reflect sorted track order at build time. The original GDI opening test predates these two tracks. Use the same build’s cues.inc to interpret logs.
+
+The finale repeats McNeil’s line from the Vega dam briefing and Umagon’s greeting aboard the ship. Preserve both callbacks. The plural usage in the first meeting and tutorial entry 357 support translating “blunt” as 钝皮. Use 亮皮 for the reciprocal “shiner” in the first meeting and Hamburg briefing. Review the phonetic rendering 本塔西 at 00:21 in the dam scene before release.

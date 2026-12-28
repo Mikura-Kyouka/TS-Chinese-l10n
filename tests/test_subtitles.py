@@ -29,6 +29,15 @@ class SubtitleTests(unittest.TestCase):
         self.assertEqual(len(track["cues"]), 46)
         self.assertIn("GDI 部队全军覆没！", subrip(track))
 
+    def test_gdi_finale_repeats_earlier_dialogue(self):
+        def lines(scene):
+            path = TRANSLATIONS / "subtitles" / f"gdi-{scene}.zh-CN.json"
+            return [cue[2] for cue in json.loads(path.read_text("utf8"))["cues"]]
+
+        mcneil, umagon = lines("finale")[-2:]
+        self.assertIn(mcneil, lines("vega-dam"))
+        self.assertIn(umagon, lines("umagon"))
+
     def test_nod_slogans(self):
         folder = TRANSLATIONS / "subtitles"
         intro = subrip(json.loads((folder / "nod-intro.zh-CN.json").read_text("utf8")))
