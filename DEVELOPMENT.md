@@ -16,6 +16,8 @@ Run Python modules from the repository root with `py -3 -m tools.menu "C:\Games\
 
 ## Battlefield messages
 
+All 19 base Nod maps passed separate offline builds covering 118 distinct IDs. NOD3A used 109 slots. Message 157 specifies a communications center while the NOD10A briefing body specifies a radar station. Preserve that discrepancy until the actual trigger is verified. Keep the NOD4B countdown split across IDs 199–201. Message 105 uses the transport aircraft identified in the NOD8A briefing.
+
 All 13 base GDI maps with identified display-text actions passed isolated builds for 54 distinct IDs. GDI6B used the most glyphs (77). Seven other GDI maps had no matching actions. This does not establish full in-game coverage. Check the paired train messages 223–226, the capture warning 247 and the 猛犸 Mk.II arrival notices 229–230 in game.
 
 Use `py -3 -m tools.tutorial ../SUN --map GDI1A` to build one private pair in local/tutorial/GDI1A. The other opening IDs are NOD1A, FSGDI01 and FSNOD01. Use only one pair at a time. This mode does not switch resources during play. It rejects unknown maps, empty selections, missing translations and font overflow.
