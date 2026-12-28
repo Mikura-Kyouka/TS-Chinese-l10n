@@ -6,6 +6,7 @@ import struct
 from pathlib import Path
 
 from tools.inspect_fonts import inspect_font
+from tools.map_messages import index_maps
 from tools.menu import mix_id, pack_mix
 from tools.missions import SOURCES
 from tools.paths import CONFIG, ROOT, TRANSLATIONS
@@ -93,7 +94,7 @@ def verify_preview(path, preview, codes):
             raise ValueError(f"Incorrect message {key}")
 
 
-def build(game):
+def build(game, scenario=None):
     # The expansion table includes the base messages and the starred ID 20
     # observed during the base GDI opening on the supported installation.
     filename, digest, *_ = SOURCES[1]
@@ -107,9 +108,24 @@ def build(game):
         raise ValueError("Unexpected tutorial IDs")
     translations = json.loads((TRANSLATIONS / "tutorial.zh-CN.json").read_text("utf8"))
     validate(messages(table), translations)
-    path = ROOT / "local" / "tutorial" / "TUTORIAL.INI"
-    path.parent.mkdir(parents=True, exist_ok=True)
-    selected = json.loads((CONFIG / "tutorial-preview.json").read_text("utf8"))
+    out = ROOT / "local" / "tutorial"
+    if scenario is not None:
+        scenario = scenario.upper().removesuffix(".MAP")
+        groups = index_maps(game)
+        if any(str(k).encode() not in keys for ids in groups.values() for k in ids):
+            raise ValueError("Unknown message ID in campaign actions")
+        if scenario not in groups:
+            raise ValueError(f"Unknown map {scenario}")
+        selected = groups[scenario]
+        if not selected:
+            raise ValueError(f"No display-text actions found for {scenario}")
+        missing = [k for k in selected if str(k) not in translations]
+        if missing:
+            raise ValueError(f"{scenario} missing translations: {missing}")
+        out = out / scenario
+    else:
+        selected = json.loads((CONFIG / "tutorial-preview.json").read_text("utf8"))
+    path = out / "TUTORIAL.INI"
     if not selected or len(set(selected)) != len(selected):
         raise ValueError("Empty or repeated message selection")
     preview = {str(k): translations[str(k)] for k in selected}
@@ -123,6 +139,7 @@ def build(game):
     if hashlib.sha256(base).hexdigest() != SOURCES[0][1]:
         raise ValueError("Unsupported base game")
     archive = pack_mix({"GRAD6FNT.FNT": font_preview(base, codes)})
+    out.mkdir(parents=True, exist_ok=True)
     (path.parent / "ecache98.mix").write_bytes(archive)
     path.write_bytes(output)
     if path.read_bytes() != output:
@@ -134,4 +151,6 @@ def build(game):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("game", type=Path)
-    build(parser.parse_args().game)
+    parser.add_argument("--map", help="Select all display-text actions for one campaign map")
+    args = parser.parse_args()
+    build(args.game, args.map)

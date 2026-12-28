@@ -16,6 +16,12 @@ Run Python modules from the repository root with `py -3 -m tools.menu "C:\Games\
 
 ## Battlefield messages
 
+Use `py -3 -m tools.tutorial ../SUN --map GDI1A` to build one private pair in local/tutorial/GDI1A. The other opening IDs are NOD1A, FSGDI01 and FSNOD01. Use only one pair at a time. This mode does not switch resources during play. It rejects unknown maps, empty selections, missing translations and font overflow.
+
+The three pinned MAPS archives contain 57 alternating Basic and Actions sections. The index pairs them with the mission catalog in order, inferred from the section names and campaign sequence. This is not a directory lookup. Titles can differ or repeat. Action 11 has a message ID in its third field within an eight-field record. The scan found 246 distinct IDs across 45 maps. It cannot prove reachability or detect messages outside those records.
+
+The opening maps reference 25 distinct IDs. Offline builds for GDI1A, NOD1A, FSGDI01 and FSNOD01 used 56, 80, 70 and 55 glyphs respectively. The following observations apply to the separate shared preview.
+
 Run `py -3 -m tools.tutorial ../SUN`. The supported expand01.mix table includes both campaigns. Preserve its 416 IDs, including the gaps at 269 and 270. The builder checks the drafts in translations/tutorial.zh-CN.json and activates only config/tutorial-preview.json. The 12 selected messages need 102 of 118 extended slots. Other rows stay in English. The private TUTORIAL.INI and ecache98.mix in local/tutorial must stay together. Never distribute these game-derived files. Use a disposable copy with neither file present and remove both after testing.
 
 On English 2.03 with Firestorm, windowed cnc-ddraw at 800 × 600 and ACP 936, direct GBK produced garbled text. Loose font markers did not change the opening message. A six-font expand98.mix test failed initialization and was removed. The ecache98.mix marker for GRAD6FNT.FNT appeared in GDI1A. The preview uses a bitmap template from TIBSUN.MIX offset 26624 with native 12 px Fusion Pixel glyphs and preserves the other glyph records. This does not establish the original filename of the template.

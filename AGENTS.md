@@ -31,7 +31,7 @@ Use open fonts with verified redistribution rights for menu images, glyph atlase
 
 ### Battlefield prompts
 
-Run `py -3 -m tools.tutorial GAME`. Pair local/tutorial/TUTORIAL.INI with ecache98.mix in a disposable copy only. Never overwrite existing archives. GDI1A message 20 and FSNOD01 message 251 displayed Chinese with GRAD6FNT.FNT. Keep the 416 IDs and gaps intact. Check map-specific message usage and bright backgrounds before extending the 102/118 glyph preview.
+Run `py -3 -m tools.tutorial GAME` for the shared preview or append `--map GDI1A` for an isolated action list. Pair TUTORIAL.INI with ecache98.mix from the same output directory in a disposable copy only. Never overwrite existing archives. GDI1A message 20 and FSNOD01 message 251 displayed Chinese with GRAD6FNT.FNT in the shared build. Keep the 416 IDs and gaps intact. The four opening maps pass separate offline builds. Check these in game, including bright backgrounds, and verify inferred map ordering before relying on later missions.
 
 ### Campaigns and save names
 
