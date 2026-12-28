@@ -16,6 +16,8 @@ Run Python modules from the repository root with `py -3 -m tools.menu "C:\Games\
 
 ## Battlefield messages
 
+All 13 base GDI maps with identified display-text actions passed isolated builds for 54 distinct IDs. GDI6B used the most glyphs (77). Seven other GDI maps had no matching actions. This does not establish full in-game coverage. Check the paired train messages 223–226, the capture warning 247 and the 猛犸 Mk.II arrival notices 229–230 in game.
+
 Use `py -3 -m tools.tutorial ../SUN --map GDI1A` to build one private pair in local/tutorial/GDI1A. The other opening IDs are NOD1A, FSGDI01 and FSNOD01. Use only one pair at a time. This mode does not switch resources during play. It rejects unknown maps, empty selections, missing translations and font overflow.
 
 The three pinned MAPS archives contain 57 alternating Basic and Actions sections. The index pairs them with the mission catalog in order, inferred from the section names and campaign sequence. This is not a directory lookup. Titles can differ or repeat. Action 11 has a message ID in its third field within an eight-field record. The scan found 246 distinct IDs across 45 maps. It cannot prove reachability or detect messages outside those records.

@@ -31,6 +31,8 @@ Use open fonts with verified redistribution rights for menu images, glyph atlase
 
 ### Battlefield prompts
 
+All 54 display-text IDs inferred for the base GDI campaign have translations. Check GDI6B message 247 for clipping and GDI10A messages 229–230 for the preferred unit name. Continue with base Nod.
+
 Run `py -3 -m tools.tutorial GAME` for the shared preview or append `--map GDI1A` for an isolated action list. Pair TUTORIAL.INI with ecache98.mix from the same output directory in a disposable copy only. Never overwrite existing archives. GDI1A message 20 and FSNOD01 message 251 displayed Chinese with GRAD6FNT.FNT in the shared build. Keep the 416 IDs and gaps intact. The four opening maps pass separate offline builds. Check these in game, including bright backgrounds, and verify inferred map ordering before relying on later missions.
 
 ### Campaigns and save names
