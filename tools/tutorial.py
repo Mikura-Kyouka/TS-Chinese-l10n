@@ -94,7 +94,7 @@ def verify_preview(path, preview, codes):
             raise ValueError(f"Incorrect message {key}")
 
 
-def build(game, scenario=None):
+def build(game, scenario=None, *, bank=False):
     # The expansion table includes the base messages and the starred ID 20
     # observed during the base GDI opening on the supported installation.
     filename, digest, *_ = SOURCES[1]
@@ -109,35 +109,50 @@ def build(game, scenario=None):
     translations = json.loads((TRANSLATIONS / "tutorial.zh-CN.json").read_text("utf8"))
     validate(messages(table), translations)
     out = ROOT / "local" / "tutorial"
-    if scenario is not None:
-        scenario = scenario.upper().removesuffix(".MAP")
+    base = (game / SOURCES[0][0]).read_bytes()
+    if hashlib.sha256(base).hexdigest() != SOURCES[0][1]:
+        raise ValueError("Unsupported base game")
+    if scenario is not None or bank:
         groups = index_maps(game)
         if any(str(k).encode() not in keys for ids in groups.values() for k in ids):
             raise ValueError("Unknown message ID in campaign actions")
+        if bank:
+            index = {}
+            for name, ids in groups.items():
+                count = package(out / name, ids, translations, table, base) if ids else 0
+                index[name] = {"ids": ids, "glyphs": count}
+            (out / "index.json").write_text(json.dumps(index, indent=2), encoding="utf8")
+            used = set().union(*groups.values())
+            active = sum(bool(ids) for ids in groups.values())
+            print(f"{active}/{len(groups)} maps with actions, {len(used)} distinct IDs")
+            return
+        scenario = scenario.upper().removesuffix(".MAP")
         if scenario not in groups:
             raise ValueError(f"Unknown map {scenario}")
         selected = groups[scenario]
         if not selected:
             raise ValueError(f"No display-text actions found for {scenario}")
-        missing = [k for k in selected if str(k) not in translations]
-        if missing:
-            raise ValueError(f"{scenario} missing translations: {missing}")
         out = out / scenario
     else:
         selected = json.loads((CONFIG / "tutorial-preview.json").read_text("utf8"))
+    count = package(out, selected, translations, table, base)
+    print(f"{len(selected)}/{len(keys)} messages, {count} glyphs in {out}")
+
+
+def package(out, selected, translations, table, base):
     path = out / "TUTORIAL.INI"
     if not selected or len(set(selected)) != len(selected):
         raise ValueError("Empty or repeated message selection")
+    missing = [k for k in selected if str(k) not in translations]
+    if missing:
+        raise ValueError(f"{out.name} missing translations: {missing}")
     preview = {str(k): translations[str(k)] for k in selected}
     chars = dict.fromkeys(c for text in preview.values() for c in text if not c.isascii())
     slots = [n for n in range(128, 249) if n not in (133, 160, 176)]
     if len(chars) > len(slots):
-        raise ValueError("Battlefield font overflow")
+        raise ValueError(f"{out.name} requires {len(chars)} glyphs, limit {len(slots)}")
     codes = dict(zip(chars, slots))
     output = translate(table, preview, codes)
-    base = (game / SOURCES[0][0]).read_bytes()
-    if hashlib.sha256(base).hexdigest() != SOURCES[0][1]:
-        raise ValueError("Unsupported base game")
     archive = pack_mix({"GRAD6FNT.FNT": font_preview(base, codes)})
     out.mkdir(parents=True, exist_ok=True)
     (path.parent / "ecache98.mix").write_bytes(archive)
@@ -145,12 +160,14 @@ def build(game, scenario=None):
     if path.read_bytes() != output:
         raise ValueError("Tutorial file mismatch")
     verify_preview(path, preview, codes)
-    print(f"{len(preview)}/{len(keys)} messages, {len(codes)} glyphs in {path}")
+    return len(codes)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("game", type=Path)
-    parser.add_argument("--map", help="Select all display-text actions for one campaign map")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--map", help="Select all display-text actions for one campaign map")
+    mode.add_argument("--bank", action="store_true", help="Verify isolated map packages offline")
     args = parser.parse_args()
-    build(args.game, args.map)
+    build(args.game, args.map, bank=args.bank)

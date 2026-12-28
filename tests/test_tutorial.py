@@ -1,10 +1,29 @@
+import json
+from pathlib import Path
 import unittest
 
 from tools.map_messages import action_ids
-from tools.tutorial import messages, translate
+from tools.paths import TRANSLATIONS
+from tools.tutorial import messages, package, translate
 
 
 class TutorialTests(unittest.TestCase):
+    def test_unit_names(self):
+        terms = json.loads((TRANSLATIONS / "terminology.zh-CN.json").read_text("utf8"))
+        texts = json.loads((TRANSLATIONS / "tutorial.zh-CN.json").read_text("utf8"))
+        for key in ("158", "159", "161", "162", "229", "230"):
+            self.assertIn(terms["Mammoth Mark II"], texts[key])
+        self.assertIn(terms["Cyborg Commando"], texts["316"])
+        for key in ("407", "408"):
+            self.assertIn(terms["Cyborg"], texts[key])
+
+    def test_reject_incomplete_or_oversized_sets_before_writing(self):
+        with self.assertRaisesRegex(ValueError, "missing translations"):
+            package(Path("example"), [1, 2], {"1": "test"}, b"", b"")
+        text = "".join(chr(0x4e00 + i) for i in range(119))
+        with self.assertRaisesRegex(ValueError, "limit 118"):
+            package(Path("example"), [1], {"1": text}, b"", b"")
+
     def test_walk_actions_by_field_count(self):
         section = (b"first=3,80,1,team,0,0,0,0,AA,11,0,102,0,0,0,0,A,53,2,11,0,0,0,0,A\r\n"
                    b"second=2,11,0,102,0,0,0,0,A,11,0,4,0,0,0,0,A\r\n")

@@ -31,7 +31,7 @@ Use open fonts with verified redistribution rights for menu images, glyph atlase
 
 ### Battlefield prompts
 
-The base campaigns have drafts for 54 GDI and 118 Nod display-text IDs, with some shared IDs. Check GDI6B message 247 for clipping and GDI10A messages 229–230 for the preferred unit name. Verify NOD10A message 157 against the actual infiltration target. Continue with Firestorm.
+Run `py -3 -m tools.tutorial GAME --bank` after message edits. All 246 IDs inferred from action 11 have drafts. The 45 isolated pairs pass offline readback, with 12 empty index entries. Never install the bank as a whole. Check GDI6B message 247 for clipping, GDI10A messages 229–230 for the preferred unit name and NOD10A message 157 against the infiltration target. Verify runtime selection and English fallback separately.
 
 Run `py -3 -m tools.tutorial GAME` for the shared preview or append `--map GDI1A` for an isolated action list. Pair TUTORIAL.INI with ecache98.mix from the same output directory in a disposable copy only. Never overwrite existing archives. GDI1A message 20 and FSNOD01 message 251 displayed Chinese with GRAD6FNT.FNT in the shared build. Keep the 416 IDs and gaps intact. The four opening maps pass separate offline builds. Check these in game, including bright backgrounds, and verify inferred map ordering before relying on later missions.
 
