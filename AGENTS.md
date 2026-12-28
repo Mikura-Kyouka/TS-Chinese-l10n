@@ -67,7 +67,7 @@ Run `py -3 -m unittest -v` and `py -3 -m tools.menu GAME` with the supported Eng
 
 ### Mission text and briefing proofs
 
-Run `py -3 -m tools.missions GAME` to validate all 57 map titles against 56 briefing sections. Keep DLL summaries separate from full mission objectives. All 56 briefings have offline proofs. GDI1A, NOD1A, FSGDI01 and FSNOD01 have been tested in game. Use translations/terminology.zh-CN.json for preferred unit names and keep them intact across line breaks. Use 升级中心 for GAPLUG in NOD10A and NOD12B based on map tags. Confirm both objectives in game. Preserve faction-specific transmission endings. Run `py -3 -m tools.briefing_preview GAME` after the mission index build. Preserve original faction artwork, single-color text, reveal timing and native buttons. Never distribute generated proofs.
+Run `py -3 -m tools.missions GAME` to validate all 57 map titles against 56 briefing sections. Keep DLL summaries separate from full mission objectives. All 56 briefings have offline proofs. GDI1A, NOD1A, FSGDI01 and FSNOD01 have been tested in game. Use translations/terminology.zh-CN.json for preferred unit names and keep them intact across line breaks. Use 赛博格特种兵 for Cyborg Commando (CYC2). Use 升级中心 for GAPLUG in NOD10A and NOD12B based on map tags. Confirm both objectives in game. Preserve faction-specific transmission endings. Run `py -3 -m tools.briefing_preview GAME` after the mission index build. Preserve original faction artwork, single-color text, reveal timing and native buttons. Never distribute generated proofs.
 
 ### In-game briefing probes
 

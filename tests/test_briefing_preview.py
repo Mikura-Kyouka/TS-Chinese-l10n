@@ -18,8 +18,8 @@ class LayoutTests(unittest.TestCase):
     def test_keep_words_together(self):
         self.assertEqual(list(wrap("一二三四五六七八九十。", 9)),
                          ["一二三四五六", "七八九十。"])
-        self.assertEqual(list(wrap("立即寻找赛博格突击队员。", 8)),
-                         ["立即寻找", "赛博格突击队员。"])
+        self.assertEqual(list(wrap("立即寻找赛博格特种兵。", 8)),
+                         ["立即寻找", "赛博格特种兵。"])
         for word in ("特拉托斯", "猛犸 Mk.II", "赛博格", "CABAL", "4 名", "“说服”"):
             self.assertEqual(list(wrap("立即寻找" + word + "。", 6)),
                              ["立即寻找", word + "。"])
