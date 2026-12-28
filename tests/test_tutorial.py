@@ -8,6 +8,12 @@ from tools.tutorial import messages, package, translate
 
 
 class TutorialTests(unittest.TestCase):
+    def test_latin_aliases_only_affect_selected_messages(self):
+        table = b"[Tutorial]\r\n1=First\r\n2=Nod 01\r\n"
+        codes = {"神": 128, "N": 129, "o": 130, "d": 131, "1": 132}
+        result = translate(table, {"1": "*Nod 神 1*"}, codes)
+        self.assertEqual(result, table.replace(b"First", b"*\x81\x82\x83 \x80 \x84*"))
+
     def test_unit_names(self):
         terms = json.loads((TRANSLATIONS / "terminology.zh-CN.json").read_text("utf8"))
         texts = json.loads((TRANSLATIONS / "tutorial.zh-CN.json").read_text("utf8"))

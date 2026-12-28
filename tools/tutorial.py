@@ -41,7 +41,7 @@ def translate(data, translations, codes):
     validate(expected, translations)
     for key, text in translations.items():
         ident = key.encode("ascii")
-        expected[ident] = bytes(ord(c) if c.isascii() else codes[c] for c in text)
+        expected[ident] = bytes(ord(c) if c.isascii() and c not in codes else codes[c] for c in text)
     lines = data.split(b"\r\n")
     for i, line in enumerate(lines):
         key = line.partition(b"=")[0]
@@ -63,10 +63,11 @@ def font_preview(data, codes):
     for char, slot in codes.items():
         rows = glyph(char)
         ink = b"".join(rows).replace(b"\xff", b"\x01")
-        if len(ink) != 144 or not any(ink):
+        width = 6 if char.isascii() else 12
+        if len(ink) != width * 12 or not any(ink):
             raise ValueError(f"Unexpected glyph for {char}")
         struct.pack_into("<H", result, offsets + slot*2, len(result)-pixels)
-        result[widths + slot] = 12
+        result[widths + slot] = width
         struct.pack_into("BB", result, heights + slot*2, 0, 12)
         result.extend(ink)
     struct.pack_into("<H", result, 0, len(result))
@@ -85,7 +86,7 @@ def verify_preview(path, preview, codes):
     frames = inspect_font(archive, 22)
     for char, slot in codes.items():
         ink = b"".join(glyph(char)).replace(b"\xff", b"\x01")
-        if frames[slot] != (12, 0, 12, ink):
+        if frames[slot] != (len(glyph(char)[0]), 0, 12, ink):
             raise ValueError(f"Incorrect glyph for {char}")
     reverse = {v: k for k, v in codes.items()}
     rows = messages(path.read_bytes())
@@ -145,7 +146,7 @@ def build(game, scenario=None, *, bank=False):
     print(f"{len(selected)}/{len(keys)} messages, {count} glyphs in {out}")
 
 
-def package(out, selected, translations, table, base):
+def package(out, selected, translations, table, base, *, pixel_latin=False):
     path = out / "TUTORIAL.INI"
     if not selected or len(set(selected)) != len(selected):
         raise ValueError("Empty or repeated message selection")
@@ -154,6 +155,12 @@ def package(out, selected, translations, table, base):
         raise ValueError(f"{out.name} missing translations: {missing}")
     preview = {str(k): translations[str(k)] for k in selected}
     chars = dict.fromkeys(c for text in preview.values() for c in text if not c.isascii())
+    if pixel_latin:
+        # Append aliases without moving Chinese slots or changing native ASCII.
+        for text in preview.values():
+            for c in text:
+                if c.isascii() and (c.isalnum() or c == "."):
+                    chars[c] = None
     slots = [n for n in range(128, 249) if n not in (133, 160, 176)]
     if len(chars) > len(slots):
         raise ValueError(f"{out.name} requires {len(chars)} glyphs, limit {len(slots)}")

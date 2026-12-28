@@ -30,6 +30,10 @@ All 57 packages passed offline comparison against the separate builds. In Englis
 
 ## Battlefield messages
 
+The single-map `--pixel-latin` option also assigns 6×12 Fusion Pixel letters, digits and periods to spare GRAD6FNT slots after the 12×12 Chinese glyphs. Only selected message bytes reference them. Native ASCII glyphs, spaces and asterisks remain intact. All 45 nonempty sets passed offline readback. FSNOD03 uses 117 of 118 slots in this mode.
+
+In English 2.03 with Firestorm at 1920×1080 under borderless cnc-ddraw, FSNOD01 message 251 showed aligned Nod and CABAL with the original Options label still visible. During campaign selection the displayed menu shrank into the upper left while the native capture remained centered. Recheck scaling on a clean copy before attributing this to any particular component.
+
 Run `py -3 -m tools.tutorial ../SUN --bank` to rebuild all isolated pairs. The private local/tutorial/index.json lists message IDs and glyph counts for 57 maps. The 12 entries with no detected display-text actions have empty lists and zero glyphs. Do not reuse another map's pair for them. The 45 nonempty sets cover 246 distinct IDs, with 109 glyphs at most (NOD3A). Each table was compared with the English original and only the selected IDs changed.
 
 Firestorm accounts for 80 distinct IDs across 13 nonempty sets, with 105 glyphs in FSNOD03. Preserve the five separate power plant counts in messages 412–416. The 256 translation drafts include ten rows outside this scan. Other sources of messages and automatic switching are unverified.

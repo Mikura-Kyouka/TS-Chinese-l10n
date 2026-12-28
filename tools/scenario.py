@@ -43,7 +43,7 @@ def build(game, name, *, pixel_latin=False):
                                isolated=True, dialogs=game, pixel_latin=pixel_latin)
         campaigns.write_tables(game, out)
         if ids:
-            tutorial.package(out, ids, *tutorial.resources(game))
+            tutorial.package(out, ids, *tutorial.resources(game), pixel_latin=pixel_latin)
         if {p.name for p in out.iterdir()} != expected:
             raise ValueError("Unexpected scenario output")
         archive = out / target.name
@@ -66,6 +66,6 @@ if __name__ == "__main__":
     parser.add_argument("game", type=Path)
     parser.add_argument("map")
     parser.add_argument("--pixel-latin", action="store_true",
-                        help="Use Fusion Pixel for printable ASCII used in this briefing")
+                        help="Use Fusion Pixel for Latin text in briefings and battlefield messages")
     args = parser.parse_args()
     build(args.game, args.map, pixel_latin=args.pixel_latin)

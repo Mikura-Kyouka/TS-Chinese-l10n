@@ -33,7 +33,7 @@ Use open fonts with verified redistribution rights for menu images, glyph atlase
 
 Use 1920×1080 for primary in-game checks and 800×600 for comparison. Confirm exit in the desktop session before restoring files. Sandboxed process lists can miss the running game.
 
-Prefer cnc-ddraw borderless fullscreen for player-facing size checks. Compare the displayed window with native screenshots. Only the explicit `tools.scenario GAME FSNOD01 --pixel-latin` experiment may restyle used ASCII frames. Keep ASCII codes intact. GDI1A and FSNOD01 passed at 1080p. Check other screens sharing FULLFNT3 before changing defaults. Check the separate GRAD6FNT baseline in message 251.
+Prefer cnc-ddraw borderless fullscreen for player-facing size checks. Compare the displayed window with native screenshots. Only the explicit `tools.scenario GAME FSNOD01 --pixel-latin` experiment may restyle used ASCII frames. Keep ASCII codes intact. GDI1A and FSNOD01 passed at 1080p. Check other screens sharing FULLFNT3 before changing defaults. Message 251 passed with GRAD6FNT aliases. Keep native ASCII frames intact in that font. Recheck FSNOD03 (117/118 slots) and fullscreen campaign selector scaling.
 
 Run `py -3 -m tools.scenario GAME GDI1A` on ACP 936. Keep local/scenarios private. Use a fresh disposable copy for each ZIP. All 57 packages passed offline comparison. GDI1A showed message 20, pause controls and three numbered objectives together. FSNOD01 also showed the correct default save name. Always cancel save. Map switching remains unverified.
 
