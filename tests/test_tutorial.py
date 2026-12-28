@@ -4,10 +4,17 @@ import unittest
 
 from tools.map_messages import action_ids
 from tools.paths import TRANSLATIONS
-from tools.tutorial import messages, package, translate
+from tools.tutorial import messages, package, translate, validate_catalog
 
 
 class TutorialTests(unittest.TestCase):
+    def test_full_catalog_excludes_blank_rows_and_gaps(self):
+        rows = messages(b"257=Go\r\n258= \r\n387=\r\n")
+        validate_catalog(rows, {"257": "走"})
+        for invalid in ({}, {"257": "走", "258": "空"}, {"257": "走", "269": "空"}):
+            with self.assertRaisesRegex(ValueError, "coverage mismatch"):
+                validate_catalog(rows, invalid)
+
     def test_latin_aliases_only_affect_selected_messages(self):
         table = b"[Tutorial]\r\n1=First\r\n2=Nod 01\r\n"
         codes = {"神": 128, "N": 129, "o": 130, "d": 131, "1": 132}

@@ -36,6 +36,15 @@ def validate(rows, translations):
                 glyph(char)
 
 
+def validate_catalog(rows, translations):
+    expected = {key.decode("ascii") for key, value in rows.items() if value.strip()}
+    if expected != translations.keys():
+        missing = sorted(expected - translations.keys())
+        extra = sorted(translations.keys() - expected)
+        raise ValueError(f"Tutorial coverage mismatch: missing {missing}, unexpected {extra}")
+    validate(rows, translations)
+
+
 def translate(data, translations, codes):
     expected = messages(data)
     validate(expected, translations)
@@ -108,7 +117,7 @@ def resources(game):
     if messages(table).keys() != keys:
         raise ValueError("Unexpected tutorial IDs")
     translations = json.loads((TRANSLATIONS / "tutorial.zh-CN.json").read_text("utf8"))
-    validate(messages(table), translations)
+    validate_catalog(messages(table), translations)
     base = (game / SOURCES[0][0]).read_bytes()
     if hashlib.sha256(base).hexdigest() != SOURCES[0][1]:
         raise ValueError("Unsupported base game")

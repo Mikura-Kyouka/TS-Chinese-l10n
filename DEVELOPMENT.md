@@ -36,7 +36,7 @@ In English 2.03 with Firestorm at 1920×1080 under borderless cnc-ddraw, FSNOD01
 
 Run `py -3 -m tools.tutorial ../SUN --bank` to rebuild all isolated pairs. The private local/tutorial/index.json lists message IDs and glyph counts for 57 maps. The 12 entries with no detected display-text actions have empty lists and zero glyphs. Do not reuse another map's pair for them. The 45 nonempty sets cover 246 distinct IDs, with 109 glyphs at most (NOD3A). Each table was compared with the English original and only the selected IDs changed.
 
-Firestorm accounts for 80 distinct IDs across 13 nonempty sets, with 105 glyphs in FSNOD03. Preserve the five separate power plant counts in messages 412–416. The 256 translation drafts include ten rows outside this scan. Other sources of messages and automatic switching are unverified.
+Firestorm accounts for 80 distinct IDs across 13 nonempty sets, with 105 glyphs in FSNOD03. Preserve the five separate power plant counts in messages 412–416. The catalog covers all 414 nonblank rows. ID 258 contains one space and ID 387 is empty. Keep both unchanged. The 168 drafts outside the action scan passed individual offline pixel font builds and readback. Their runtime use and automatic switching remain unverified. Preserve dialogue continuations across IDs, including 319–320 and 336–338.
 
 All 19 base Nod maps passed separate offline builds covering 118 distinct IDs. NOD3A used 109 slots. Message 157 specifies a communications center while the NOD10A briefing body specifies a radar station. Preserve that discrepancy until the actual trigger is verified. Keep the NOD4B countdown split across IDs 199–201. Message 105 uses the transport aircraft identified in the NOD8A briefing.
 
