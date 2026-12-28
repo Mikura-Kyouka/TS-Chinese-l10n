@@ -30,6 +30,20 @@ class TutorialTests(unittest.TestCase):
         for key in ("407", "408"):
             self.assertIn(terms["Cyborg"], texts[key])
 
+    def test_upgrade_center_targets(self):
+        def read(name):
+            return json.loads((TRANSLATIONS / name).read_text("utf8"))
+
+        term = read("terminology.zh-CN.json")["GDI Upgrade Center"]
+        briefings = read("briefings.zh-CN.json")
+        summaries = read("zh-CN.json")
+        prompts = read("tutorial.zh-CN.json")
+        for mission, summary, ids in (("NOD10A", "string.801", ("157",)),
+                                      ("NOD12B", "string.804", ("57", "59"))):
+            for text in [*briefings[mission][:2], summaries[summary], *(prompts[i] for i in ids)]:
+                self.assertIn(term, text)
+                self.assertNotIn("雷达站", text)
+
     def test_reject_incomplete_or_oversized_sets_before_writing(self):
         with self.assertRaisesRegex(ValueError, "missing translations"):
             package(Path("example"), [1, 2], {"1": "test"}, b"", b"")
