@@ -24,13 +24,13 @@ py -3 -m tools.runtime "C:\Games\SUN"
 native\build.cmd
 ```
 
-The generator reads mission references from the two pinned archives. It stores 1,219 shared Fusion Pixel glyphs and 852 labels under local/runtime alongside the font notices. The x86 DLL renders into a caller-owned 8-bit opacity mask with a 20-pixel line pitch. The reference file is for the test program only. Keep generated artifacts private.
+The generator reads mission references from the two pinned archives. It stores 1,244 shared Fusion Pixel glyphs and 898 labels including 46 subtitle cues under local/runtime alongside the font notices. The x86 DLL renders into a caller-owned 8-bit opacity mask with a 20-pixel line pitch. The reference file is for the test program only. Keep generated artifacts private.
 
 Pass an uppercase map stem and BRIEF, TITLE, MSG/157 or UNIT/SLAV to ts_render. A null buffer measures the full layout. The reveal limit counts characters including spaces, excluding line breaks. Unit resolution prefers mission overrides, then expansion overrides, then common names. An unknown map or missing entry returns false so the caller can retain the original text. The test executable compares every mask with Python and exercises switching in one process. The separate companion supplies the live map name.
 
 ### Briefing companion
 
-After building, run `local\runtime\briefing.exe "C:\Games\SUN"` against a disposable English 2.03 copy. The executable checks Game.exe size and SHA-256 before launch. It reads only its own game child's scenario pointer and a 16-byte map field. The MISSION.INI lookup at 0x5DDD3F uses the pointer at 0x7E2438 and the name at offset 0x800. The companion accepts known campaign filenames and hides the panel on focus loss or map change.
+After building, run `local\runtime\briefing.exe "C:\Games\SUN"` against a disposable English 2.03 copy. The executable checks Game.exe size and SHA-256 before launch. It reads only its own game child's scenario and movie playback fields. The MISSION.INI lookup at 0x5DDD3F uses the pointer at 0x7E2438 and the name at offset 0x800. The companion accepts known campaign filenames and hides the panel on focus loss or map change.
 
 Ctrl+Shift+B toggles a separate click-through panel while the game has focus. It does not pause the game or replace the original briefing. In windowed cnc-ddraw at 800×600 the companion reported GDI1A during the opening movie. Windows reported its panel visible after the shortcut. Game-only screenshots exclude this panel. Composition, map transitions and fullscreen remain unverified.
 
@@ -266,4 +266,10 @@ The unmodified SourceHanSansCN-Bold.otf version 2.005 comes from [Adobe](https:/
 
 The scanner writes local/*-video.csv with WVQA header offsets, dimensions, frame counts, frame rates, estimated durations and SHA-256 hashes. Clips can repeat. Match identical hashes first and check different encodes visually before sharing timings. Offsets do not establish mission names.
 
-For a subtitle prototype, start with one clean clip, time dialogue by frame and compare one and two lines rendered at output resolution. In-game subtitle playback is pending.
+Run `py -3 -m tools.subtitles GAME` to validate the original movie and export a UTF-8 SubRip file under local/subtitles. The native renderer build runs this step too. Use the same game copy for building and playing. Rebuild after changing movies or tracks. Keep game-derived video and audio out of source control.
+
+Tracks use zero-based start frames and exclusive end frames. Each cue contains one or two lines. The generator compares SHA-256, frame count and frame rate, rejecting distinct indexed clips of the same length as a translated movie. Duplicate copies with identical hashes are allowed. Runtime matching uses total frame count alone. Modified installations and unindexed clips can therefore produce false matches.
+
+The English GDI intro is 2,716 frames at 15 fps. Its 46 Chinese cues were timed from the local audio. Review the base commander's radio call sign and name before release. At 0x5644D3 the player sets the active movie pointer at 0x806E1C and clears it at 0x5645B1. The player's first field points to the decoder. The companion samples its current frame and total at offsets 0x4F8 and 0x4FC while the game is foreground. A separate bottom panel uses centered white Fusion Pixel text on black. No movie files are modified. This is a development preview. Check final composition and exclusive fullscreen separately.
+
+The windowed English 2.03 run at 800×600 under cnc-ddraw logged SUB/0 through SUB/45 exactly once in sequence. Windows reported the companion panel visible during dialogue. Game-only captures did not show the overlay. Cue 5 text and two-line centering were corrected after this run and verified offline. The native check covers cue boundaries and all 898 masks.

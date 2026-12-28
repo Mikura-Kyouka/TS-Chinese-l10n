@@ -6,8 +6,8 @@ call "%VSROOT%\VC\Auxiliary\Build\vcvars32.bat" || exit /b 1
 set "SRC=%~dp0"
 pushd "%SRC%..\local\runtime" || exit /b 1
 cl /nologo /std:c++17 /EHsc /W4 /WX /MT /O2 /LD /I. "%SRC%renderer.cpp" /Fe:ts_l10n.dll || exit /b 1
-cl /nologo /std:c++17 /EHsc /W4 /WX /MT /O2 "%SRC%check.cpp" ts_l10n.lib /Fe:check.exe || exit /b 1
-cl /nologo /std:c++17 /EHsc /W4 /WX /MT /O2 "%SRC%companion.cpp" ts_l10n.lib user32.lib gdi32.lib bcrypt.lib /Fe:briefing.exe || exit /b 1
+cl /nologo /std:c++17 /EHsc /W4 /WX /MT /O2 /I. "%SRC%check.cpp" ts_l10n.lib /Fe:check.exe || exit /b 1
+cl /nologo /std:c++17 /EHsc /W4 /WX /MT /O2 /I. "%SRC%companion.cpp" ts_l10n.lib user32.lib gdi32.lib bcrypt.lib /Fe:briefing.exe || exit /b 1
 check.exe
 set "RESULT=%errorlevel%"
 popd

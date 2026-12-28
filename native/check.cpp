@@ -1,4 +1,6 @@
 #include "renderer.h"
+#include "subtitles.h"
+#include <iterator>
 #ifdef NDEBUG
 #error The verification program requires active assertions.
 #endif
@@ -36,7 +38,14 @@ int main() {
         assert(expected == render(nullptr, key.c_str()));
         ++count;
     }
-    assert(count == 852);
+    assert(count == 852 + std::size(cues));
+    assert(!caption_at(0, 0));
+    for (const auto& cue : cues) {
+        assert(caption_at(cue.frames, cue.start) == &cue);
+        assert(caption_at(cue.frames, cue.stop-1) == &cue);
+        assert(caption_at(cue.frames, cue.stop) != &cue);
+        assert(!render(nullptr, cue.key).empty());
+    }
     assert(render("NOD3A", "UNIT/SLAV") == render(nullptr, "NOD3A/UNIT/SLAV"));
     assert(render("FSGDI05", "UNIT/SLAV") != render("NOD3A", "UNIT/SLAV"));
     assert(render("GDI1A", "UNIT/SLAV") == render(nullptr, "UNIT/SLAV"));

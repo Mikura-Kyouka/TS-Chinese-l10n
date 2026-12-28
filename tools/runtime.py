@@ -9,6 +9,7 @@ from tools.briefing_probe import screen_lines, source
 from tools.missions import parse
 from tools.paths import ROOT, TRANSLATIONS
 from tools.pixel_font import FONT, glyph, pixel_mask
+from tools import subtitles
 
 
 def catalog(game):
@@ -36,7 +37,7 @@ def catalog(game):
     return entries
 
 
-def reference(text):
+def reference(text, centered=False):
     lines = text.split("\n")
     masks = [pixel_mask(line) if line else [] for line in lines]
     width = max(len(mask[0]) for mask in masks if mask)
@@ -44,18 +45,25 @@ def reference(text):
     out = bytearray(width * height)
     for i, mask in enumerate(masks):
         for y, row in enumerate(mask):
-            start = (20*i + y)*width
+            start = (20*i + y)*width + ((width-len(row))//2 if centered else 0)
             out[start:start+len(row)] = row
     return width, height, out
 
 
 def build(game):
     entries = catalog(game)
+    cues = []
+    for track in subtitles.build(game):
+        for start, stop, label in track["cues"]:
+            key = f"SUB/{len(cues)}"
+            entries[key] = label
+            cues.append('{%d,%d,%d,"%s"},' % (track["frames"], start, stop, key))
     chars = sorted(set("".join(entries.values())) - {"\n"})
     ids = {c: i for i, c in enumerate(chars, 1)}
     ids["\n"] = 0
     out = ROOT / "local" / "runtime"
     out.mkdir(parents=True, exist_ok=True)
+    (out / "cues.inc").write_text("\n".join(cues), encoding="ascii")
     shutil.copy2(FONT.parent / "OFL.txt", out)
     shutil.copytree(FONT.parent / "LICENSES", out / "LICENSES", dirs_exist_ok=True)
     with (out / "catalog.inc").open("w", encoding="ascii") as header, (
@@ -71,7 +79,7 @@ def build(game):
         for key, value in sorted(entries.items()):
             if not all(c.isascii() and (c.isalnum() or c in "_/") for c in key):
                 raise ValueError(key)
-            w, h, mask = reference(value)
+            w, h, mask = reference(value, centered=key.startswith("SUB/"))
             records.append('{"%s",%d,%d,%d,%d},' % (key, offset, len(value), w, h))
             print(",".join(str(ids[c]) for c in value) + ",", file=header)
             offset += len(value)

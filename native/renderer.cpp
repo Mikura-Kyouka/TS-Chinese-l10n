@@ -45,10 +45,20 @@ bool ts_render(const char* map, const char* key, unsigned reveal,
     unsigned size = entry->width * entry->height;
     if (capacity < size) return false;
     std::memset(mask, 0, size);
-    unsigned x = 0, y = 0;
+    auto left = [&](unsigned start) {
+        if (std::strncmp(entry->key, "SUB/", 4)) return 0u;
+        unsigned width = 0;
+        for (unsigned j = start; j < entry->length; ++j) {
+            unsigned id = text[entry->offset + j];
+            if (!id) break;
+            width += glyphs[id].width;
+        }
+        return (entry->width - width) / 2;
+    };
+    unsigned x = left(0), y = 0;
     for (unsigned i = 0; i < entry->length; ++i) {
         auto id = text[entry->offset + i];
-        if (!id) { x = 0; y += 20; continue; }
+        if (!id) { x = left(i+1); y += 20; continue; }
         if (!reveal) break;
         --reveal;
         auto& g = glyphs[id];

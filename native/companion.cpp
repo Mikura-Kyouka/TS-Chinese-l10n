@@ -4,13 +4,13 @@
 #include <windows.h>
 #include <bcrypt.h>
 #include <algorithm>
-#include <array>
 #include <cstdio>
 #include <cstring>
 #include <filesystem>
 #include <string>
 #include <vector>
 #include "renderer.h"
+#include "subtitles.h"
 
 namespace fs = std::filesystem;
 
@@ -70,15 +70,38 @@ struct Label {
     }
 };
 
-static Label title, body;
+static const Cue* active_caption(HANDLE game) {
+    DWORD player = 0, movie = 0;
+    struct { unsigned frame, frames; } clock{};
+    if (!ReadProcessMemory(game, reinterpret_cast<void*>(0x806e1c), &player, 4, nullptr)
+        || !player || player > 0x7ffff000 ||
+        !ReadProcessMemory(game, reinterpret_cast<void*>(player), &movie, 4, nullptr)
+        || !movie || movie > 0x7ffff000 ||
+        !ReadProcessMemory(game, reinterpret_cast<void*>(movie + 0x4f8), &clock, sizeof(clock), nullptr))
+        return nullptr;
+    static unsigned last = 0;
+    if (clock.frames != last) {
+        last = clock.frames;
+        std::printf("Movie: %u frames, current %u\n", last, clock.frame);
+        std::fflush(stdout);
+    }
+    return caption_at(clock.frames, clock.frame);
+}
+
+static Label title, body, caption;
+static const Cue* active = nullptr;
 static int scale = 1;
 static LRESULT CALLBACK panel(HWND window, UINT msg, WPARAM wp, LPARAM lp) {
     if (msg != WM_PAINT) return DefWindowProc(window, msg, wp, lp);
     PAINTSTRUCT ps{};
     auto dc = BeginPaint(window, &ps);
     FillRect(dc, &ps.rcPaint, static_cast<HBRUSH>(GetStockObject(BLACK_BRUSH)));
-    title.paint(dc, 16*scale, 12*scale, scale);
-    body.paint(dc, 16*scale, 36*scale, scale);
+    if (active) {
+        caption.paint(dc, 8*scale, 4*scale, scale);
+    } else {
+        title.paint(dc, 16*scale, 12*scale, scale);
+        body.paint(dc, 16*scale, 36*scale, scale);
+    }
     EndPaint(window, &ps);
     return 0;
 }
@@ -112,11 +135,21 @@ int wmain(int argc, wchar_t** argv) {
     CloseHandle(pi.hThread);
     bool bound = false, visible = false;
     std::string current;
-    while (WaitForSingleObject(pi.hProcess, 80) == WAIT_TIMEOUT) {
+    while (WaitForSingleObject(pi.hProcess, 25) == WAIT_TIMEOUT) {
         auto window = GetForegroundWindow();
         DWORD pid = 0;
         GetWindowThreadProcessId(window, &pid);
         auto id = pid == pi.dwProcessId ? scenario(pi.hProcess) : std::string{};
+        auto cue = pid == pi.dwProcessId ? active_caption(pi.hProcess) : nullptr;
+        if (cue != active) {
+            active = cue;
+            if (active) {
+                caption.load(nullptr, active->key, 0xffffff);
+                std::printf("Caption %s [%u,%u)\n", active->key, active->start, active->stop);
+                std::fflush(stdout);
+            }
+            InvalidateRect(overlay, nullptr, FALSE);
+        }
         if (id != current) {
             visible = false;
             ShowWindow(overlay, SW_HIDE);
@@ -137,7 +170,7 @@ int wmain(int argc, wchar_t** argv) {
             if (msg.message == WM_HOTKEY && bound) visible = !visible;
             else DispatchMessage(&msg);
         }
-        if (!visible) {
+        if (!visible && !active) {
             if (IsWindowVisible(overlay)) ShowWindow(overlay, SW_HIDE);
             continue;
         }
@@ -146,13 +179,16 @@ int wmain(int argc, wchar_t** argv) {
         POINT origin{};
         ClientToScreen(window, &origin);
         int w = int(std::max(title.w, body.w)) + 32, h = int(body.h) + 48;
+        if (active) { w = int(caption.w) + 16; h = int(caption.h) + 8; }
         int fit = std::min(int(rect.right)/w, int(rect.bottom)/h);
         if (fit < 1) { ShowWindow(overlay, SW_HIDE); continue; }
         int next = std::min(fit, 3);
+        if (active) next = std::min(next, std::max(1, int(rect.bottom)/360));
         if (next != scale || !IsWindowVisible(overlay)) InvalidateRect(overlay, nullptr, FALSE);
         scale = next;
+        int y = active ? int(rect.bottom)*9/10-h*scale : (int(rect.bottom)-h*scale)/2;
         SetWindowPos(overlay, HWND_TOPMOST, origin.x + (rect.right-w*scale)/2,
-                     origin.y + (rect.bottom-h*scale)/2, w*scale, h*scale,
+                     origin.y + y, w*scale, h*scale,
                      SWP_SHOWWINDOW | SWP_NOACTIVATE);
     }
     CloseHandle(pi.hProcess);
