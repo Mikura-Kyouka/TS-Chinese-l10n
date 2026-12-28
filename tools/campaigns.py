@@ -4,8 +4,9 @@ import hashlib
 import json
 from pathlib import Path
 
-from missions import SOURCES
-from skirmish import ROOT, generate, windows_bytes
+from tools.missions import SOURCES
+from tools.paths import ROOT, TRANSLATIONS
+from tools.skirmish import generate, windows_bytes
 
 TABLES = {
     "BATTLE.INI": (("GDI1", "GDI1A"), ("NOD1", "NOD1A")),
@@ -14,7 +15,7 @@ TABLES = {
 
 
 def titles():
-    names = json.loads((ROOT / "campaigns.zh-CN.json").read_text(encoding="utf8"))
+    names = json.loads((TRANSLATIONS / "campaigns.zh-CN.json").read_text(encoding="utf8"))
     if names.keys() != {key for pairs in TABLES.values() for key, _ in pairs}:
         raise ValueError("Campaign keys do not match the supported game")
     for name in names.values():

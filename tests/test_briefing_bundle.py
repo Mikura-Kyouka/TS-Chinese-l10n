@@ -3,7 +3,7 @@ import json
 import unittest
 from zipfile import ZipFile
 
-from briefing_bundle import routes, select
+from tools.briefing_bundle import routes, select
 
 
 class BundleTests(unittest.TestCase):

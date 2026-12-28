@@ -10,7 +10,8 @@ from pathlib import Path
 import struct
 import zlib
 
-ROOT = Path(__file__).resolve().parent
+from tools.paths import ROOT, TRANSLATIONS
+
 DIGEST = "52ffd2e6c92799576dbb78857885e75d45723c8fcf7de8001e72908a8750e728"
 # Offsets for the three unlabelled RGB backdrops in this exact build.
 BACKGROUNDS = {"MainMenu": 5228, "Firestorm": 527180, "TiberianSun": 1883756}
@@ -173,7 +174,7 @@ def build(game):
         raise ValueError("Unsupported English GMENU.MIX")
     menu = configparser.ConfigParser()
     menu.read_string(data[data.index(b"[MainMenu]"):data.index(b"[MainMenu]", 800)].decode("ascii"))
-    labels = json.loads((ROOT/"menu.zh-CN.json").read_text(encoding="utf-8"))
+    labels = json.loads((TRANSLATIONS / "menu.zh-CN.json").read_text(encoding="utf-8"))
     out = ROOT/"local"/"menu"
     out.mkdir(parents=True, exist_ok=True)
     files = {}

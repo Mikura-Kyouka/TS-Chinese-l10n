@@ -1,8 +1,8 @@
 import struct
 import unittest
-from menu import mix_id, pack_mix
 
-from menu import decode, encode, mask
+from tools.menu import decode, encode, mask
+from tools.menu import mix_id, pack_mix
 
 
 class MenuTests(unittest.TestCase):

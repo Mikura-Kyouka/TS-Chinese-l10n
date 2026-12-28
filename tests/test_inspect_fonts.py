@@ -1,7 +1,7 @@
 import struct
 import unittest
 
-from inspect_fonts import atlas, candidates, inspect_font
+from tools.inspect_fonts import atlas, candidates, inspect_font
 
 
 def sample():

@@ -26,7 +26,7 @@
 2. 安装 Python 3.10 或更高版本后，在仓库根目录打开 PowerShell。将示例路径替换为副本中 `Game.exe` 所在的目录，运行以下命令。
 
    ```powershell
-   py -3 menu.py "C:\Games\SUN"
+   py -3 -m tools.menu "C:\Games\SUN"
    ```
 
 3. 构建成功后，**只将 `local/expand99.mix`** 复制到副本的 `Game.exe` 旁。若已有同名文件，请停止操作。保留原有的 `Language.dll` 和 `GMENU.MIX`。

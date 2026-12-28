@@ -2,6 +2,8 @@ import ctypes as c
 import struct
 from pathlib import Path
 
+from tools.paths import ROOT, TRANSLATIONS
+
 K = c.WinDLL("kernel32", use_last_error=True)
 P = c.c_void_p
 for name in ("LoadLibraryExW", "FindResourceW", "LoadResource", "LockResource", "BeginUpdateResourceW"):
@@ -125,19 +127,18 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("game", type=Path)
     args = parser.parse_args()
-    root = Path(__file__).resolve().parent
     source = args.game / "Language.dll"
     digest = hashlib.sha256(source.read_bytes()).hexdigest()
     if digest != "ab40933f572103663900afb4a1d93ca31d8dcf05752a612ca2e6e4c0ebe660e6":
         parser.error(f"Unsupported Language.dll SHA-256: {digest}")
-    out = root / "local"
+    out = ROOT / "local"
     if out.resolve() == args.game.resolve():
         parser.error("Use a separate game directory")
     out.mkdir(exist_ok=True)
     blocks = dict(resources(source))
     original = catalog(blocks)
     (out / "en.json").write_text(json.dumps(original, ensure_ascii=False, indent=2), encoding="utf-8")
-    translations = json.loads((root / "zh-CN.json").read_text(encoding="utf-8-sig"))
+    translations = json.loads((TRANSLATIONS / "zh-CN.json").read_text(encoding="utf-8-sig"))
     for key, value in translations.items():
         if not value.strip() or "\0" in value:
             raise ValueError(key)

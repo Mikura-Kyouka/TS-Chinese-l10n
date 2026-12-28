@@ -1,9 +1,10 @@
 """Read the pinned Fusion Pixel BDF without installing or scaling it."""
 from functools import lru_cache
 import hashlib
-from pathlib import Path
 
-FONT = Path(__file__).parent / "fonts/fusion-pixel/fusion-pixel-12px-monospaced-zh_hans.bdf"
+from tools.paths import ROOT
+
+FONT = ROOT / "fonts/fusion-pixel/fusion-pixel-12px-monospaced-zh_hans.bdf"
 DIGEST = "fce624869a7ddc228b45173d8a9f9a3a7a7f3e86ad8008d23d5611218d608f08"
 HEIGHT = 12
 ASCENT = 10

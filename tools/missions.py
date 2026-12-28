@@ -5,7 +5,8 @@ import json
 from pathlib import Path
 import re
 
-ROOT = Path(__file__).resolve().parent
+from tools.paths import ROOT, TRANSLATIONS
+
 SOURCES = (
     ("TIBSUN.MIX", "23431290b211cd039315095e1987f1c411ecd3b6440861c4874572c92e5f6b2a",
      b"[GDI1A.MAP]", b"[MultiMaps]", 39),
@@ -117,7 +118,7 @@ def localize_titles(data, titles):
 
 
 def generate(game, *, preview=False):
-    titles = json.loads((ROOT/"mission-titles.zh-CN.json").read_text(encoding="utf8"))
+    titles = json.loads((TRANSLATIONS / "mission-titles.zh-CN.json").read_text(encoding="utf8"))
     result = {}
     previews = {}
     for index, (filename, digest, first, last, expected) in enumerate(SOURCES):
@@ -139,7 +140,7 @@ def generate(game, *, preview=False):
             raise ValueError(key)
         title.encode("gbk")
         result[key]["zh_title"] = title
-    translations = json.loads((ROOT/"briefings.zh-CN.json").read_text(encoding="utf8"))
+    translations = json.loads((TRANSLATIONS / "briefings.zh-CN.json").read_text(encoding="utf8"))
     attach_briefings(result, translations)
     result["GDI10B.MAP"]["review_note"] = (
         "String 784 ends at recording the location. The full briefing also "

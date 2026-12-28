@@ -1,5 +1,6 @@
 import unittest
-from skirmish import BLANK, SLOTS, load_labels, map_labels, unpack, windows_bytes
+
+from tools.skirmish import BLANK, SLOTS, load_labels, map_labels, unpack, windows_bytes
 
 
 class DialogTests(unittest.TestCase):

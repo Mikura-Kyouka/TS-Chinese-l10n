@@ -7,15 +7,15 @@ import re
 import struct
 import zlib
 
-from menu import ROOT
-from pixel_font import glyph, pixel_mask
-from missions import validate_briefing
+from tools.missions import validate_briefing
+from tools.paths import ROOT, TRANSLATIONS
+from tools.pixel_font import glyph, pixel_mask
 
 WIDTH, HEIGHT = 640, 400
 LEFT, TOP, BOTTOM = 110, 60, 340
 PITCH = 20
 BODY = WIDTH - 2*LEFT
-TERMS = json.loads((ROOT/"terminology.zh-CN.json").read_text("utf8"))
+TERMS = json.loads((TRANSLATIONS / "terminology.zh-CN.json").read_text("utf8"))
 PROTECTED = "|".join(re.escape(t) for t in sorted(TERMS.values(), key=len, reverse=True))
 TOKEN = re.compile(
     r'(?:“[^”]{1,10}”|“*(?:特拉托斯|乌玛贡|奥克萨娜|杰克·麦克尼尔|麦克尼尔|布德罗|哈桑|凯恩|维加|所罗门|'
@@ -133,7 +133,7 @@ def render(ref, background, paragraphs):
 def build(game):
     backgrounds = {side: backdrop(game, side) for side in (False, True)}
     records = json.loads((ROOT/"local/missions.json").read_text(encoding="utf8"))
-    translations = json.loads((ROOT/"briefings.zh-CN.json").read_text(encoding="utf8"))
+    translations = json.loads((TRANSLATIONS / "briefings.zh-CN.json").read_text(encoding="utf8"))
     out = ROOT/"local/briefings"
     out.mkdir(exist_ok=True)
     seen = set()

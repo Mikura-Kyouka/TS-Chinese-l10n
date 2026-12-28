@@ -4,8 +4,9 @@ import json
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
-from briefing_probe import checked_font, mapping, screen_lines, source, verify_frames
-from missions import ROOT, parse, validate_briefing
+from tools.briefing_probe import checked_font, mapping, screen_lines, source, verify_frames
+from tools.missions import parse, validate_briefing
+from tools.paths import ROOT, TRANSLATIONS
 
 
 def routes(records):
@@ -35,7 +36,7 @@ def build(game):
         raise ValueError("Duplicate map across campaigns")
     records.update(expansion)
     table = routes(records)
-    translations = json.loads((ROOT/"briefings.zh-CN.json").read_text("utf8"))
+    translations = json.loads((TRANSLATIONS / "briefings.zh-CN.json").read_text("utf8"))
     if len(table) != 57 or set(table.values()) != translations.keys():
         raise ValueError("Incomplete scenario coverage")
     for name, ref in table.items():

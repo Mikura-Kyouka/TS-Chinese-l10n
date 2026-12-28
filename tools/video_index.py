@@ -7,6 +7,8 @@ import re
 import struct
 from pathlib import Path
 
+from tools.paths import ROOT
+
 
 def clips(path):
     with path.open("rb") as file, mmap.mmap(file.fileno(), 0, access=mmap.ACCESS_READ) as buf:
@@ -28,7 +30,7 @@ if __name__ == "__main__":
     rows = [row for path in files for row in clips(path)]
     if not rows:
         parser.error("No WVQA headers found")
-    out = Path(__file__).resolve().parent / "local"
+    out = ROOT / "local"
     out.mkdir(exist_ok=True)
     with (out / (game.name + "-video.csv")).open("w", newline="", encoding="utf-8-sig") as file:
         writer = csv.writer(file)

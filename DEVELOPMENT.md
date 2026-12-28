@@ -1,8 +1,22 @@
 # Development and testing
 
+## Repository layout
+
+| Directory | Contents |
+| --- | --- |
+| [translations](translations/) | Simplified Chinese text and terminology. The general DLL catalog is [zh-CN.json](translations/zh-CN.json). |
+| [config](config/) | Dialog and battlefield preview selections. Catalog filenames in the dialog profile are relative to translations/. |
+| [tools](tools/) | Python build and inspection modules, shared paths and the local game manifest. |
+| [tests](tests/) | Unit tests discovered from the repository root. |
+| [fonts](fonts/) | Pinned font files and their upstream notices. |
+| [LICENSES](LICENSES/) | License texts for project contributions. |
+| `local/` | Ignored output, private extracts and disposable game copies. |
+
+Run Python modules from the repository root with `py -3 -m tools.menu "C:\Games\SUN"` or the corresponding command below. See [Local checks](#local-checks) for the basic build sequence.
+
 ## Battlefield messages
 
-Run `py -3 tutorial.py ../SUN`. The supported expand01.mix table includes both campaigns. Preserve its 416 IDs, including the gaps at 269 and 270. The builder checks the drafts in tutorial.zh-CN.json and activates only tutorial-preview.json. The 12 selected messages need 102 of 118 extended slots. Other rows stay in English. The private TUTORIAL.INI and ecache98.mix in local/tutorial must stay together. Never distribute these game-derived files. Use a disposable copy with neither file present and remove both after testing.
+Run `py -3 -m tools.tutorial ../SUN`. The supported expand01.mix table includes both campaigns. Preserve its 416 IDs, including the gaps at 269 and 270. The builder checks the drafts in translations/tutorial.zh-CN.json and activates only config/tutorial-preview.json. The 12 selected messages need 102 of 118 extended slots. Other rows stay in English. The private TUTORIAL.INI and ecache98.mix in local/tutorial must stay together. Never distribute these game-derived files. Use a disposable copy with neither file present and remove both after testing.
 
 On English 2.03 with Firestorm, windowed cnc-ddraw at 800 × 600 and ACP 936, direct GBK produced garbled text. Loose font markers did not change the opening message. A six-font expand98.mix test failed initialization and was removed. The ecache98.mix marker for GRAD6FNT.FNT appeared in GDI1A. The preview uses a bitmap template from TIBSUN.MIX offset 26624 with native 12 px Fusion Pixel glyphs and preserves the other glyph records. This does not establish the original filename of the template.
 
@@ -10,7 +24,7 @@ With the campaign preview loaded, the same pair displayed GDI1A connection messa
 
 ## Campaign selector experiment
 
-Run `py -3 campaigns.py ../SUN` on ACP 936. Keep local/campaigns private. Test BATTLE.INI, BATTLEFS.INI, Language.dll and ecache99.mix together in a disposable copy. Restore the English DLL and remove the three overrides afterward. The builder changes Description values in the supported battle lists and checks their CP936 readback. It uses the same dialog files as skirmish.py.
+Run `py -3 -m tools.campaigns ../SUN` on ACP 936. Keep local/campaigns private. Test BATTLE.INI, BATTLEFS.INI, Language.dll and ecache99.mix together in a disposable copy. Restore the English DLL and remove the three overrides afterward. The builder changes Description values in the supported battle lists and checks their CP936 readback. It uses the same dialog files as tools/skirmish.py.
 
 The earlier atlas encoding passed byte checks but produced unrelated characters in the list. Plain GBK displayed all four titles without clipping in native 800 × 600 cnc-ddraw screenshots on English 2.03, ACP 936. Use the configured renderer screenshot key in the disposable copy and keep captures local. The scaled desktop view obscured the error. This test does not identify the font or establish support on other code pages.
 
@@ -18,7 +32,7 @@ Both base campaigns entered their respective opening battlefields. Firestorm Nod
 
 ## Default save names
 
-Run `py -3 missions.py ../SUN --titles` to build local/mission-titles/MISSION.INI and MISSION1.INI. These private files contain original game text. The builder replaces only Name in map sections with GBK and verifies all 57 names. Preserve the separate titles of maps sharing a briefing. Use an unmodified disposable copy with no conflicting mission overrides.
+Run `py -3 -m tools.missions ../SUN --titles` to build local/mission-titles/MISSION.INI and MISSION1.INI. These private files contain original game text. The builder replaces only Name in map sections with GBK and verifies all 57 names. Preserve the separate titles of maps sharing a briefing. Use an unmodified disposable copy with no conflicting mission overrides.
 
 With the campaign preview and both title files on English 2.03, windowed cnc-ddraw, ACP 936, native 800 × 600 captures showed 增援凤凰基地 for GDI1A and Nod 01：重启行动 for FSNOD01 in the save edit field. Both saves were cancelled. Save persistence, loading and other missions remain unverified. Battlefield messages remained English.
 
@@ -36,16 +50,16 @@ Use Windows and Python 3.10 or later. All scripts use the standard library. Run 
 
 ```powershell
 py -3 -m unittest -v
-py -3 menu.py "C:\Games\SUN"
-py -3 ts_l10n.py "C:\Games\SUN"
-py -3 video_index.py "C:\Games\SUN"
+py -3 -m tools.menu "C:\Games\SUN"
+py -3 -m tools.ts_l10n "C:\Games\SUN"
+py -3 -m tools.video_index "C:\Games\SUN"
 ```
 
 ## Language resources
 
 The builder accepts Language.dll with SHA-256 `ab40933f572103663900afb4a1d93ca31d8dcf05752a612ca2e6e4c0ebe660e6`. It writes US English resource slots (1033). Check the language, control order and source text before supporting another binary.
 
-Look up keys in local/en.json and edit zh-CN.json in UTF-8. Dialog keys encode dialog ID, zero-based control index and control ID, or use the title suffix. String keys use the string ID. The 1,434 extracted entries cover dialog and string resources only. Track mission text, unit names and terminology separately with faction and scenario context.
+Look up keys in local/en.json and edit translations/zh-CN.json in UTF-8. Dialog keys encode dialog ID, zero-based control index and control ID, or use the title suffix. String keys use the string ID. The 1,434 extracted entries cover dialog and string resources only. Track mission text, unit names and terminology separately with faction and scenario context.
 
 Rebuild after editing. The builder checks GBK encoding and common format specifiers, reads back local/Language.dll and restores the original strings in memory for a byte comparison against the source blocks. An unchanged source and a successful round trip do not guarantee correct display.
 
@@ -68,7 +82,7 @@ The manifest declares the local COM class for this executable. No system registr
 With cnc-ddraw 7.1.0 windowed, 800 × 600 configured and ACP 936, selecting the base game showed the same English labels in both runs. The animated menu has separate LAN, Internet, Serial / Modem and Skirmish actions. Dialog 226 alone does not describe that layout.
 ## Image menus and dialog probe
 
-The supported English GMENU.MIX has SHA-256 `52ffd2e6c92799576dbb78857885e75d45723c8fcf7de8001e72908a8750e728`. The builder reads the embedded NewMenu.INI and three background PCX files at offsets tied to this digest. Edit menu.zh-CN.json to change labels. Windows GDI renders Source Han Sans CN Bold at triple size before downsampling. Each state uses the original origin and image dimensions, which can differ from its clickable rectangle. All 44 RGB files must round-trip before output. Keep local/menu private because the generated images include game artwork.
+The supported English GMENU.MIX has SHA-256 `52ffd2e6c92799576dbb78857885e75d45723c8fcf7de8001e72908a8750e728`. The builder reads the embedded NewMenu.INI and three background PCX files at offsets tied to this digest. Edit translations/menu.zh-CN.json to change labels. Windows GDI renders Source Han Sans CN Bold at triple size before downsampling. Each state uses the original origin and image dimensions, which can differ from its clickable rectangle. All 44 RGB files must round-trip before output. Keep local/menu private because the generated images include game artwork.
 
 Loose PCX files changed the visible menus for both games. Base-game Skirmish, Back and Firestorm Exit responded. The transition briefly showed the original English Exit. Disabled states were checked by file round trip only.
 
@@ -76,7 +90,7 @@ For the independent skirmish probe, suffix candidate dialog labels with their nu
 
 ## Bitmap font investigation
 
-Run `py -3 inspect_fonts.py "C:\Games\SUN"` to write grayscale contact sheets under local/atlases. Each PGM has 16 columns indexed by byte, with illustrative brightness rather than the game palette. The tested English archive yielded six candidates at offsets 704, 11344, 26624, 41424, 51232 and 78496. The first has 219 slots and the others have 255. Header matches alone can be spurious, including an overlapping match at 78482 with zero height.
+Run `py -3 -m tools.inspect_fonts "C:\Games\SUN"` to write grayscale contact sheets under local/atlases. Each PGM has 16 columns indexed by byte, with illustrative brightness rather than the game palette. The tested English archive yielded six candidates at offsets 704, 11344, 26624, 41424, 51232 and 78496. The first has 219 slots and the others have 255. Header matches alone can be spurious, including an overlapping match at 78482 with zero height.
 
 A loose-file probe targeting slot 64 in four candidate fonts left the @ marker visible in dialog 180. The mapping between these blocks, filenames and controls remains unconfirmed. Verify file selection before relying on replacement glyphs.
 
@@ -94,17 +108,17 @@ A separate single-entry test using the unchanged font block at 41424 under 6POIN
 
 ## Skirmish experiment
 
-Run `py -3 skirmish.py "C:\Games\SUN"` on ACP 936 with the original English files. In a disposable game copy only, back up Language.dll outside the copy and place both outputs from local/skirmish together beside Game.exe. Stop if ecache99.mix already exists. Do not combine with local/Language.dll. After testing remove the experimental archive and restore the original DLL.
+Run `py -3 -m tools.skirmish "C:\Games\SUN"` on ACP 936 with the original English files. In a disposable game copy only, back up Language.dll outside the copy and place both outputs from local/skirmish together beside Game.exe. Stop if ecache99.mix already exists. Do not combine with local/Language.dll. After testing remove the experimental archive and restore the original DLL.
 
 A white Exit control confirmed ECACHE loading. Filling six FNT bitmaps with solid pixels changed version text but left skirmish controls intact. Dialog 180 uses a separate pair of indexed images. DLGSYSA.PCX uses the monochrome sheet, DLGSYSI.PCX the color sheet. The 640 × 160 sheets use 45 columns of 14 × 18 cells starting with a reserved cell. Swapping the sheets produced faint text.
 
-The default dialog-preview.json combines dialogs 180, 148, 181–183 and 692–693 with strings 24, 148–150 and 166. Integers select dialog IDs from each translation file. Quoted string keys select individual dynamic labels. The preview maps 95 distinct glyphs in 60 entries and leaves string.166 as native text. It assigns bitmap characters to byte slots 176–247 followed by 129–159. Slot 160 pads odd lengths so the bytes can round-trip through GBK and the Unicode dialog resource. These strings are meaningful only with the matching atlas. Reused high bytes can distort unrelated non-ASCII text. Keep dynamic names, input and general translation separate. The 103-slot limit belongs to this experiment. All 10,816 pairs including padding round-trip through GBK and Windows CP936. The builder reopens the generated DLL and archive, checks Windows byte conversion and compares the ink pixels in each occupied cell of both sheets against the rendered glyphs. This cannot validate on-screen layout or dynamic overrides. Windowed English 2.03 on ACP 936 with the menu archive and paired preview loaded a copied NOD1A save. Pause, abort, load, save and delete showed Chinese static controls. Save and delete were cancelled. Abort returned to the menu. String 24 translated the working resume button on the separate English briefing screen. See the campaign selector test above for the corrected string 166. Save names, game controls and briefing text remained English. See the combined Firestorm test below.
+The default config/dialog-preview.json combines dialogs 180, 148, 181–183 and 692–693 with strings 24, 148–150 and 166. Integers select dialog IDs from each translation file. Quoted string keys select individual dynamic labels. The preview maps 95 distinct glyphs in 60 entries and leaves string.166 as native text. It assigns bitmap characters to byte slots 176–247 followed by 129–159. Slot 160 pads odd lengths so the bytes can round-trip through GBK and the Unicode dialog resource. These strings are meaningful only with the matching atlas. Reused high bytes can distort unrelated non-ASCII text. Keep dynamic names, input and general translation separate. The 103-slot limit belongs to this experiment. All 10,816 pairs including padding round-trip through GBK and Windows CP936. The builder reopens the generated DLL and archive, checks Windows byte conversion and compares the ink pixels in each occupied cell of both sheets against the rendered glyphs. This cannot validate on-screen layout or dynamic overrides. Windowed English 2.03 on ACP 936 with the menu archive and paired preview loaded a copied NOD1A save. Pause, abort, load, save and delete showed Chinese static controls. Save and delete were cancelled. Abort returned to the menu. String 24 translated the working resume button on the separate English briefing screen. See the campaign selector test above for the corrected string 166. Save names, game controls and briefing text remained English. See the combined Firestorm test below.
 
 Both 2.03 games showed green Chinese skirmish labels with cnc-ddraw in windowed mode. Cancel returned to the menu. Small strokes remain hard to inspect at reduced scale. The map name and color values remained English. No match was started.
 
 ## Dialog glyph budget
 
-The general catalog has 158 verified resource entries. These translations have passed write/read checks only. The 22 labels in skirmish.zh-CN.json are a separate experiment. Counts below use distinct Unicode characters including punctuation, before padding. Each row includes dialog 180 and only the listed additions.
+The general catalog has 158 verified resource entries. These translations have passed write/read checks only. The 22 labels in translations/skirmish.zh-CN.json are a separate experiment. Counts below use distinct Unicode characters including punctuation, before padding. Each row includes dialog 180 and only the listed additions.
 
 | Additional dialogs | Labels including 180 | Slots required |
 | --- | ---: | ---: |
@@ -120,15 +134,15 @@ The earlier 68-glyph build displayed the campaign selector title and controls in
 
 ## Campaign text
 
-Use [the terminology list](terminology.zh-CN.json) across titles, paragraphs and DLL summaries. The wrapper protects longer matches first. Keep Cyborg Commando distinct from bio-toxin references.
+Use [the terminology list](translations/terminology.zh-CN.json) across titles, paragraphs and DLL summaries. The wrapper protects longer matches first. Keep Cyborg Commando distinct from bio-toxin references.
 
-Run `py -3 missions.py "C:\Games\SUN"` to build local/missions.json for review. It joins the original map title, Chinese title, actual briefing reference and ordered English lines. Track Chinese titles in mission-titles.zh-CN.json and translated paragraphs in briefings.zh-CN.json. Keep the extracted English text local. Neither catalog is installed by the menu builder. Original single and double @ markers remain in the English lines. Chinese paragraphs are keyed by briefing reference, independent of physical line wrapping. The review index exposes them as zh_paragraphs. Base-game GDI covers 19 sections, 20 maps and 42 numbered objectives. GDI9B has two objectives with no @@ separator between them. GDI10B explicitly requires destroying the factory even though the shorter string 784 ends at recording its location.
+Run `py -3 -m tools.missions "C:\Games\SUN"` to build local/missions.json for review. It joins the original map title, Chinese title, actual briefing reference and ordered English lines. Track Chinese titles in translations/mission-titles.zh-CN.json and translated paragraphs in translations/briefings.zh-CN.json. Keep the extracted English text local. Neither catalog is installed by the menu builder. Original single and double @ markers remain in the English lines. Chinese paragraphs are keyed by briefing reference, independent of physical line wrapping. The review index exposes them as zh_paragraphs. Base-game GDI covers 19 sections, 20 maps and 42 numbered objectives. GDI9B has two objectives with no @@ separator between them. GDI10B explicitly requires destroying the factory even though the shorter string 784 ends at recording its location.
 
 Base-game Nod covers 19 sections and 39 numbered objectives. NOD4A uses Object One for the first heading. NOD11A includes a second paragraph warning against detection. NOD10A calls the infiltration target a radar facility in the introduction and a communications center in the first objective. Verify the building in game before harmonizing those terms.
 
 Firestorm adds 18 sections and 45 numbered objectives for a total of 56 sections and 126 objectives. Its headings use ordinal words before Objective. Keep the faction-specific transmission ending on its own line before the objectives. Do not infer boundaries from the number of @ signs. FSNOD01 has three before its last objective, while FSGDI08 has one.
 
-The current text uses 872 distinct non-ASCII characters including punctuation. Ten individual sections exceed even the full 103-slot dialog budget. FSNOD03 uses 118. These are text counts, not evidence that briefing body text uses the dialog renderer. After building the mission index, run py -3 briefing_preview.py "C:\Games\SUN". Keep local/briefings/*.png private. Each proof uses the original indexed PCX from the corresponding SIDECD archive. The PCX bytes match those in the respective E01SCD archive. The Nod backdrop visually matches the NOD1A restatement screen. This does not establish runtime archive precedence.
+The current text uses 872 distinct non-ASCII characters including punctuation. Ten individual sections exceed even the full 103-slot dialog budget. FSNOD03 uses 118. These are text counts, not evidence that briefing body text uses the dialog renderer. After building the mission index, run py -3 -m tools.briefing_preview "C:\Games\SUN". Keep local/briefings/*.png private. Each proof uses the original indexed PCX from the corresponding SIDECD archive. The PCX bytes match those in the respective E01SCD archive. The Nod backdrop visually matches the NOD1A restatement screen. This does not establish runtime archive precedence.
 
 ### Briefing text path
 
@@ -140,7 +154,7 @@ Static observations for English 2.03 Game.exe with SHA-256 314b9a18de277064c3234
 
 ### Shared briefing font experiment
 
-Run py -3 briefing_probe.py "C:\Games\SUN" GDI1A NOD1A. This builds local/briefing-probe/MISSION.INI and ecache99.mix for a disposable base-game copy only. Use the original English DLL and no dialog probe. Stop if either destination exists. Move both files out after testing. The INI contains campaign sections only. The font preserves ASCII but reuses extended byte slots and can corrupt other extended characters. Never distribute either file. The 240-character cap is a conservative test budget, not an established engine limit.
+Run py -3 -m tools.briefing_probe "C:\Games\SUN" GDI1A NOD1A. This builds local/briefing-probe/MISSION.INI and ecache99.mix for a disposable base-game copy only. Use the original English DLL and no dialog probe. Stop if either destination exists. Move both files out after testing. The INI contains campaign sections only. The font preserves ASCII but reuses extended byte slots and can corrupt other extended characters. Never distribute either file. The 240-character cap is a conservative test budget, not an established engine limit.
 
 On windowed English 2.03 with cnc-ddraw and ACP 936, a control swapping all H and X frame headers in ecache99.mix changed Hassan to Xassan in Restate Briefing. A second run with 69 glyph triplets and a 104-byte NOD1A entry showed Chinese text and both objectives progressively on the original red-on-black Nod screen. The English resume button returned to gameplay. Both runs used a copied save and the main menu archive. A third run used 95 shared non-ASCII glyphs. Starting GDI1A and then loading the NOD1A save in the same process showed green and red Chinese briefings respectively. GDI and Nod retained their Latin letters. Both resume buttons worked. The GDI introduction wrapped unexpectedly. The later 28-column limit and whitespace fix passed offline checks only. Retest wrapping, automatic transitions and Firestorm separately.
 
@@ -148,7 +162,7 @@ The 39 base game map records and 18 Firestorm records reference 56 distinct brie
 
 ### Isolated briefing packages
 
-Run `py -3 briefing_probe.py "C:\Games\SUN" --bank` to build 56 independent test pairs under local/briefing-bank. The index maps all 57 map names to their sections, including the shared GDI5B section. The game does not read this index. Never combine the pairs or distribute their contents.
+Run `py -3 -m tools.briefing_probe "C:\Games\SUN" --bank` to build 56 independent test pairs under local/briefing-bank. The index maps all 57 map names to their sections, including the shared GDI5B section. The game does not read this index. Never combine the pairs or distribute their contents.
 
 Each pair has a campaign INI and ecache99.mix. The builder checks the frame pixels, parses the INI again and allows at most 14 rows at 20 px with 20 px of horizontal padding. FSGDI08 reaches the 400 px text limit. NOD11A, FSNOD03 and FSNOD06 reach 14 rows. Numbered INI lines and compact paragraph gaps require in-game verification. All sections use extended slots only. FSGDI03 uses 112 and FSNOD03 uses all 118. The builder rejects overflow and checks that the ASCII frame headers and all original pixel data remain unchanged. Other extended characters may still be affected.
 
@@ -156,13 +170,13 @@ On windowed English Firestorm 2.03 with cnc-ddraw, ACP 936, the menu archive and
 
 ### Combined dialog and briefing test
 
-Run `py -3 briefing_probe.py "C:\Games\SUN" --combined FSNOD01` on ACP 936. Use a briefing section ID. The builder reads back the two PCX sheets and the SHP from one archive and verifies dialog strings against the DLL. Use all three files from local/combined/FSNOD01 in a disposable copy only. Back up the English DLL outside the copy. Stop if the destination INI or ecache99.mix exists. After testing, remove the two added files and restore the English DLL.
+Run `py -3 -m tools.briefing_probe "C:\Games\SUN" --combined FSNOD01` on ACP 936. Use a briefing section ID. The builder reads back the two PCX sheets and the SHP from one archive and verifies dialog strings against the DLL. Use all three files from local/combined/FSNOD01 in a disposable copy only. Back up the English DLL outside the copy. Stop if the destination INI or ecache99.mix exists. After testing, remove the two added files and restore the English DLL.
 
 On windowed English Firestorm 2.03 with cnc-ddraw, ACP 936 and the menu archive, FSNOD01 showed Chinese campaign controls, pause labels, red briefing text, the transmission ending and three objectives. The Chinese resume button returned to the battlefield. Save was cancelled and the Chinese abort prompt returned to the menu. That build lacked the later campaign and save list fixes. Battlefield messages remained English. Only one section is mapped per combined build.
 
 ### Offline map selection
 
-Run `py -3 briefing_bundle.py "C:\Games\SUN"` to build local/briefings.zip.
+Run `py -3 -m tools.briefing_bundle "C:\Games\SUN"` to build local/briefings.zip.
 Keep this archive private. It contains game-derived SHP data and is not an
 installable MIX. The stock game does not read it.
 

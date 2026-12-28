@@ -1,12 +1,13 @@
 import json
 import unittest
 
-from briefing_probe import ROOT, SLOTS, encode, mapping, replace_frames, screen_lines
+from tools.briefing_probe import SLOTS, encode, mapping, replace_frames, screen_lines
+from tools.paths import TRANSLATIONS
 
 
 class ProbeTests(unittest.TestCase):
     def test_isolated_sections(self):
-        data = json.loads((ROOT/"briefings.zh-CN.json").read_text("utf8"))
+        data = json.loads((TRANSLATIONS / "briefings.zh-CN.json").read_text("utf8"))
         for ref, paragraphs in data.items():
             with self.subTest(ref=ref):
                 codes = mapping(paragraphs)
@@ -20,7 +21,7 @@ class ProbeTests(unittest.TestCase):
                                  "".join(paragraphs).replace(" ", ""))
 
     def test_shared_roundtrip(self):
-        data = json.loads((ROOT/"briefings.zh-CN.json").read_text("utf8"))
+        data = json.loads((TRANSLATIONS / "briefings.zh-CN.json").read_text("utf8"))
         codes = mapping(data["NOD1A"] + data["GDI1A"])
         reverse = str.maketrans({v: k for k, v in codes.items()})
         for key in ("NOD1A", "GDI1A"):

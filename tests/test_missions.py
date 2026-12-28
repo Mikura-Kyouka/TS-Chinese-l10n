@@ -1,5 +1,6 @@
 import unittest
-from missions import attach_briefings, localize_titles, parse, validate_briefing
+
+from tools.missions import attach_briefings, localize_titles, parse, validate_briefing
 
 
 class MissionTests(unittest.TestCase):

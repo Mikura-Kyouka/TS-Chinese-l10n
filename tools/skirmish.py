@@ -6,8 +6,9 @@ import json
 import struct
 from pathlib import Path
 
-from menu import ROOT, mask, mix_id, pack_mix
-from ts_l10n import build, catalog, resources
+from tools.menu import mask, mix_id, pack_mix
+from tools.paths import CONFIG, ROOT, TRANSLATIONS
+from tools.ts_l10n import build, catalog, resources
 
 ARCHIVE = "23431290b211cd039315095e1987f1c411ecd3b6440861c4874572c92e5f6b2a"
 LANGUAGE = "ab40933f572103663900afb4a1d93ca31d8dcf05752a612ca2e6e4c0ebe660e6"
@@ -16,13 +17,13 @@ BLANK = 160
 # Keep the first 72 assignments stable. The extension bytes can occur
 # in either position of a GBK pair, unlike ASCII and reserved code points.
 SLOTS = (*range(176, 248), *range(129, BLANK))
-PROFILE = ROOT / "dialog-preview.json"
+PROFILE = CONFIG / "dialog-preview.json"
 
 
 def load_labels(profile=PROFILE):
     labels = {}
     for file, dialogs in json.loads(profile.read_text(encoding="utf8")).items():
-        source = json.loads((ROOT / file).read_text(encoding="utf8"))
+        source = json.loads((TRANSLATIONS / file).read_text(encoding="utf8"))
         for dialog in dialogs:
             if isinstance(dialog, int):
                 prefix = f"dialog.{dialog}."

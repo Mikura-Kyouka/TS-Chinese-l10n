@@ -24,7 +24,7 @@ The dialog experiment requires Windows code page 936 and can garble other text. 
 2. With Python 3.10 or later, open PowerShell in the repository root. Replace the example path with the folder containing the copy’s `Game.exe` and run the following command.
 
    ```powershell
-   py -3 menu.py "C:\Games\SUN"
+   py -3 -m tools.menu "C:\Games\SUN"
    ```
 
 3. If the build succeeds, copy **only** `local/expand99.mix` beside the copy’s `Game.exe`. If that file already exists, stop. Keep `Language.dll` and `GMENU.MIX` unchanged.

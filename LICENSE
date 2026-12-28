@@ -12,12 +12,12 @@ alternative licenses for the same work. The grants below cover only rights
 the contributors hold in their own contributions.
 
 1. Software — GPL-3.0-only
-   Project source code, tests, build configuration (including dialog-preview.json)
+   Project source code, tests, build configuration (including config/dialog-preview.json)
    and tools/Game.exe.manifest are licensed under the GNU General Public
    License, version 3 only. See LICENSES/GPL-3.0-only.txt.
 
 2. Creative content — CC BY-NC-SA 4.0
-   Original contributions to translations (zh-CN.json and *.zh-CN.json),
+   Original contributions to translations (translations/zh-CN.json and translations/*.zh-CN.json),
    documentation (*.md), subtitle text and artwork are licensed under
    Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International.
    See LICENSES/CC-BY-NC-SA-4.0.txt. When sharing, credit the project and
@@ -40,12 +40,12 @@ the contributors hold in their own contributions.
 以下授权仅涵盖贡献者对自身贡献有权许可的部分。
 
 1. 软件 — GPL-3.0-only
-   项目源代码、测试、构建配置（含 dialog-preview.json）及
+   项目源代码、测试、构建配置（含 config/dialog-preview.json）及
    tools/Game.exe.manifest 采用 GNU 通用公共许可证，仅限第 3 版。
    详见 LICENSES/GPL-3.0-only.txt。
 
 2. 创作内容 — CC BY-NC-SA 4.0
-   译文（zh-CN.json 和 *.zh-CN.json）、文档（*.md）、字幕文本和美术中
+   译文（translations/zh-CN.json 和 translations/*.zh-CN.json）、文档（*.md）、字幕文本和美术中
    的原创贡献采用知识共享署名—非商业性使用—相同方式共享 4.0 国际许可。
    详见 LICENSES/CC-BY-NC-SA-4.0.txt。分享时请注明项目和贡献者，保留
    适用声明，附上来源和许可链接，并说明改动。分享改编作品时，请采用

@@ -1,8 +1,9 @@
 import json
 import unittest
-from pixel_font import glyph, pixel_mask
 
-from briefing_preview import BODY, BOTTOM, PITCH, ROOT, TOP, layout, wrap
+from tools.briefing_preview import BODY, BOTTOM, PITCH, TOP, layout, wrap
+from tools.paths import TRANSLATIONS
+from tools.pixel_font import glyph, pixel_mask
 
 
 class LayoutTests(unittest.TestCase):
@@ -26,7 +27,7 @@ class LayoutTests(unittest.TestCase):
             list(wrap("CABAL", 2))
 
     def test_all_briefings_fit(self):
-        data = json.loads((ROOT/"briefings.zh-CN.json").read_text(encoding="utf8"))
+        data = json.loads((TRANSLATIONS / "briefings.zh-CN.json").read_text(encoding="utf8"))
         for ref, paragraphs in data.items():
             with self.subTest(ref=ref):
                 rows = layout(paragraphs)

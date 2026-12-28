@@ -1,6 +1,6 @@
 import unittest
 
-from campaigns import TABLES, titles, translate
+from tools.campaigns import TABLES, titles, translate
 
 
 class CampaignTests(unittest.TestCase):

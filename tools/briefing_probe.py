@@ -5,10 +5,11 @@ import json
 from pathlib import Path
 import struct
 
-from briefing_preview import wrap
-from menu import pack_mix
-from missions import ROOT, SOURCES, localize_titles, parse, validate_briefing
-from pixel_font import glyph
+from tools.briefing_preview import wrap
+from tools.menu import pack_mix
+from tools.missions import SOURCES, localize_titles, parse, validate_briefing
+from tools.paths import ROOT, TRANSLATIONS
+from tools.pixel_font import glyph
 
 SLOTS = "".join(chr(n) for n in (*range(161, 249), *range(128, 160))
                 if n not in (133, 176))
@@ -117,8 +118,8 @@ def package(ini, original, maps, translations, out, ini_name, isolated=False, di
     if dialogs is None:
         (out/"ecache99.mix").write_bytes(pack_mix({"FULLFNT3.SHP": font}))
     else:
-        from skirmish import generate
-        titles = json.loads((ROOT/"mission-titles.zh-CN.json").read_text("utf8"))
+        from tools.skirmish import generate
+        titles = json.loads((TRANSLATIONS / "mission-titles.zh-CN.json").read_text("utf8"))
         new = localize_titles(new, titles)
         generate(dialogs, out=out, font=font)
     (out/ini_name).write_bytes(new)
@@ -149,7 +150,7 @@ def checked_font(original, codes, selected, translations):
 
 
 def build(game, maps, bank=False, combined=None):
-    translations = json.loads((ROOT/"briefings.zh-CN.json").read_text("utf8"))
+    translations = json.loads((TRANSLATIONS / "briefings.zh-CN.json").read_text("utf8"))
     base, original = source(game, 0)
     if combined:
         ref = combined.upper()

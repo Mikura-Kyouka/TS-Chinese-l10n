@@ -5,10 +5,11 @@ import json
 import struct
 from pathlib import Path
 
-from missions import ROOT, SOURCES
-from inspect_fonts import inspect_font
-from menu import mix_id, pack_mix
-from pixel_font import glyph
+from tools.inspect_fonts import inspect_font
+from tools.menu import mix_id, pack_mix
+from tools.missions import SOURCES
+from tools.paths import CONFIG, ROOT, TRANSLATIONS
+from tools.pixel_font import glyph
 
 
 def messages(data):
@@ -104,11 +105,11 @@ def build(game):
     keys = {str(i).encode() for i in range(1, 419) if i not in (269, 270)}
     if messages(table).keys() != keys:
         raise ValueError("Unexpected tutorial IDs")
-    translations = json.loads((ROOT / "tutorial.zh-CN.json").read_text("utf8"))
+    translations = json.loads((TRANSLATIONS / "tutorial.zh-CN.json").read_text("utf8"))
     validate(messages(table), translations)
     path = ROOT / "local" / "tutorial" / "TUTORIAL.INI"
     path.parent.mkdir(parents=True, exist_ok=True)
-    selected = json.loads((ROOT / "tutorial-preview.json").read_text("utf8"))
+    selected = json.loads((CONFIG / "tutorial-preview.json").read_text("utf8"))
     if not selected or len(set(selected)) != len(selected):
         raise ValueError("Empty or repeated message selection")
     preview = {str(k): translations[str(k)] for k in selected}

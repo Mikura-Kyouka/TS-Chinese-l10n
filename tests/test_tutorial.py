@@ -1,6 +1,6 @@
 import unittest
 
-from tutorial import messages, translate
+from tools.tutorial import messages, translate
 
 
 class TutorialTests(unittest.TestCase):

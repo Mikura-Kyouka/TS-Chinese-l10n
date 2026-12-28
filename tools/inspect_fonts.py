@@ -4,6 +4,8 @@ from pathlib import Path
 import re
 import struct
 
+from tools.paths import ROOT
+
 
 def inspect_font(data, start):
     if start < 0 or start + 20 > len(data):
@@ -56,7 +58,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("game", type=Path)
     game = parser.parse_args().game
-    out = Path(__file__).resolve().parent / "local" / "atlases"
+    out = ROOT / "local" / "atlases"
     out.mkdir(parents=True, exist_ok=True)
     for offset, glyphs in candidates((game / "TIBSUN.MIX").read_bytes()):
         path = out / f"{offset}.pgm"
