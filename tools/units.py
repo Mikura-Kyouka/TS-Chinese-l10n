@@ -4,16 +4,17 @@ import hashlib
 import json
 from pathlib import Path
 
+from tools.map_messages import campaign_maps
 from tools.missions import SOURCES
 from tools.paths import ROOT, TRANSLATIONS
 
 TYPES = ("InfantryTypes", "VehicleTypes", "AircraftTypes", "BuildingTypes")
 
 
-def sections(data):
+def sections(data, *, encoding="cp1252"):
     result = {}
     current = None
-    for raw in data.decode("cp1252").splitlines():
+    for raw in data.decode(encoding).split("\n"):
         line = raw.partition(";")[0].strip()
         if line.startswith("[") and line.endswith("]"):
             current = result.setdefault(line[1:-1].upper(), [])
@@ -53,6 +54,12 @@ def read_catalogs(game):
     return catalog(layers[0]), catalog(layers[1]), catalog(layers[1], extra)
 
 
+def validate_name(text):
+    if not text.strip() or not text.isprintable() or ";" in text:
+        raise ValueError(f"Invalid unit name: {text!r}")
+    text.encode("gbk")
+
+
 def review(base, expansion, translations):
     names = translations["names"]
     overrides = translations["firestorm"]
@@ -63,13 +70,46 @@ def review(base, expansion, translations):
     if not overrides.keys() <= changed:
         raise ValueError("Unexpected Firestorm override")
     for text in (*names.values(), *overrides.values()):
-        if not text.strip() or not text.isprintable() or ";" in text:
-            raise ValueError(f"Invalid unit name: {text!r}")
-        text.encode("gbk")
+        validate_name(text)
     result = {}
     for version, entries, labels in (("base", base, names),
                                      ("firestorm", expansion, names | overrides)):
         result[version] = {key: {**entry, "zh": labels.get(key)} for key, entry in entries.items()}
+    return result
+
+
+def mission_names(data, defaults):
+    # Some unrelated map sections contain binary identifiers. Decode only
+    # the selected names as Windows text.
+    result = {}
+    for ident, fields in sections(data, encoding="latin1").items():
+        if ident not in defaults:
+            continue
+        name = dict(fields).get("NAME")
+        if name is not None:
+            name = name.encode("latin1").decode("cp1252")
+            if name != defaults[ident]["name"]:
+                result[ident] = name
+    return result
+
+
+def mission_review(maps, catalogs, translations):
+    result = {}
+    for key, data in maps.items():
+        defaults = catalogs["firestorm" if key.startswith("FS") else "base"]
+        names = mission_names(data, defaults)
+        if not names:
+            continue
+        labels = translations.get(key, {})
+        if names.keys() != labels.keys():
+            raise ValueError(f"Unexpected overrides for {key}: {names.keys() ^ labels.keys()}")
+        result[key] = {}
+        for ident, name in names.items():
+            text = labels[ident]
+            validate_name(text)
+            result[key][ident] = {"name": name, "zh": text}
+    if translations.keys() != result.keys():
+        raise ValueError("Unexpected mission in unit translations")
     return result
 
 
@@ -79,10 +119,13 @@ def build(game):
         raise ValueError("Unexpected rules catalogs")
     translations = json.loads((TRANSLATIONS / "units.zh-CN.json").read_text("utf8"))
     result = review(base, expansion, translations)
+    labels = json.loads((TRANSLATIONS / "mission-units.zh-CN.json").read_text("utf8"))
+    result["missions"] = mission_review(campaign_maps(game), result, labels)
     path = ROOT / "local" / "units.json"
     path.parent.mkdir(exist_ok=True)
     path.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf8")
-    print(f"Verified {len(translations['names'])} names in {path}")
+    count = sum(map(len, result["missions"].values()))
+    print(f"Verified {len(translations['names'])} names and {count} overrides in {path}")
 
 
 if __name__ == "__main__":

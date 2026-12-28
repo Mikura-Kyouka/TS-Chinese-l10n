@@ -29,7 +29,19 @@ def action_ids(section):
     return sorted(ids)
 
 
-def index_maps(game):
+def split_maps(data, count):
+    # Object overrides often precede Basic. Digest terminates each map.
+    chunks = data.split(b"[Digest]\r\n")
+    if len(chunks) != count + 1:
+        raise ValueError("Unexpected map boundaries")
+    for chunk in chunks[:-1]:
+        first = re.search(rb"\[\w+\]\r\n", chunk)
+        if not first or re.findall(rb"\[(Basic|Actions)\]", chunk) != [b"Basic", b"Actions"]:
+            raise ValueError("Unexpected map sections")
+        yield chunk[first.start():]
+
+
+def campaign_maps(game):
     names = []
     for filename, digest, first, last, count in SOURCES:
         data = (game / filename).read_bytes()
@@ -45,10 +57,12 @@ def index_maps(game):
         data = (game / filename).read_bytes()
         if hashlib.sha256(data).hexdigest() != digest:
             raise ValueError(f"Unsupported {filename}")
-        if re.findall(rb"\[(Basic|Actions)\]", data) != [b"Basic", b"Actions"] * count:
-            raise ValueError(f"Unexpected map sections in {filename}")
-        for section in re.findall(rb"\[Actions\]\r\n([^\[]*)", data):
-            groups.append(action_ids(section))
+        groups.extend(split_maps(data, count))
     if len(set(names)) != len(names):
         raise ValueError("Duplicate map name")
     return dict(zip(names, groups, strict=True))
+
+
+def index_maps(game):
+    return {name: action_ids(data.split(b"[Actions]\r\n", 1)[1].partition(b"[")[0])
+            for name, data in campaign_maps(game).items()}

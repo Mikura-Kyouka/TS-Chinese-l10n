@@ -2,10 +2,27 @@ import json
 import unittest
 
 from tools.paths import TRANSLATIONS
-from tools.units import catalog, review, sections
+from tools.map_messages import split_maps
+from tools.units import catalog, mission_review, review, sections
 
 
 class UnitTests(unittest.TestCase):
+    def test_map_names_before_basic_stay_with_their_mission(self):
+        tail = b"[Basic]\r\nName=Map\r\n[Actions]\r\n[Digest]\r\n"
+        archive = (b"prefix[SLAV]\r\nName=Default\r\n" + tail +
+                   b"1=padding\r\n[SLAV]\r\nName=Priest\r\n" + tail)
+        maps = dict(zip(("NOD1A", "FSGDI05"), split_maps(archive, 2)))
+        defaults = {"SLAV": {"name": "Default"}}
+        catalogs = {"base": defaults, "firestorm": {"SLAV": {"name": "Other"}}}
+        labels = {"FSGDI05": {"SLAV": "祭司"}}
+        result = mission_review(maps, catalogs, labels)
+        self.assertEqual(result, {"FSGDI05": {"SLAV": {"name": "Priest", "zh": "祭司"}}})
+        for invalid in ({}, {"NOD1A": labels["FSGDI05"]}, {**labels, "UNKNOWN": {}}):
+            with self.assertRaises(ValueError):
+                mission_review(maps, catalogs, invalid)
+        with self.assertRaises(ValueError):
+            list(split_maps(archive, 1))
+
     def test_layers_keep_ids_and_override_names(self):
         first = sections(b"[VehicleTypes]\n1=A\n1=B\n[A]\nName=First ; old\n")
         extra = sections(b"[vehicletypes]\n1=C\n[a]\nName=New\n[C]\nName=Third")

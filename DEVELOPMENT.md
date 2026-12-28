@@ -18,7 +18,7 @@ Run Python modules from the repository root with `py -3 -m tools.menu "C:\Games\
 
 Run `py -3 -m tools.units "C:\Games\SUN"` to compare the four type lists in the pinned archives and write a private bilingual review index to `local/units.json`. List numbers can repeat. Use object IDs as keys. The two base catalogs agree on 237 IDs. The Firestorm layer adds 28 and changes two existing names. ABAN02 has a spelling change with the same Chinese rendering. CA0016 has a separate translation in the firestorm object. JEEP has no Name field in either catalog.
 
-The tool reads text from known archive regions and checks coverage and GBK encoding. It does not determine runtime precedence, include map overrides, build rules files or verify glyph rendering. Check these separately before testing in game.
+The missions object contains 59 different Name assignments across 28 maps relative to their base or Firestorm defaults. Apply translations/mission-units.zh-CN.json only for the matching map and object ID. For example, SLAV represents Hassan in NOD3A and a priest in FSGDI05. The scanner splits the pinned archives at each Digest section because overrides can precede Basic. Map IDs still rely on inferred catalog order. All 57 action lists matched the previous scan. These checks cover the catalog and GBK encoding only. Runtime precedence and rendering remain unverified.
 
 ## Single-map preview
 

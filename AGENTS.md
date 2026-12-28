@@ -31,7 +31,7 @@ Use open fonts with verified redistribution rights for menu images, glyph atlase
 
 ### Unit names
 
-Run `py -3 -m tools.units GAME` after editing translations/units.zh-CN.json. Keep the local review catalog private. Preserve the unnamed JEEP entry and check Firestorm overrides separately. Identify the renderer and mission-specific names before testing labels. Never install the catalog as game rules.
+Run `py -3 -m tools.units GAME` after editing translations/units.zh-CN.json. Keep the local review catalog private. Preserve the unnamed JEEP entry and check Firestorm overrides separately. Keep 59 mission overrides in translations/mission-units.zh-CN.json separate from general names. Split maps at Digest, since names can precede Basic. Verify the renderer and check NOD3A and FSGDI05 in game. Never install the catalog as game rules.
 
 ### Single-map preview
 
