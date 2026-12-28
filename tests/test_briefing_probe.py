@@ -3,9 +3,17 @@ import unittest
 
 from tools.briefing_probe import SLOTS, encode, mapping, replace_frames, screen_lines
 from tools.paths import TRANSLATIONS
+from tools.briefing_probe import latin_frames
+from tools.pixel_font import glyph
 
 
 class ProbeTests(unittest.TestCase):
+    def test_mixed_script_frames(self):
+        frames = latin_frames(["基地 GDI@Nod", "猛犸 Mk.II"])
+        self.assertEqual(frames, {c: c for c in "GDINodMk."})
+        for c in frames:
+            self.assertEqual((len(glyph(c)), len(glyph(c)[0])), (12, 6))
+
     def test_isolated_sections(self):
         data = json.loads((TRANSLATIONS / "briefings.zh-CN.json").read_text("utf8"))
         for ref, paragraphs in data.items():

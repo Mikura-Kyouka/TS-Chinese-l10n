@@ -25,7 +25,7 @@ def files_for(ini, ids):
     return files
 
 
-def build(game, name):
+def build(game, name, *, pixel_latin=False):
     actions = index_maps(game)
     base, original = briefing_probe.source(game, 0)
     expansion = name.upper().startswith("FS")
@@ -33,13 +33,14 @@ def build(game, name):
     ini = "MISSION1.INI" if expansion else "MISSION.INI"
     key, ref, ids = selection(name, parse(data.decode("latin1")), actions)
     translations = json.loads((TRANSLATIONS / "briefings.zh-CN.json").read_text("utf8"))
-    target = ROOT / "local" / "scenarios" / (key + ".zip")
+    directory = "scenarios-pixel" if pixel_latin else "scenarios"
+    target = ROOT / "local" / directory / (key + ".zip")
     target.parent.mkdir(parents=True, exist_ok=True)
     expected = files_for(ini, ids)
     with TemporaryDirectory(dir=target.parent) as temp:
         out = Path(temp)
         briefing_probe.package(data, original, [key], translations, out, ini,
-                               isolated=True, dialogs=game)
+                               isolated=True, dialogs=game, pixel_latin=pixel_latin)
         campaigns.write_tables(game, out)
         if ids:
             tutorial.package(out, ids, *tutorial.resources(game))
@@ -64,5 +65,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("game", type=Path)
     parser.add_argument("map")
+    parser.add_argument("--pixel-latin", action="store_true",
+                        help="Use Fusion Pixel for printable ASCII used in this briefing")
     args = parser.parse_args()
-    build(args.game, args.map)
+    build(args.game, args.map, pixel_latin=args.pixel_latin)

@@ -16,6 +16,10 @@ Run Python modules from the repository root with `py -3 -m tools.menu "C:\Games\
 
 ## Single-map preview
 
+Append `--pixel-latin` to the scenario command to write a separate ZIP under `local/scenarios-pixel/`. It replaces the three animation frames for each printable ASCII character used in the briefing except spaces and the @ separator. Character codes stay unchanged. Other screens sharing FULLFNT3 may inherit these shapes. Default builds preserve native ASCII frames.
+
+All 56 sections passed offline frame and width checks. In English 2.03 with Firestorm and cnc-ddraw at 1920×1080, the GDI1A restatement occupied the central 640×400 pixels. GDI and Nod aligned with adjacent Chinese text using 6×12 Latin cells. Message 20 was readable against black. Check native captures before judging legibility in a scaled window.
+
 Run `py -3 -m tools.scenario "C:\Games\SUN" GDI1A` on ACP 936. Replace GDI1A with the target map ID. Each private archive in `local/scenarios/` contains the dialog DLL, ecache99.mix, both campaign selectors and one mission INI with localized titles and one selected briefing. The 45 maps with text actions also include TUTORIAL.INI and ecache98.mix. Start each test from a fresh disposable copy so the other 12 maps cannot inherit stale messages. Keep the original DLL and restore it after testing. Never publish these archives.
 
 All 57 packages passed offline comparison against the separate builds. In English 2.03 with Firestorm at 800×600 under cnc-ddraw, GDI1A displayed Chinese message 20, pause controls and three distinct green objectives in the progressive briefing. The combined save dialog still needs a check. The preview does not switch resources between missions.

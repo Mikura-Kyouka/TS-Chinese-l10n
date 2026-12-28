@@ -31,6 +31,10 @@ Use open fonts with verified redistribution rights for menu images, glyph atlase
 
 ### Single-map preview
 
+Use 1920×1080 for primary in-game checks and 800×600 for comparison. Confirm exit in the desktop session before restoring files. Sandboxed process lists can miss the running game.
+
+Only the explicit `tools.scenario GAME GDI1A --pixel-latin` experiment may restyle used ASCII frames. Keep ASCII codes intact. GDI1A passed at 1080p. Check Nod and other screens sharing FULLFNT3 before changing defaults.
+
 Run `py -3 -m tools.scenario GAME GDI1A` on ACP 936. Keep local/scenarios private. Use a fresh disposable copy for each ZIP. All 57 packages passed offline comparison. GDI1A showed message 20, pause controls and three numbered objectives together. Check the default save name with the combined package and cancel. Map switching remains unverified.
 
 ### Battlefield prompts

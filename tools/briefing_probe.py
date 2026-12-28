@@ -87,7 +87,8 @@ def source(game, index):
     return ini, data[40076888:40076888+71960] if index == 0 else None
 
 
-def package(ini, original, maps, translations, out, ini_name, isolated=False, dialogs=None):
+def package(ini, original, maps, translations, out, ini_name, isolated=False, dialogs=None,
+            *, pixel_latin=False):
     records = parse(ini.decode("latin1"))
     selected = {records[name.upper()+".MAP"]["briefing"] for name in maps}
     codes = mapping(p for ref in selected for p in translations[ref])
@@ -113,7 +114,7 @@ def package(ini, original, maps, translations, out, ini_name, isolated=False, di
             entry["lines"] = [line.decode("latin1") for line in encoded]
     if parse(new.decode("latin1")) != records:
         raise ValueError("Unexpected mission changes")
-    font = checked_font(original, codes, selected, translations)
+    font = checked_font(original, codes, selected, translations, pixel_latin=pixel_latin)
     out.mkdir(parents=True, exist_ok=True)
     if dialogs is None:
         (out/"ecache99.mix").write_bytes(pack_mix({"FULLFNT3.SHP": font}))
@@ -126,14 +127,23 @@ def package(ini, original, maps, translations, out, ini_name, isolated=False, di
     return len(codes)
 
 
-def checked_font(original, codes, selected, translations):
-    font = replace_frames(original, codes)
-    ascii_end = 8 + 24*3*(128-33)
+def latin_frames(paragraphs):
+    # Keep spaces and control characters under the game's control.
+    return {c: c for c in sorted(set("".join(paragraphs))) if "!" <= c <= "~" and c != "@"}
+
+
+def checked_font(original, codes, selected, translations, *, pixel_latin=False):
+    latin = latin_frames(p for ref in selected for p in translations[ref]) if pixel_latin else {}
+    frames = codes | latin
+    font = replace_frames(original, frames)
     pixels = 8 + 24*648
-    if (original[:ascii_end] != font[:ascii_end]
-            or original[pixels:] != font[pixels:len(original)]):
-        raise ValueError("ASCII headers changed")
-    verify_frames(font, codes)
+    if original[:8] != font[:8] or original[pixels:] != font[pixels:len(original)]:
+        raise ValueError("Original font data changed")
+    for slot in range(33, 128):
+        start = 8 + 72*(slot-33)
+        if chr(slot) not in latin and original[start:start+72] != font[start:start+72]:
+            raise ValueError("Unexpected ASCII frame change")
+    verify_frames(font, frames)
     for ref in selected:
         for line in screen_lines(translations[ref]):
             width = 0
