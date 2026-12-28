@@ -1,11 +1,25 @@
 """Create a fresh private Windows GDI opening preview."""
 import argparse
+import re
 import shutil
 from pathlib import Path
 from zipfile import ZipFile
 
 from tools import menu, scenario
 from tools.paths import ROOT
+
+
+def enable_composition(data):
+    """Change only the existing cnc-ddraw Game.exe override in the copy."""
+    in_game = False
+    lines = data.splitlines(keepends=True)
+    for index, line in enumerate(lines):
+        if line.lstrip().startswith(b"["):
+            in_game = line.strip().lower() == b"[game]"
+        elif in_game:
+            lines[index] = re.sub(rb"(?i)^([ \t]*nonexclusive[ \t]*=[ \t]*)false\b",
+                                  rb"\g<1>true", line)
+    return b"".join(lines)
 
 
 def build(game, name="preview"):
@@ -31,6 +45,9 @@ def build(game, name="preview"):
             if item.name.lower() in {"expand99.mix", "ecache98.mix", "ecache99.mix"}:
                 raise ValueError("Use an English copy without preview overrides")
             shutil.copyfile(item, dest / item.name)
+    config = dest / "ddraw.ini"
+    if config.is_file():
+        config.write_bytes(enable_composition(config.read_bytes()))
     if (game / "Shaders").is_dir():
         shutil.copytree(game / "Shaders", dest / "Shaders")
     shutil.copyfile(ROOT / "tools/Game.exe.manifest", dest / "Game.exe.manifest")

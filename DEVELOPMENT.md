@@ -34,6 +34,12 @@ Run `py -3 -m tools.preview GAME --name preview2` after building the native comp
 
 Track listening drafts in translations/subtitles/TRACK.en.json alongside TRACK.zh-CN.json. Each row contains the start frame, exclusive end frame, English transcription and an optional review note. Run `py -3 -m tools.dialogue_review` to validate alignment and rebuild the searchable HTML and CSV. Commit both tracks together. Keep generated reports, game audio and footage private.
 
+### Caption composition checks
+
+For an optional desktop check, append `--verify-captions` to the companion command. During each active cue it samples the caption rectangle once after several polling cycles. Only counts are printed. No screen pixels are saved. The default launch does not sample the desktop. A successful check has matched ink counts and zero nonblack background samples. Other overlays, color processing or focus changes may affect the result.
+
+In the English 2.03 borderless GDI opening with 1920×1080 gameplay, StretchMovies=no and a 3840×2160 client, the 640×400 movie occupied the center. The earlier panel started at y=1884. Moving the panel to y=1492 and enabling nonexclusive mode alone still yielded 0/505 white points on the first cue. Priming a one-pixel layer when the game first gains focus restored the expected 505/505 points. All 46 GDI opening cues then matched their ink samples in sequence with zero nonblack background samples. Run check.exe from local/runtime so it can read reference.bin. The preview changes only the copied ddraw.ini Game profile’s existing nonexclusive=false setting. Other resolutions and exclusive mode need separate checks.
+
 ### Briefing companion
 
 After building, run `local\runtime\briefing.exe "C:\Games\SUN"` against a disposable English 2.03 copy. The executable checks Game.exe size and SHA-256 before launch. It reads only its own game child's scenario and movie playback fields. The MISSION.INI lookup at 0x5DDD3F uses the pointer at 0x7E2438 and the name at offset 0x800. The companion accepts known campaign filenames and hides the panel on focus loss or map change.

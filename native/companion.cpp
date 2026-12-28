@@ -98,7 +98,7 @@ static bool present(HWND window, POINT origin, SIZE size, int scale) {
     PatBlt(dc, 0, 0, size.cx, size.cy, BLACKNESS);
     if (active) {
         caption.paint(dc, 8*scale, 4*scale, scale);
-    } else {
+    } else if (title.w) {
         title.paint(dc, 16*scale, 12*scale, scale);
         body.paint(dc, 16*scale, 36*scale, scale);
     }
@@ -114,8 +114,46 @@ static bool present(HWND window, POINT origin, SIZE size, int scale) {
     return ok;
 }
 
+// Optional diagnostic. Compare only the caption rectangle, never save pixels.
+static void verify_caption(POINT pos, SIZE size, int zoom) {
+    BITMAPINFO info{};
+    info.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
+    info.bmiHeader.biWidth = size.cx;
+    info.bmiHeader.biHeight = -size.cy;
+    info.bmiHeader.biPlanes = 1;
+    info.bmiHeader.biBitCount = 32;
+    HDC screen = GetDC(nullptr);
+    HDC dc = CreateCompatibleDC(screen);
+    void* data = nullptr;
+    auto image = CreateDIBSection(screen, &info, DIB_RGB_COLORS, &data, nullptr, 0);
+    auto old = SelectObject(dc, image);
+    if (data && old && BitBlt(dc, 0, 0, size.cx, size.cy, screen, pos.x, pos.y,
+                             SRCCOPY | CAPTUREBLT)) {
+        GdiFlush();
+        unsigned ink = 0, found = 0, extra = 0;
+        for (unsigned y = 0; y < caption.h; ++y) {
+            for (unsigned x = 0; x < caption.w; ++x) {
+                auto at = ((y+4)*zoom + zoom/2)*size.cx + (x+8)*zoom + zoom/2;
+                auto rgb = static_cast<DWORD*>(data)[at] & 0xffffff;
+                if (caption.pixels[y*caption.w+x]) {
+                    ++ink;
+                    if (rgb == 0xffffff) ++found;
+                } else if (rgb) ++extra;
+            }
+        }
+        std::printf("Desktop %s ink %u/%u, nonblack background %u\n",
+                    active->key, found, ink, extra);
+        std::fflush(stdout);
+    } else std::fprintf(stderr, "Desktop check failed\n");
+    SelectObject(dc, old);
+    DeleteObject(image);
+    DeleteDC(dc);
+    ReleaseDC(nullptr, screen);
+}
+
 int wmain(int argc, wchar_t** argv) {
-    if (argc != 2) return 1;
+    bool verify = argc == 3 && !std::wcscmp(argv[2], L"--verify-captions");
+    if (argc != 2 && !verify) return 1;
     auto dir = fs::absolute(argv[1]);
     auto exe = dir / L"Game.exe";
     HANDLE file = CreateFile(exe.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr,
@@ -143,6 +181,8 @@ int wmain(int argc, wchar_t** argv) {
     CloseHandle(pi.hThread);
     bool bound = false, visible = false;
     int scale = 0;
+    int pending = 0;
+    bool initialized = false;
     std::string current;
     while (WaitForSingleObject(pi.hProcess, 25) == WAIT_TIMEOUT) {
         auto window = GetForegroundWindow();
@@ -150,6 +190,17 @@ int wmain(int argc, wchar_t** argv) {
         GetWindowThreadProcessId(window, &pid);
         auto id = pid == pi.dwProcessId ? scenario(pi.hProcess) : std::string{};
         auto cue = pid == pi.dwProcessId ? active_caption(pi.hProcess) : nullptr;
+        // Establish the layer while the game starts, before the first movie cue.
+        if (!initialized && pid == pi.dwProcessId && !cue) {
+            POINT origin{};
+            ClientToScreen(window, &origin);
+            SIZE size{1, 1};
+            if (present(overlay, origin, size, 1)) {
+                initialized = SetWindowPos(overlay, HWND_TOPMOST, origin.x, origin.y, 0, 0,
+                    SWP_SHOWWINDOW | SWP_NOACTIVATE | SWP_NOSIZE) != FALSE;
+                if (initialized) continue;
+            }
+        }
         const bool changed = cue != active;
         if (changed) {
             active = cue;
@@ -193,7 +244,10 @@ int wmain(int argc, wchar_t** argv) {
         if (fit < 1) { ShowWindow(overlay, SW_HIDE); continue; }
         int next = std::min(fit, 3);
         if (active) next = std::min(next, std::max(1, int(rect.bottom)/360));
-        int y = active ? int(rect.bottom)*9/10-h*next : (int(rect.bottom)-h*next)/2;
+        // 640x400 movie centered within the preview's 1920x1080 game surface.
+        int y = active ? std::min(int(rect.bottom)*9/10-h*next,
+                                  int(rect.bottom)/2 + int(rect.bottom)*200/1080 + 4*next)
+                       : (int(rect.bottom)-h*next)/2;
         POINT pos{origin.x + (rect.right-w*next)/2, origin.y + y};
         SIZE size{w*next, h*next};
         if (changed || next != scale || !IsWindowVisible(overlay)) {
@@ -202,11 +256,14 @@ int wmain(int argc, wchar_t** argv) {
                 continue;
             }
             scale = next;
+            pending = verify && active ? 5 : 0;
             std::printf("Panel %ldx%ld at %ld,%ld\n", size.cx, size.cy, pos.x, pos.y);
             std::fflush(stdout);
         }
-        SetWindowPos(overlay, HWND_TOPMOST, pos.x, pos.y, 0, 0,
-                     SWP_SHOWWINDOW | SWP_NOACTIVATE | SWP_NOSIZE);
+        if (!SetWindowPos(overlay, HWND_TOPMOST, pos.x, pos.y, 0, 0,
+                          SWP_SHOWWINDOW | SWP_NOACTIVATE | SWP_NOSIZE))
+            std::fprintf(stderr, "Panel placement failed: %lu\n", GetLastError());
+        if (active && pending && !--pending) verify_caption(pos, size, scale);
     }
     CloseHandle(pi.hProcess);
     DestroyWindow(overlay);
