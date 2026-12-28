@@ -22,6 +22,10 @@ The missions object contains 59 different Name assignments across 28 maps relati
 
 ## Single-map preview
 
+For later missions, run `py -3 -m tools.scenario "C:\Games\SUN" NOD10A --pixel-latin --direct-start`. The separate ZIP under `local/scenarios-pixel-direct/` redirects the matching campaign's Scenario row. Without pixel fonts the directory is `local/scenarios-direct/`. Choose the normal campaign entry for that side. Use a disposable copy and stop after the selected mission. Prior campaign flags and carryover units may be missing.
+
+In windowed English 2.03 with Firestorm and cnc-ddraw at 1920×1080, the base Nod selector launched NOD10A. Native captures showed message 157 and both briefing objectives. The target read GDI 升级中心 and 猛犸 Mk.II stayed on one line. Infiltration was not attempted. FSNOD03 passed packaging only.
+
 In a window at 1920×1080, the FSNOD01 pixel preview showed aligned red CABAL, GDI and numeral glyphs, three objectives, message 251, 空位 and the default name Nod 01：重启行动 in one session. Save was cancelled. The separate battlefield font still places Latin letters high. Preserve the difference between the briefing's GDI base and message 251's Temple of Nod. Both match their English sources.
 
 For a separate display check, the test copy used cnc-ddraw with fullscreen=true, windowed=true and maintas=true. The version selector grew from approximately 366 to 732 displayed pixels across when switching from a window to borderless fullscreen. It still spanned roughly one third of the screen at 1920×1080 internal resolution. This observation covers the selector only. Check the briefing separately in fullscreen.

@@ -35,6 +35,8 @@ Run `py -3 -m tools.units GAME` after editing translations/units.zh-CN.json. Kee
 
 ### Single-map preview
 
+Append `--direct-start` to the scenario command for isolated later missions. Never use this to test carryover. NOD10A launched from the base Nod entry and displayed 157 and the mixed-script briefing. Check FSNOD03 in Firestorm next.
+
 Use 1920×1080 for primary in-game checks and 800×600 for comparison. Confirm exit in the desktop session before restoring files. Sandboxed process lists can miss the running game.
 
 Prefer cnc-ddraw borderless fullscreen for player-facing size checks. Compare the displayed window with native screenshots. Only the explicit `tools.scenario GAME FSNOD01 --pixel-latin` experiment may restyle used ASCII frames. Keep ASCII codes intact. GDI1A and FSNOD01 passed at 1080p. Check other screens sharing FULLFNT3 before changing defaults. Message 251 passed with GRAD6FNT aliases. Keep native ASCII frames intact in that font. Recheck FSNOD03 (117/118 slots) and fullscreen campaign selector scaling.
