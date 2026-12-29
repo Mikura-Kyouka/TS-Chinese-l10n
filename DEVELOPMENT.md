@@ -6,6 +6,14 @@ The maintainer authorizes runtime memory changes and Ares-style DLL injection fo
 
 Prioritize the native briefing screen. Trace font loading, character widths and drawing across mission changes. Compare against the existing single-map previews for faction colors, text reveal and controls. In-process rendering and automatic font switching remain unverified.
 
+### Native rendering investigation
+
+English 2.03 static trace. RestateMission calls 0x572310 at 0x5C0553 with the font at [esi+0x468]. Constructor 0x571E50 installs table 0x6D4B14. Slot +4 measures a byte. Slot +0x0C walks a string, handles LF and calls the width slot at 0x572782. Slot +0x10 and the string routine both call 0x47C780. Trace which path advances the reveal before replacing measurement and drawing together.
+
+The movie loop enters 0x66B960 at 0x564575. The optional callback at [esi+0x53C] runs at 0x66BB08 before the frame update at 0x66BB0D. Another path reads that field at 0x66BD4A. Verify final DirectDraw presentation separately and check cue timing at transitions.
+
+The x86 build compares synthetic padded 640x400 buffers byte by byte for transparent briefings inside 420x280 and opaque subtitles at 16 and 32 bits. TextSurface expects prepacked ink. Check actual pixel masks, pitch, lock lifetime and background restoration before live use.
+
 ## Repository layout
 
 | Directory | Contents |

@@ -4,6 +4,8 @@ Read AGENTS.md and check the current working tree before editing. Use DEVELOPMEN
 
 ## Current checkpoint
 
+Offline surface checks cover 57 briefings and 1,177 captions. See [native rendering notes](DEVELOPMENT.md#native-rendering-investigation). Live integration remains pending.
+
 The maintainer confirmed that localization may modify game memory and use Ares-style DLL injection. The read-only description below applies to the existing companion. Pause the separate briefing window experiment. Next, trace native briefing rendering and font selection across map changes in a disposable English 2.03 copy.
 
 The English 2.03 archive check covers 57 paired tracks with 1,177 cues, including Benghazi and the 13 pairs from the earlier handoff. All 60 Python tests and 2,029 x86 mask comparisons passed. The offline review report has 64 flagged lines. The existing preview predates these additions.
