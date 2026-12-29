@@ -4,7 +4,7 @@ Read AGENTS.md and check the current working tree before editing. Use DEVELOPMEN
 
 ## Current checkpoint
 
-Offline checks cover 9,089 reveal steps across 57 briefings and synchronous source restoration for 1,177 captions at both pixel depths. See [native rendering notes](DEVELOPMENT.md#native-rendering-investigation). Live integration remains pending.
+Offline checks cover 9,089 reveal steps across 57 briefings and synchronous source restoration for 1,177 captions at both pixel depths. See [native rendering notes](DEVELOPMENT.md#native-rendering-investigation). The [DirectDraw staging check](DEVELOPMENT.md#directdraw-staging-check) passed with cnc-ddraw 7.1 and an untouched source. Live integration remains pending.
 
 The maintainer confirmed that localization may modify game memory and use Ares-style DLL injection. The read-only description below applies to the existing companion. Pause the separate briefing window experiment. Next, trace native briefing rendering and font selection across map changes in a disposable English 2.03 copy.
 

@@ -1,0 +1,118 @@
+// Exercise the local DirectDraw implementation without opening a campaign.
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
+#include <windows.h>
+#include <ddraw.h>
+#include "movie_ddraw.h"
+#include <cassert>
+#include <cstdio>
+#include <cstdlib>
+
+static void check(HRESULT result, const char* step) {
+    if (FAILED(result)) {
+        std::fprintf(stderr, "%s failed (%08lx)\n", step, result);
+        std::exit(1);
+    }
+}
+
+static DDSURFACEDESC lockSurface(IDirectDrawSurface* surface) {
+    DDSURFACEDESC d{};
+    d.dwSize = sizeof(d);
+    check(surface->Lock(nullptr, &d, DDLOCK_WAIT, nullptr), "Lock");
+    return d;
+}
+
+int main() {
+    auto module = LoadLibraryW(L".\\ddraw.dll");
+    if (!module) return 2;
+    auto proc = GetProcAddress(module, "DirectDrawCreate");
+    if (!proc) return 3;
+    decltype(&DirectDrawCreate) create;
+    std::memcpy(&create, &proc, sizeof(create));
+    IDirectDraw* dd = nullptr;
+    check(create(nullptr, &dd, nullptr), "DirectDrawCreate");
+    HWND window = CreateWindowW(L"STATIC", L"TS surface test", WS_POPUP, 0, 0, 640, 400,
+                                nullptr, nullptr, GetModuleHandle(nullptr), nullptr);
+    if (!window) return 4;
+    check(dd->SetCooperativeLevel(window, DDSCL_NORMAL), "SetCooperativeLevel");
+    DDSURFACEDESC d{};
+    d.dwSize = sizeof(d);
+    d.dwFlags = DDSD_WIDTH | DDSD_HEIGHT | DDSD_CAPS | DDSD_PIXELFORMAT;
+    d.dwWidth = 640;
+    d.dwHeight = 400;
+    d.ddsCaps.dwCaps = DDSCAPS_OFFSCREENPLAIN | DDSCAPS_SYSTEMMEMORY;
+    auto& pf = d.ddpfPixelFormat;
+    pf.dwSize = sizeof(pf);
+    pf.dwFlags = DDPF_RGB;
+    pf.dwRGBBitCount = 16;
+    pf.dwRBitMask = 0xf800;
+    pf.dwGBitMask = 0x07e0;
+    pf.dwBBitMask = 0x001f;
+    IDirectDrawSurface *src = nullptr, *dst = nullptr;
+    check(dd->CreateSurface(&d, &src, nullptr), "Create source");
+    check(dd->CreateSurface(&d, &dst, nullptr), "Create target");
+    auto desc = lockSurface(src);
+    const auto& format = desc.ddpfPixelFormat;
+    std::printf("Surface %lux%lu pitch %ld bits %lu masks %lx/%lx/%lx\n",
+                desc.dwWidth, desc.dwHeight, desc.lPitch, format.dwRGBBitCount,
+                format.dwRBitMask, format.dwGBitMask, format.dwBBitMask);
+    assert(desc.dwWidth == 640 && desc.dwHeight == 400 && desc.lPitch > 0);
+    assert(format.dwRGBBitCount == 16 && desc.lPitch >= 1280);
+    unsigned pitch = static_cast<unsigned>(desc.lPitch);
+    std::vector<unsigned char> original(pitch*400);
+    for (unsigned i = 0; i < original.size(); ++i) original[i] = static_cast<unsigned char>(i*37);
+    std::memcpy(desc.lpSurface, original.data(), original.size());
+    check(src->Unlock(desc.lpSurface), "Unlock source");
+    IDirectDrawSurface* scratch = nullptr;
+    check(dd->CreateSurface(&d, &scratch, nullptr), "Create scratch");
+    MovieBlit blit;
+    MovieCaptions captions;
+    auto staged = original;
+    TextSurface view{staged.data(), pitch*400, 640, 400, pitch, 2};
+    unsigned copied = 0;
+    for (const auto& cue : cues) {
+        bool active = captions.present(view, cue.frames, cue.start, 0xffff, [&] {
+            bool drawn = false;
+            check(blit.copy(dst, nullptr, src, scratch, cue.frames, cue.start, drawn), "Caption copy");
+            assert(drawn);
+            auto input = lockSurface(src);
+            assert(input.lPitch == desc.lPitch);
+            assert(!std::memcmp(input.lpSurface, original.data(), original.size()));
+            check(src->Unlock(input.lpSurface), "Unlock source");
+            auto out = lockSurface(dst);
+            assert(out.lPitch >= 1280);
+            for (unsigned y = 0; y < 400; ++y)
+                assert(!std::memcmp(static_cast<unsigned char*>(out.lpSurface)+y*out.lPitch,
+                                    staged.data()+y*pitch, 1280));
+            check(dst->Unlock(out.lpSurface), "Unlock target");
+            ++copied;
+        });
+        assert(active && staged == original);
+    }
+    bool drawn = true;
+    check(blit.copy(dst, nullptr, src, scratch, cues[0].frames, cues[0].frames, drawn), "No caption");
+    assert(!drawn);
+    auto clean = lockSurface(dst);
+    assert(clean.lPitch == desc.lPitch && !std::memcmp(clean.lpSurface, original.data(), original.size()));
+    check(dst->Unlock(clean.lpSurface), "Unlock clean frame");
+    for (auto unavailable : {static_cast<IDirectDrawSurface*>(nullptr), src, dst}) {
+        auto dirty = lockSurface(dst);
+        assert(dirty.lPitch == desc.lPitch);
+        std::memset(dirty.lpSurface, 0, original.size());
+        check(dst->Unlock(dirty.lpSurface), "Unlock blank target");
+        drawn = true;
+        check(blit.copy(dst, nullptr, src, unavailable, cues[0].frames, cues[0].start, drawn),
+              "Scratch fallback");
+        assert(!drawn);
+        clean = lockSurface(dst);
+        assert(clean.lPitch == desc.lPitch && !std::memcmp(clean.lpSurface, original.data(), original.size()));
+        check(dst->Unlock(clean.lpSurface), "Unlock fallback");
+    }
+    scratch->Release();
+    std::printf("%u caption copies verified with untouched source\n", copied);
+    dst->Release();
+    src->Release();
+    dd->Release();
+    DestroyWindow(window);
+    FreeLibrary(module);
+}

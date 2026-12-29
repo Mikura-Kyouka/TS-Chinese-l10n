@@ -18,6 +18,12 @@ The animated path reads text at +0x1C and an inclusive position at +0x24. LF adv
 
 When enabled at 0x5641EE, callback 0x564050 copies from player +8 through the surface at 0x74C5D8 at 0x5640CD. A similar copy occurs at 0x564787. MovieCaptions temporarily draws into a supplied movie rectangle for a synchronous copy, then restores the source to protect delta frames. Use one instance per player without reentry. The 12 px bottom margin is provisional. Verify the actual copy is synchronous and that writable pixels remain valid across it before using this path. Otherwise composite on a separate staging surface.
 
+### DirectDraw staging check
+
+After native/build.cmd, create a fresh ignored directory under local/ and copy ddraw_check.exe and ts_l10n.dll from local/runtime plus ddraw.dll and ddraw.ini from the supported game. Run .\ddraw_check.exe inside that directory. Keep these files private. The test uses an invisible window, normal cooperative level and three system-memory offscreen surfaces. It does not launch Game.exe.
+
+With cnc-ddraw 7.1.0.0 (541b5de), the requested 640x400 RGB565 surfaces returned pitch 1280. MovieBlit writes only to scratch, unlocks before copying and falls back to plain video for unsupported formats or missing scratch. All 1,177 cue starts matched the reference compositor, with byte-identical source pixels. Check actual movie dimensions, pixel format, clipping and destination scaling in game before connecting this adapter. The test uses generated pixels and does not prove the live game uses the same format.
+
 ## Repository layout
 
 | Directory | Contents |
