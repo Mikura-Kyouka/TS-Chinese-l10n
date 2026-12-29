@@ -276,7 +276,7 @@ The unmodified SourceHanSansCN-Bold.otf version 2.005 comes from [Adobe](https:/
 
 ## Video
 
-The Benghazi briefing has 40 draft cues through the final order at 15 fps. Check the opening exchange and the news report against the original audio. The 40-track build covers 735 cues and 1,587 x86 masks. Check the map transition in nod-tracker and the start of the prison transmission in nod-prison against playback. Recheck the interrupted broadcast and the radio order after Vega’s distress call.
+The Benghazi briefing has 40 draft cues through the final order at 15 fps. Check the opening exchange and the news report against the original audio. The 45-track build covers 889 cues and 1,741 x86 masks. The Firestorm GDI opening has two similar uplink failures. Recheck the cargo report and the distress calls between 01:29 and 02:55. Keep the shared virus report aligned in fs-gdi-core and fs-nod-core. Check the map transition in nod-tracker and the start of the prison transmission in nod-prison against playback. Recheck the interrupted broadcast and the radio order after Vega’s distress call.
 
 The 32-track build passed English 2.03 archive checks and 1,380 x86 mask comparisons. The 13 additional tracks use local Whisper small.en drafts. Recheck uncertain readings against the audio. Five 140×110 messages (61, 81, 96, 116 and 131 frames) may use a separate playback path. Check clock detection and overlap with battlefield text. Revisit the 245-frame clip around 10–14 seconds.
 
