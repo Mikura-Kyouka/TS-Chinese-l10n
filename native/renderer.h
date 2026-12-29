@@ -6,6 +6,9 @@
 #define TS_API extern "C" __declspec(dllimport)
 #endif
 
+// Fixed 62x10 sidebar mask. One centered line at native size.
+TS_API bool ts_cameo(const char* map, const char* name, unsigned char* mask, unsigned capacity);
+
 // Zero-based position includes LF. Mask values 1..3 select reveal colors.
 // The last character settles at position length+1. Null mask measures only.
 TS_API bool ts_briefing(const char* map, unsigned position, unsigned char* mask,

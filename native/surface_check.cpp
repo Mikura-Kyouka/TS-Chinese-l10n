@@ -40,6 +40,14 @@ static unsigned checkReveal(const std::string& map, unsigned w, unsigned h, cons
 }
 
 static void checkTooltips() {
+    Pixels icon(62*10, 9);
+    assert(!ts_cameo("GDI1A", "Barracks", icon.data(), 62*10-1));
+    assert(!ts_cameo("GDI1A", "Unknown", icon.data(), 62*10));
+    assert(icon == Pixels(62*10, 9));
+    assert(ts_cameo("GDI1A", "Barracks", icon.data(), 62*10));
+    assert(std::count(icon.begin(), icon.end(), 255) > 0);
+    assert(ts_cameo("GDI1A", "Tiberium Refinery", icon.data(), 62*10));
+    assert(std::count(icon.begin(), icon.end(), 255) > 0);
     static constexpr struct { const char *map, *name, *unit; } rows[] = {
 #include "tooltips.inc"
     };

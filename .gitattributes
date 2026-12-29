@@ -1,2 +1,4 @@
 fonts/fusion-pixel/** -text
+# Preserve the verbatim upstream notice.
+fonts/fusion-pixel/LICENSES/boutique-bitmap-9x9/OFL.txt whitespace=-blank-at-eol
 *.bdf -diff

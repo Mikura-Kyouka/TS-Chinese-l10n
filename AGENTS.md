@@ -43,7 +43,7 @@ Prioritize core functionality. Defer per-mission visual checks until final QA. R
 
 ### Unit names
 
-Run the runtime build and native checks after name edits. The offline TIP/ lookup uses exact English names per map. Verify the live source of hover text before connecting it. Check sidebar prices separately.
+Run the runtime build and native checks after name edits. The offline TIP/ lookup uses exact English names per map. Keep SidebarCameoText and ToolTips unchanged. Use native 10px [sidebar names](DEVELOPMENT.md#sidebar-names) on the icons. Check long labels, scrolling, the second column and Firestorm in game.
 
 Run `py -3 -m tools.units GAME` after editing translations/units.zh-CN.json. Keep the local review catalog private. Preserve the unnamed JEEP entry and check Firestorm overrides separately. Keep 59 mission overrides in translations/mission-units.zh-CN.json separate from general names. Split maps at Digest, since names can precede Basic. Verify the renderer and check NOD3A and FSGDI05 in game. Never install the catalog as game rules.
 

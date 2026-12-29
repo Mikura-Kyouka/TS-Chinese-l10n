@@ -60,6 +60,25 @@ static void paint(const Glyph& g, unsigned char* mask, unsigned stride, unsigned
             if (g.rows[j] & (1u << k)) mask[j*stride+k] = ink;
 }
 
+struct Cameo { const char* key; unsigned long long rows[10]; };
+static constexpr Cameo cameos[] = {
+#include "cameos.inc"
+};
+
+bool ts_cameo(const char* map, const char* name, unsigned char* mask, unsigned capacity) {
+    if (!map || !name || !mask || capacity < 62*10) return false;
+    auto key = unitKey(map, name);
+    auto e = key ? resolve(map, key) : nullptr;
+    if (!e) return false;
+    auto item = std::lower_bound(std::begin(cameos), std::end(cameos), e->key,
+        [](const Cameo& a, const char* k) { return std::strcmp(a.key, k) < 0; });
+    if (item == std::end(cameos) || std::strcmp(item->key, e->key)) return false;
+    for (unsigned y = 0; y < 10; ++y)
+        for (unsigned x = 0; x < 62; ++x)
+            mask[y*62+x] = item->rows[y] & (1ULL << x) ? 255 : 0;
+    return true;
+}
+
 bool ts_briefing(const char* map, unsigned position, unsigned char* mask,
                  unsigned capacity, unsigned* width, unsigned* height, unsigned* length) {
     if (!map || !width || !height || !length) return false;

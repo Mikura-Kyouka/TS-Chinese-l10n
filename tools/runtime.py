@@ -50,6 +50,35 @@ def reference(text, centered=False):
     return width, height, out
 
 
+def cameo_glyph(char):
+    # Original 10px bitmap for the missing second character of Mammoth.
+    if char == "犸":
+        return tuple(bytes(int(bit) for bit in row) for row in (
+            "0010000000", "1010111100", "0100000100", "0100100100", "1010100100",
+            "0110111110", "1010000010", "0010111010", "0010000010", "0110000110"))
+    return glyph(char, True)
+
+
+def cameo_rows(entries):
+    short = json.loads((TRANSLATIONS / "cameos.zh-CN.json").read_text("utf8"))
+    if any("UNIT/" + ident not in entries for ident in short):
+        raise ValueError("Unknown sidebar name")
+    for key, value in sorted(entries.items()):
+        if "UNIT/" not in key:
+            continue
+        if key.startswith("UNIT/"):
+            value = short.get(key[5:], value)
+        rows = [b"".join(row) for row in zip(*(cameo_glyph(c) for c in value))]
+        width = len(rows[0])
+        if width > 60:
+            if key.startswith("UNIT/") and key[5:] in short:
+                raise ValueError(key)
+            continue
+        pad = (62-width)//2
+        bits = [sum(1 << (pad+i) for i, v in enumerate(row) if v) for row in rows]
+        yield '{"%s",{%s}},' % (key, ",".join(f"0x{x:x}ULL" for x in bits))
+
+
 def build(game):
     entries = catalog(game)
     cues = []
@@ -63,6 +92,7 @@ def build(game):
     ids["\n"] = 0
     out = ROOT / "local" / "runtime"
     out.mkdir(parents=True, exist_ok=True)
+    (out / "cameos.inc").write_text("\n".join(cameo_rows(entries)), encoding="ascii")
     maps = [key.split("/")[0] for key in entries if key.endswith("/TITLE")]
     with (out / "tooltips.inc").open("w", encoding="ascii") as header:
         for key, name, ident in units.tooltip_index(units.reviewed_catalogs(game), maps):

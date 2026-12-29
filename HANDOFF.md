@@ -4,7 +4,7 @@ Read AGENTS.md and check the current working tree before editing. Use DEVELOPMEN
 
 ## Current checkpoint
 
-The x86 renderer resolves exact English unit names on all 57 maps offline. Next identify where the game supplies hover text and preserve costs. The Firestorm menu appeared in the latest prompt test but campaign selection did not open. Retest unique objectives.
+The x86 renderer resolves exact English unit names on all 57 maps offline. Keep SidebarCameoText and ToolTips unchanged. Render Chinese names on the icons themselves and preserve native price tooltips. GDI1A showed three single-line Chinese icon labels with native price and Ready status. Check the production column, scrolling and Firestorm next. The Firestorm menu appeared in the latest prompt test but campaign selection did not open. Retest unique objectives.
 
 Offline checks cover 9,089 reveal steps across 57 briefings and synchronous source restoration for 1,177 captions at both pixel depths. See [native rendering notes](DEVELOPMENT.md#native-rendering-investigation). The [DirectDraw staging check](DEVELOPMENT.md#directdraw-staging-check) passed with cnc-ddraw 7.1 and an untouched source. The base opening movie used a 640x400 crop from a 1920x1080 surface. The cropped DirectDraw test passed all 46 cues. The [movie texture preview](DEVELOPMENT.md#movie-texture-preview) now runs without the companion. Its original-size pass logged all 46 GDI opening cue starts at the expected frames in English 2.03, borderless 1080p. The separate MovieBlit test is not the live renderer.
 

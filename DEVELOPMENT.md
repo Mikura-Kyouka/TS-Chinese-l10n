@@ -314,10 +314,12 @@ entry and ensure the original font is restored on return to gameplay.
 
 ## Font provenance
 
+Sidebar masks use the unmodified 10px Simplified Chinese monospaced BDF from the same Fusion Pixel release. Archive SHA-256 a6c58b0d23eb0e0dc011ab11c49974b9fccd069f22a89a49e889d205dbd4a2f3. The additional Boutique Bitmap notice is under fonts/fusion-pixel/LICENSES. The project supplies a separate original bitmap for U+72B8. Keep shortened icon labels in translations/cameos.zh-CN.json. They do not change the general catalog.
+
 Briefing proofs use the unmodified Simplified Chinese 12px monospaced BDF from
 [Fusion Pixel 2026.11.10](https://github.com/TakWolf/fusion-pixel-font/releases/tag/2026.11.10).
 The release ZIP SHA-256 is bbf8efa39f165dee5e52ed1c2ccc21f7d7d32dd6e536190cba55065220b2c0a5.
-Keep the bundled OFL and all three upstream notices. The renderer checks the BDF
+Keep the bundled OFL and all upstream notices. The renderer checks the BDF
 digest and reads the bitmap at native size with a 10 px ascent, no smoothing
 and no system fallback. Run the full test suite to check visible ink for every
 non-space character. This does not change the in-game font.
@@ -352,4 +354,8 @@ The finale repeats McNeil’s line from the Vega dam briefing and Umagon’s gre
 
 Run `py -3 -m tools.runtime ../SUN` and `native\build.cmd`. The private tooltips.inc derives from the English 2.03 rules and map overrides. Pass a map stem and TIP/ followed by the complete CP1252 name to ts_render. The builder applies mission names before indexing and rejects conflicting translations for identical names within a map. Unnamed entries have no key. Leave unmatched text unchanged.
 
-The x86 surface test compared 12,977 map/name masks against direct unit IDs across 57 maps. This covers offline lookup only. Live hover text, sidebar prices and icon artwork remain separate checks.
+The x86 surface test compared 12,977 map/name masks against direct unit IDs across 57 maps. The temporary hover experiment required disabling native icon names. Keep SidebarCameoText and ToolTips unchanged.
+
+### Sidebar names
+
+Only the campaign graphics build enables the sidebar label hook. The verified English 2.03 game thread installs it through the Detours code already linked by the pinned graphics build. The label routine at 0x5f66e0 takes a name, a point relative to the sidebar clipping rectangle, the rectangle and a width. Draw the Fusion Pixel mask on the sidebar surface before the game adds status indicators. Preserve the native path for disabled labels, unknown maps and names, or names that cannot fit one 60-pixel line. The price formatter and rules stay untouched. At 1920x1080 in the borderless Direct3D9 preview, GDI1A showed the power plant, refinery and barracks labels at the bottom of their icons with SidebarCameoText and ToolTips enabled. The power plant retained its price and Ready status. The other column and scrolling still need checks.

@@ -52,8 +52,9 @@ def compile_driver(briefings=False):
                                   "-property", "installationPath"], text=True).strip()
     env = Path(vs) / "VC/Auxiliary/Build/vcvars32.bat"
     script = work / "compile-movie.cmd"
-    script.write_text(f'@call "{env}" || exit /b 1\n'
-                      '@cl /nologo /c /std:c++17 /EHsc /W4 /WX /MT /O2 /I..\\runtime '
+    script.write_text(f'@call "{env}" || exit /b 1\n' +
+                      ('@cl /DTS_CAMPAIGN /Isrc /nologo ' if briefings else '@cl /nologo ') +
+                      ' /c /std:c++17 /EHsc /W4 /WX /MT /O2 /I..\\runtime '
                       '..\\..\\native\\movie_upload.cpp || exit /b 1\n'
                       '@msbuild cnc-ddraw.sln /m /p:Configuration=Release /p:Platform=x86 /p:WholeProgramOptimization=false '
                       '/v:quiet /nologo || exit /b 1\n', encoding="ascii")

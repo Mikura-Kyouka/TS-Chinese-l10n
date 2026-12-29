@@ -84,6 +84,9 @@ static void select() {
 extern "C" void ts_briefing_tick() noexcept {
     try {
         static const bool supportedGame = englishGame();
+#ifdef TS_CAMPAIGN
+        if (supportedGame) cameo_live::install();
+#endif
         if (supportedGame) briefing_live::select();
     } catch (...) {}
 }
