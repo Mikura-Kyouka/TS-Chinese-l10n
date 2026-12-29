@@ -3,10 +3,23 @@ import unittest
 
 from tools.paths import TRANSLATIONS
 from tools.map_messages import split_maps
-from tools.units import catalog, mission_review, review, sections
+from tools.units import catalog, mission_review, review, sections, tooltip_index
 
 
 class UnitTests(unittest.TestCase):
+    def test_tooltip_names_follow_active_rules_and_reject_ambiguity(self):
+        base = {"A": {"name": "Spy", "zh": "间谍"}, "JEEP": {"name": None}}
+        expansion = {"A": {"name": "Scout", "zh": "侦察兵"}}
+        special = {"A": {"name": "Guard", "zh": "警卫"}}
+        data = {"base": base, "firestorm": expansion, "missions": {"FS2": special}}
+        maps = ["TS1", "FS2", "FS1"]
+        base["B"] = dict(base["A"])
+        self.assertEqual(list(tooltip_index(data, maps)), [
+            ("FS1", "Scout", "A"), ("FS2", "Guard", "A"), ("TS1", "Spy", "A")])
+        base["B"]["zh"] = "特工"
+        with self.assertRaisesRegex(ValueError, "Ambiguous tooltip"):
+            list(tooltip_index(data, maps))
+
     def test_map_names_before_basic_stay_with_their_mission(self):
         tail = b"[Basic]\r\nName=Map\r\n[Actions]\r\n[Digest]\r\n"
         archive = (b"prefix[SLAV]\r\nName=Default\r\n" + tail +

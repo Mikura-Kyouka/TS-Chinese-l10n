@@ -9,7 +9,7 @@ from tools.briefing_probe import screen_lines, source
 from tools.missions import parse
 from tools.paths import ROOT, TRANSLATIONS
 from tools.pixel_font import FONT, glyph, pixel_mask
-from tools import subtitles
+from tools import subtitles, units
 
 
 def catalog(game):
@@ -63,6 +63,11 @@ def build(game):
     ids["\n"] = 0
     out = ROOT / "local" / "runtime"
     out.mkdir(parents=True, exist_ok=True)
+    maps = [key.split("/")[0] for key in entries if key.endswith("/TITLE")]
+    with (out / "tooltips.inc").open("w", encoding="ascii") as header:
+        for key, name, ident in units.tooltip_index(units.reviewed_catalogs(game), maps):
+            literal = "".join(f"\\{byte:03o}" for byte in name.encode("cp1252"))
+            print(f'{{"{key}", "{literal}", "UNIT/{ident}"}},', file=header)
     (out / "cues.inc").write_text("\n".join(cues), encoding="ascii")
     shutil.copy2(FONT.parent / "OFL.txt", out)
     shutil.copytree(FONT.parent / "LICENSES", out / "LICENSES", dirs_exist_ok=True)

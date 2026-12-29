@@ -347,3 +347,9 @@ The GDI11A Kodiak defense (1,753 frames, 26 cues) and Nod finale (2,118 frames, 
 The GDI finale (2,630 frames, 33 cues) and Hammerfest briefing (2,301 frames, 32 cues) use 15 fps. Cue numbers in logs reflect sorted track order at build time. The original GDI opening test predates these two tracks. Use the same build’s cues.inc to interpret logs.
 
 The finale repeats McNeil’s line from the Vega dam briefing and Umagon’s greeting aboard the ship. Preserve both callbacks. The plural usage in the first meeting and tutorial entry 357 support translating “blunt” as 钝皮. Use 亮皮 for the reciprocal “shiner” in the first meeting and Hamburg briefing. Review the phonetic rendering 本塔西 at 00:21 in the dam scene before release.
+
+## Campaign unit tooltips
+
+Run `py -3 -m tools.runtime ../SUN` and `native\build.cmd`. The private tooltips.inc derives from the English 2.03 rules and map overrides. Pass a map stem and TIP/ followed by the complete CP1252 name to ts_render. The builder applies mission names before indexing and rejects conflicting translations for identical names within a map. Unnamed entries have no key. Leave unmatched text unchanged.
+
+The x86 surface test compared 12,977 map/name masks against direct unit IDs across 57 maps. This covers offline lookup only. Live hover text, sidebar prices and icon artwork remain separate checks.

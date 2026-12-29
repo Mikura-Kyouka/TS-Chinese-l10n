@@ -9,6 +9,22 @@ struct Glyph { unsigned short width, rows[12]; };
 struct Entry { const char* key; unsigned offset, length, width, height; };
 #include "catalog.inc"
 
+struct Tooltip { const char* map; const char* name; const char* unit; };
+static constexpr Tooltip tooltips[] = {
+#include "tooltips.inc"
+};
+
+static const char* unitKey(const char* map, const char* name) {
+    auto row = std::lower_bound(std::begin(tooltips), std::end(tooltips), name,
+        [map](const Tooltip& a, const char* b) {
+            int order = std::strcmp(a.map, map);
+            return order ? order < 0 : std::strcmp(a.name, b) < 0;
+        });
+    if (row == std::end(tooltips) || std::strcmp(row->map, map) ||
+        std::strcmp(row->name, name)) return nullptr;
+    return row->unit;
+}
+
 static const Entry* lookup(const char* key) {
     auto item = std::lower_bound(std::begin(entries), std::end(entries), key,
         [](const Entry& e, const char* k) { return std::strcmp(e.key, k) < 0; });
@@ -23,6 +39,10 @@ static const Entry* resolve(const char* map, const char* key) {
         return size > 0 && size < int(sizeof(path)) ? lookup(path) : nullptr;
     };
     if (!scoped("TITLE")) return nullptr;
+    if (!std::strncmp(key, "TIP/", 4)) {
+        key = unitKey(map, key + 4);
+        if (!key) return nullptr;
+    }
     if (auto entry = scoped(key)) return entry;
     if (!std::strncmp(key, "UNIT/", 5)) {
         if (!std::strncmp(map, "FS", 2)) {

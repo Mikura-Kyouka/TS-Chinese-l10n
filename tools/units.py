@@ -113,7 +113,7 @@ def mission_review(maps, catalogs, translations):
     return result
 
 
-def build(game):
+def reviewed_catalogs(game):
     base, second, expansion = read_catalogs(game)
     if base != second or (len(base), len(expansion)) != (237, 265):
         raise ValueError("Unexpected rules catalogs")
@@ -121,11 +121,34 @@ def build(game):
     result = review(base, expansion, translations)
     labels = json.loads((TRANSLATIONS / "mission-units.zh-CN.json").read_text("utf8"))
     result["missions"] = mission_review(campaign_maps(game), result, labels)
+    return result
+
+
+def tooltip_index(catalogs, maps):
+    for key in sorted(maps):
+        defaults = catalogs["firestorm" if key.startswith("FS") else "base"]
+        active = defaults | catalogs["missions"].get(key, {})
+        names = {}
+        for ident, item in active.items():
+            name = item["name"]
+            if not name:
+                continue
+            previous = names.setdefault(name, ident)
+            if active[previous]["zh"] != item["zh"]:
+                raise ValueError(f"Ambiguous tooltip in {key}: {name}")
+        for name in sorted(names, key=lambda s: s.encode("cp1252")):
+            yield key, name, names[name]
+
+
+def build(game):
+    result = reviewed_catalogs(game)
+    translations = result["firestorm"]
     path = ROOT / "local" / "units.json"
     path.parent.mkdir(exist_ok=True)
     path.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf8")
     count = sum(map(len, result["missions"].values()))
-    print(f"Verified {len(translations['names'])} names and {count} overrides in {path}")
+    named = sum(bool(item["name"]) for item in translations.values())
+    print(f"Verified {named} names and {count} overrides in {path}")
 
 
 if __name__ == "__main__":

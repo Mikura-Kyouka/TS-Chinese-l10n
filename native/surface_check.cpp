@@ -39,7 +39,27 @@ static unsigned checkReveal(const std::string& map, unsigned w, unsigned h, cons
     return length+2;
 }
 
+static void checkTooltips() {
+    static constexpr struct { const char *map, *name, *unit; } rows[] = {
+#include "tooltips.inc"
+    };
+    unsigned w, h, x, y;
+    for (const auto& row : rows) {
+        auto key = std::string("TIP/") + row.name;
+        assert(ts_render(row.map, row.unit, ~0u, nullptr, 0, &w, &h));
+        Pixels direct(w*h), tip(w*h);
+        assert(ts_render(row.map, row.unit, ~0u, direct.data(), w*h, &w, &h));
+        assert(ts_render(row.map, key.c_str(), ~0u, tip.data(), w*h, &x, &y));
+        assert(x == w && y == h && tip == direct);
+    }
+    assert(!ts_render("GDI1A", "TIP/D's Dog House", ~0u, nullptr, 0, &w, &h));
+    assert(!ts_render("GDI1A", "TIP/Light Inf", ~0u, nullptr, 0, &w, &h));
+    assert(!ts_render(nullptr, "TIP/Light Infantry", ~0u, nullptr, 0, &w, &h));
+    std::cout << std::size(rows) << " tooltip masks verified\n";
+}
+
 int main() {
+    checkTooltips();
     MovieCaptions player;
     unsigned ticks = 0;
     std::ifstream file("reference.bin", std::ios::binary);
