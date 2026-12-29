@@ -75,6 +75,7 @@ class SubtitleTests(unittest.TestCase):
 
     def test_reject_overlap_overrun_and_unreadable_layout(self):
         for cue in ([9, 12, "甲"], [10, 16, "乙"], [10, 10, "丙"],
-                    [10, 14, "甲\n乙\n丙"], [10, 14, "甲"*49], [10, 14, ""]):
+                    [10, 14, "甲\n乙\n丙"], [10, 14, r"甲\n乙"],
+                    [10, 14, "甲"*49], [10, 14, ""]):
             with self.assertRaises(ValueError):
                 subrip(dict(fps=15, frames=15, cues=[[0, 10, "前"], cue]))

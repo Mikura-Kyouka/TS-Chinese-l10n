@@ -23,7 +23,7 @@ def subrip(track):
         if not (type(start) is type(stop) is int and previous <= start < stop <= track["frames"]):
             raise ValueError(f"Invalid frame range at cue {number}")
         lines = text.split("\n")
-        if len(lines) > 2 or any(not line.strip() or not line.isprintable() or
+        if r"\n" in text or len(lines) > 2 or any(not line.strip() or not line.isprintable() or
                                 len(pixel_mask(line)[0]) > 576 for line in lines):
             raise ValueError(f"Invalid layout at cue {number}")
         blocks.append(f"{number}\n{timestamp(start, fps)} --> {timestamp(stop, fps)}\n{text}\n")
