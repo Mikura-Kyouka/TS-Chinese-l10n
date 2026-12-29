@@ -6,6 +6,11 @@
 #define TS_API extern "C" __declspec(dllimport)
 #endif
 
+// Zero-based position includes LF. Mask values 1..3 select reveal colors.
+// The last character settles at position length+1. Null mask measures only.
+TS_API bool ts_briefing(const char* map, unsigned position, unsigned char* mask,
+                        unsigned capacity, unsigned* width, unsigned* height, unsigned* length);
+
 // Use uppercase catalog keys. Supply a map stem or nullptr for global labels.
 // A null destination measures the full layout. The caller owns the 8-bit mask.
 TS_API bool ts_render(const char* map, const char* key, unsigned reveal,

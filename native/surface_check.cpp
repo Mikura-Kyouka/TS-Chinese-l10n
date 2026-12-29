@@ -1,12 +1,47 @@
 #include "renderer.h"
-#include "surface.h"
+#include "movie_surface.h"
 #include <cassert>
 #include <fstream>
 #include <iostream>
 #include <string>
 #include <vector>
 
+using Pixels = std::vector<unsigned char>;
+
+static unsigned checkReveal(const std::string& map, unsigned w, unsigned h, const Pixels& ref) {
+    unsigned mw, mh, length;
+    Pixels phase(w*h, 99), previous(w*h);
+    auto render = [&](unsigned position, unsigned capacity) {
+        return ts_briefing(map.c_str(), position, phase.data(), capacity, &mw, &mh, &length);
+    };
+    assert(!render(0, w*h-1) && phase.front() == 99);
+    assert(mw == w && mh == h && length);
+    unsigned lastLine = 0, lastTick = 0;
+    for (unsigned t = 0; t <= length+1; ++t) {
+        assert(render(t, w*h));
+        for (unsigned i = 0; i < w*h; ++i) {
+            if (previous[i]) {
+                assert(phase[i] == (previous[i] == 1 ? 2 : 3));
+            } else if (phase[i]) {
+                assert(t < length && phase[i] == 1 && ref[i]);
+                unsigned line = i/w/20;
+                if (line != lastLine) {
+                    assert(line > lastLine && t-lastTick > line-lastLine);
+                    lastLine = line;
+                }
+                lastTick = t;
+            }
+        }
+        phase.swap(previous);
+    }
+    for (unsigned i = 0; i < w*h; ++i) assert(previous[i] == (ref[i] ? 3 : 0));
+    assert(render(~0u, w*h) && phase == previous);
+    return length+2;
+}
+
 int main() {
+    MovieCaptions player;
+    unsigned ticks = 0;
     std::ifstream file("reference.bin", std::ios::binary);
     unsigned briefs = 0, captions = 0;
     std::string key;
@@ -21,6 +56,7 @@ int main() {
         if (movie) ++captions;
         else {
             ++briefs;
+            ticks += checkReveal(key.substr(0, key.size()-6), w, h, reference);
             assert(w <= 420 && h <= 280);
         }
         unsigned mw, mh;
@@ -49,8 +85,37 @@ int main() {
                     expected[offset+j] = reference[i] ? static_cast<unsigned char>(color >> (8*j)) : 0;
             }
             assert(frame == expected);
+            if (movie) {
+                const Cue* cue = nullptr;
+                for (const auto& c : cues) if (key == c.key) { cue = &c; break; }
+                assert(cue);
+                Pixels clean(capacity, 93);
+                frame.assign(capacity, 93);
+                surface.data = frame.data();
+                unsigned copies = 0;
+                for (unsigned t : {cue->start, cue->stop-1}) {
+                    assert(player.present(surface, cue->frames, t, color, [&] {
+                        ++copies;
+                        assert(frame == expected);
+                    }));
+                    assert(frame == clean);
+                }
+                assert(!player.present(surface, cue->frames, cue->frames, color, [&] {
+                    ++copies;
+                    assert(frame == clean);
+                }));
+                assert(copies == 3);
+            } else {
+                const std::uint32_t colors[3] = {0x1212, 0x3434, color};
+                assert(!surface.briefing(mask.data(), w*h, w, h, x, y, colors));
+                assert(frame == expected);
+                unsigned char sample[] = {1, 2, 3, 0};
+                assert(surface.briefing(sample, 4, 4, 1, 0, 0, colors));
+                assert(frame[0] == 0x12 && frame[size] == 0x34 && frame[3*size] == 93);
+            }
         }
     }
+    std::cout << ticks << " briefing reveal steps verified\n";
     assert(briefs == 57 && captions);
     std::cout << briefs << " briefings and " << captions << " subtitles on padded 16/32-bit surfaces\n";
 }

@@ -34,6 +34,36 @@ static const Entry* resolve(const char* map, const char* key) {
     return !std::strncmp(key, "MSG/", 4) ? lookup(key) : nullptr;
 }
 
+static void paint(const Glyph& g, unsigned char* mask, unsigned stride, unsigned char ink) {
+    for (unsigned j = 0; j < 12; ++j)
+        for (unsigned k = 0; k < g.width; ++k)
+            if (g.rows[j] & (1u << k)) mask[j*stride+k] = ink;
+}
+
+bool ts_briefing(const char* map, unsigned position, unsigned char* mask,
+                 unsigned capacity, unsigned* width, unsigned* height, unsigned* length) {
+    if (!map || !width || !height || !length) return false;
+    auto entry = resolve(map, "BRIEF");
+    if (!entry) return false;
+    *width = entry->width;
+    *height = entry->height;
+    *length = entry->length;
+    if (!mask) return true;
+    const unsigned size = entry->width * entry->height;
+    if (capacity < size) return false;
+    std::memset(mask, 0, size);
+    unsigned x = 0, y = 0;
+    for (unsigned i = 0; i < entry->length && i <= position; ++i) {
+        auto id = text[entry->offset + i];
+        if (!id) { x = 0; y += 20; continue; }
+        auto& g = glyphs[id];
+        auto phase = static_cast<unsigned char>(1 + std::min(2u, position-i));
+        paint(g, mask + y*entry->width + x, entry->width, phase);
+        x += g.width;
+    }
+    return true;
+}
+
 bool ts_render(const char* map, const char* key, unsigned reveal,
                unsigned char* mask, unsigned capacity, unsigned* width, unsigned* height) {
     if (!key || !width || !height) return false;
@@ -62,9 +92,7 @@ bool ts_render(const char* map, const char* key, unsigned reveal,
         if (!reveal) break;
         --reveal;
         auto& g = glyphs[id];
-        for (unsigned j = 0; j < 12; ++j)
-            for (unsigned k = 0; k < g.width; ++k)
-                if (g.rows[j] & (1u << k)) mask[(y+j)*entry->width+x+k] = 255;
+        paint(g, mask + y*entry->width + x, entry->width, 255);
         x += g.width;
     }
     return true;

@@ -14,6 +14,10 @@ The movie loop enters 0x66B960 at 0x564575. The optional callback at [esi+0x53C]
 
 The x86 build compares synthetic padded 640x400 buffers byte by byte for transparent briefings inside 420x280 and opaque subtitles at 16 and 32 bits. TextSurface expects prepacked ink. Check actual pixel masks, pitch, lock lifetime and background restoration before live use.
 
+The animated path reads text at +0x1C and an inclusive position at +0x24. LF advances the loop index at 0x56CDEE. The phase calculation at 0x56CDB2 caps age at two. The glyph and width calls at 0x56CDD9 and 0x56CDE2 use font slots +0x10 and +4. The position increments at 0x56CE45. ts_briefing uses Chinese catalog positions including LF and returns phase indices 1 through 3. Supply three packed faction colors. Verify the live duration, final hold and skip behavior separately.
+
+When enabled at 0x5641EE, callback 0x564050 copies from player +8 through the surface at 0x74C5D8 at 0x5640CD. A similar copy occurs at 0x564787. MovieCaptions temporarily draws into a supplied movie rectangle for a synchronous copy, then restores the source to protect delta frames. Use one instance per player without reentry. The 12 px bottom margin is provisional. Verify the actual copy is synchronous and that writable pixels remain valid across it before using this path. Otherwise composite on a separate staging surface.
+
 ## Repository layout
 
 | Directory | Contents |
