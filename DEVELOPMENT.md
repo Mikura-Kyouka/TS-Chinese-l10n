@@ -1,5 +1,11 @@
 # Development and testing
 
+## In-process localization
+
+The maintainer authorizes runtime memory changes and Ares-style DLL injection for Chinese localization. Keep original installations intact. Test in disposable copies and verify the target game build before applying changes. The existing companion reads its own verified child process. Its read-only behavior is specific to that implementation.
+
+Prioritize the native briefing screen. Trace font loading, character widths and drawing across mission changes. Compare against the existing single-map previews for faction colors, text reveal and controls. In-process rendering and automatic font switching remain unverified.
+
 ## Repository layout
 
 | Directory | Contents |
