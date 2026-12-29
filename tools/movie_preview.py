@@ -14,7 +14,7 @@ REVISION = "541b5de218ec3fbd6ea91e606ebfadc07c1786b0"
 LOCAL = ROOT / "local"
 
 
-def compile_driver():
+def compile_driver(briefings=False):
     source = LOCAL / "cnc-src"
     archive = subprocess.check_output(["git", "archive", "--format=zip", REVISION], cwd=source)
     work = LOCAL / "movie-driver"
@@ -29,6 +29,15 @@ def compile_driver():
                        raw.replace(marker, b"ts_movie_upload(lock_rc.pBits, lock_rc.Pitch, "
                                    b"g_ddraw.primary->width, g_ddraw.primary->height, "
                                    b"g_ddraw.primary->bpp);\n                    " + marker))
+    if briefings:
+        surface = work / "src/ddsurface.c"
+        raw = surface.read_bytes()
+        marker = b"HRESULT dds_Unlock(IDirectDrawSurfaceImpl* This, LPRECT lpRect)"
+        if raw.count(marker) != 1:
+            raise ValueError("Unexpected surface unlock path")
+        pos = raw.index(b"{", raw.index(marker)) + 1
+        surface.write_bytes(b"extern void ts_briefing_tick(void);\n" + raw[:pos] +
+                            b"\n    ts_briefing_tick();\n" + raw[pos:])
     project = work / "cnc-ddraw.vcxproj"
     project.write_bytes(project.read_bytes().replace(
         b"<Link>", b"<Link><GenerateDebugInformation>false</GenerateDebugInformation>").replace(
@@ -52,10 +61,11 @@ def compile_driver():
     return work / "bin/Release/ddraw.dll"
 
 
-def build(game, name):
-    dll = compile_driver()
+def build(game, name, briefings=False):
+    from tools import briefing_live
+    dll = compile_driver(briefings)
     with redirect_stdout(io.StringIO()):
-        preview.build(game, name)
+        preview.build(game, name, resources=briefing_live.build if briefings else None)
     folder = LOCAL / name / "game"
     shutil.copyfile(dll, folder / "ddraw.dll")
     shutil.copyfile(dll.parents[2] / "LICENSE", folder / "cnc-ddraw-LICENSE.txt")
@@ -73,5 +83,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("game", type=Path)
     parser.add_argument("--name", default="movie-native")
+    parser.add_argument("--briefings", action="store_true")
     args = parser.parse_args()
-    build(args.game, args.name)
+    build(args.game, args.name, args.briefings)

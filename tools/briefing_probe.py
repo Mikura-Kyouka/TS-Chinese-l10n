@@ -87,14 +87,11 @@ def source(game, index):
     return ini, data[40076888:40076888+71960] if index == 0 else None
 
 
-def package(ini, original, maps, translations, out, ini_name, isolated=False, dialogs=None,
-            *, pixel_latin=False):
-    records = parse(ini.decode("latin1"))
-    selected = {records[name.upper()+".MAP"]["briefing"] for name in maps}
-    codes = mapping(p for ref in selected for p in translations[ref])
+def encode_sections(ini, records, selected, translations, codebook, isolated=True):
     new = ini
     for ref in sorted(selected):
         paragraphs = translations[ref]
+        codes = codebook(ref)
         entries = [r for r in records.values() if r["briefing"] == ref]
         validate_briefing(entries[0]["lines"], paragraphs)
         if isolated:
@@ -114,6 +111,15 @@ def package(ini, original, maps, translations, out, ini_name, isolated=False, di
             entry["lines"] = [line.decode("latin1") for line in encoded]
     if parse(new.decode("latin1")) != records:
         raise ValueError("Unexpected mission changes")
+    return new
+
+
+def package(ini, original, maps, translations, out, ini_name, isolated=False, dialogs=None,
+            *, pixel_latin=False):
+    records = parse(ini.decode("latin1"))
+    selected = {records[name.upper()+".MAP"]["briefing"] for name in maps}
+    codes = mapping(p for ref in selected for p in translations[ref])
+    new = encode_sections(ini, records, selected, translations, lambda ref: codes, isolated)
     font = checked_font(original, codes, selected, translations, pixel_latin=pixel_latin)
     out.mkdir(parents=True, exist_ok=True)
     if dialogs is None:

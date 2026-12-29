@@ -62,3 +62,5 @@ extern "C" void ts_movie_upload(void* pixels, int pitch, int width, int height, 
         // Caption errors must not interrupt the game's texture upload.
     }
 }
+
+#include "briefing_live.h"

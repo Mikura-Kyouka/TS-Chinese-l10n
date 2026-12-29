@@ -1,8 +1,9 @@
-"""Create a fresh private Windows GDI opening preview."""
+"""Create a fresh private Windows preview for GDI1A or all campaigns."""
 import argparse
 import re
 import shutil
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
 from tools import menu, scenario
@@ -22,7 +23,7 @@ def enable_composition(data):
     return b"".join(lines)
 
 
-def build(game, name="preview"):
+def build(game, name="preview", *, resources=None):
     if not name.isascii() or not name.replace("-", "").isalnum():
         raise ValueError("Use letters, digits and hyphens for the preview name")
     local = ROOT / "local"
@@ -30,7 +31,15 @@ def build(game, name="preview"):
     if out.exists():
         raise FileExistsError(f"{out} exists. Use --name to choose a new folder.")
     menu.build(game)
-    package = scenario.build(game, "GDI1A")
+    with TemporaryDirectory(dir=local) as temp:
+        staged = Path(temp) / "preview"
+        assemble(game, staged, resources)
+        staged.rename(out)
+    print(f'.\\local\\{out.name}\\briefing.exe .\\local\\{out.name}\\game')
+
+
+def assemble(game, out, resources):
+    local = ROOT / "local"
     dest = out / "game"
     dest.mkdir(parents=True)
     for item in game.iterdir():
@@ -52,16 +61,18 @@ def build(game, name="preview"):
         shutil.copytree(game / "Shaders", dest / "Shaders")
     shutil.copyfile(ROOT / "tools/Game.exe.manifest", dest / "Game.exe.manifest")
     shutil.copyfile(local / "expand99.mix", dest / "expand99.mix")
-    with ZipFile(package) as archive:
-        for name in archive.namelist():
-            if name != Path(name).name:
-                raise ValueError(name)
-            with (dest / name).open("xb") as stream:
-                stream.write(archive.read(name))
+    if resources:
+        resources(game, dest)
+    else:
+        with ZipFile(scenario.build(game, "GDI1A")) as archive:
+            for name in archive.namelist():
+                if name != Path(name).name:
+                    raise ValueError(name)
+                with (dest / name).open("xb") as stream:
+                    stream.write(archive.read(name))
     for name in ("briefing.exe", "ts_l10n.dll", "OFL.txt"):
         shutil.copyfile(local / "runtime" / name, out / name)
     shutil.copytree(local / "runtime/LICENSES", out / "LICENSES")
-    print(f'.\\local\\{out.name}\\briefing.exe .\\local\\{out.name}\\game')
 
 
 if __name__ == "__main__":

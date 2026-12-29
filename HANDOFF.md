@@ -6,7 +6,9 @@ Read AGENTS.md and check the current working tree before editing. Use DEVELOPMEN
 
 Offline checks cover 9,089 reveal steps across 57 briefings and synchronous source restoration for 1,177 captions at both pixel depths. See [native rendering notes](DEVELOPMENT.md#native-rendering-investigation). The [DirectDraw staging check](DEVELOPMENT.md#directdraw-staging-check) passed with cnc-ddraw 7.1 and an untouched source. The base opening movie used a 640x400 crop from a 1920x1080 surface. The cropped DirectDraw test passed all 46 cues. The [movie texture preview](DEVELOPMENT.md#movie-texture-preview) now runs without the companion. Its original-size pass logged all 46 GDI opening cue starts at the expected frames in English 2.03, borderless 1080p. The separate MovieBlit test is not the live renderer.
 
-The maintainer confirmed that localization may modify game memory and use Ares-style DLL injection. The read-only description below applies to the existing companion. Pause the separate briefing window experiment. Next, trace native briefing rendering and font selection across map changes in a disposable English 2.03 copy.
+Use the [native campaign preview](DEVELOPMENT.md#native-campaign-briefing-preview) for integrated briefings and movie captions. Base GDI to Nod via the menu and the Firestorm GDI opener worked. Test natural transitions separately. Battlefield prompts still need runtime integration.
+
+The maintainer confirmed that localization may modify game memory and use Ares-style DLL injection. The read-only description below applies to the existing companion. Pause the separate briefing window experiment.
 
 The English 2.03 archive check covers 57 paired tracks with 1,177 cues, including Benghazi and the 13 pairs from the earlier handoff. All 60 Python tests and 2,029 x86 mask comparisons passed. The offline review report has 64 flagged lines. The existing preview predates these additions.
 
