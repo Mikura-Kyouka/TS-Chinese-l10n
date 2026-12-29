@@ -4,7 +4,13 @@
 
 [简体中文](README.zh-CN.md) · [Developer guide](DEVELOPMENT.md)
 
-This unofficial project is a work in progress. **The main menu preview is available. A separate GDI opening preview requires a developer build.** There is no installer or complete patch. You need your own working copy of the English game with Firestorm.
+This unofficial project is a work in progress. The local playtest requires your own working English 2.03 game with Firestorm. There is no installer or complete patch.
+
+## Guided playtest
+
+In a prepared folder, double-click **Playtest.exe**, choose English and click Launch game. Follow steps 01 through 05 in the [playtest guide](PLAYTEST.md) for both menus, subtitles, opening missions, briefings, messages and sidebar labels. Skirmish settings are optional. Switch campaigns through the game menus. Skip the separate experiments below.
+
+After exiting the game, choose each step in the launcher, record results and notes and export the report before closing. Press Print Screen for screenshots and send selected images with the report yourself. The launcher uploads nothing. The folder contains game assets and should stay private. See [build instructions](DEVELOPMENT.md#guided-playtest) for preparation.
 
 ## What works today
 

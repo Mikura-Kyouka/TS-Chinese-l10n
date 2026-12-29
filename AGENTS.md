@@ -29,6 +29,8 @@ Use open fonts with verified redistribution rights for menu images, glyph atlase
 
 ## Current checkpoint
 
+Use `py -3 -m tools.playtest GAME --name ts-zh-demo` after the runtime and native builds for [guided playtests](DEVELOPMENT.md#guided-playtest). Keep both PLAYTEST guides aligned with the launcher and verify its --check mode. Testers should start only Playtest.exe. Keep generated game copies private.
+
 Use `py -3 -m tools.movie_preview GAME --briefings --name campaigns-zh` for the [native campaign preview](DEVELOPMENT.md#native-campaign-briefing-preview). Keep glyph changes confined to the tagged private font bank. GDI1A to NOD1A via the menu and FSGDI01 passed. Check victory transitions, reloads and Firestorm Nod. The [native prompt build](DEVELOPMENT.md#native-battlefield-prompts) passed message 20 on GDI1A and NOD1A. Check unique Firestorm objectives and natural transitions next. Keep the 168 unassigned prompts in English.
 
 For in-game subtitles use the [movie texture preview](DEVELOPMENT.md#movie-texture-preview) and launch its Game.exe directly. The pinned cnc-ddraw build reads its own verified English 2.03 movie clock. Keep the older companion separate. Check small video messages and Firestorm Nod.

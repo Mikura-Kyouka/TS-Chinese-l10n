@@ -359,3 +359,16 @@ The x86 surface test compared 12,977 map/name masks against direct unit IDs acro
 ### Sidebar names
 
 Only the campaign graphics build enables the sidebar label hook. The verified English 2.03 game thread installs it through the Detours code already linked by the pinned graphics build. The label routine at 0x5f66e0 takes a name, a point relative to the sidebar clipping rectangle, the rectangle and a width. Draw the Fusion Pixel mask on the sidebar surface before the game adds status indicators. Preserve the native path for disabled labels, unknown maps and names, or names that cannot fit one 60-pixel line. The price formatter and rules stay untouched. At 1920x1080 in the borderless Direct3D9 preview, GDI1A showed the power plant, refinery and barracks labels at the bottom of their icons with SidebarCameoText and ToolTips enabled. The power plant retained its price and Ready status. The other column and scrolling still need checks.
+## Guided playtest
+
+Prepare the [graphics prerequisites](#movie-texture-preview) and use Windows with ACP 936, the .NET Framework 4 compiler and a working English 2.03 installation including Firestorm. From the repository root run:
+
+```powershell
+py -3 -m tools.runtime "GAME"
+native\build.cmd
+py -3 -m tools.playtest "GAME" --name ts-zh-demo
+```
+
+Use a fresh name for each build. The launcher embeds [Chinese](PLAYTEST.zh-CN.md) and [English](PLAYTEST.md) guides with seven corresponding sections. Preserve the numbering when editing. Only the generated Playtest.exe is needed as an entry point. Keep the game subfolder intact and private. The build removes redundant copies of the older companion from its new output. Do not distribute the folder as a patch.
+
+Run `local\ts-zh-demo\Playtest.exe --check` for a file check and an in-memory report test across language switches. The GUI launched the campaign preview at 1920×1080 and re-enabled launch after game exit. Feedback is session-only until manually exported. The launcher does not collect logs or send reports. Test the save dialog and other display scales separately.
