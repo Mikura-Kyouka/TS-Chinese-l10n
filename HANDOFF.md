@@ -6,7 +6,7 @@ Read AGENTS.md and check the current working tree before editing. Use DEVELOPMEN
 
 Offline checks cover 9,089 reveal steps across 57 briefings and synchronous source restoration for 1,177 captions at both pixel depths. See [native rendering notes](DEVELOPMENT.md#native-rendering-investigation). The [DirectDraw staging check](DEVELOPMENT.md#directdraw-staging-check) passed with cnc-ddraw 7.1 and an untouched source. The base opening movie used a 640x400 crop from a 1920x1080 surface. The cropped DirectDraw test passed all 46 cues. The [movie texture preview](DEVELOPMENT.md#movie-texture-preview) now runs without the companion. Its original-size pass logged all 46 GDI opening cue starts at the expected frames in English 2.03, borderless 1080p. The separate MovieBlit test is not the live renderer.
 
-Use the [native campaign preview](DEVELOPMENT.md#native-campaign-briefing-preview) for integrated briefings and movie captions. Base GDI to Nod via the menu and the Firestorm GDI opener worked. Test natural transitions separately. Battlefield prompts still need runtime integration.
+Use the [native campaign preview](DEVELOPMENT.md#native-campaign-briefing-preview) for integrated briefings and movie captions. Base GDI to Nod via the menu and the Firestorm GDI opener worked. Test natural transitions separately. The same preview now switches native battlefield fonts. GDI1A and NOD1A showed message 20 in one session. See [battlefield checks](DEVELOPMENT.md#native-battlefield-prompts) for scope and remaining tests.
 
 The maintainer confirmed that localization may modify game memory and use Ares-style DLL injection. The read-only description below applies to the existing companion. Pause the separate briefing window experiment.
 

@@ -3,11 +3,36 @@ from pathlib import Path
 import unittest
 
 from tools.map_messages import action_ids
+from tools.tutorial_live import mappings, SLOTS
 from tools.paths import TRANSLATIONS
 from tools.tutorial import messages, package, translate, validate_catalog
 
 
 class TutorialTests(unittest.TestCase):
+    def test_shared_prompts_use_one_encoding_across_maps(self):
+        groups = {"A": [1, 2], "B": [2, 3], "C": [3], "D": []}
+        texts = {"1": "地图 A", "2": "连接", "3": "接收 B"}
+        codes = mappings(groups, texts)
+        self.assertEqual(codes["D"], {})
+        for name, mapping in codes.items():
+            self.assertEqual(len(mapping), len(set(mapping.values())))
+            self.assertTrue(set(mapping.values()) <= set(SLOTS))
+            self.assertFalse(any(c.isascii() for c in mapping))
+        for char in "连接":
+            self.assertEqual(codes["A"][char], codes["B"][char])
+        for char in "接收":
+            self.assertEqual(codes["C"][char], codes["B"][char])
+        self.assertEqual(codes, mappings(dict(reversed(list(groups.items()))), texts))
+
+    def test_prompt_slot_budget_and_reserved_bytes(self):
+        chars = "".join(chr(0x4e00+i) for i in range(118))
+        codes = mappings({"A": [1]}, {"1": chars})
+        self.assertEqual(len(codes["A"]), 118)
+        self.assertFalse({133, 160, 176}.intersection(codes["A"].values()))
+        for groups in ({"A": [1]}, {"A": [1], "B": [1]}):
+            with self.assertRaisesRegex(ValueError, "overflow"):
+                mappings(groups, {"1": chars+"！"})
+
     def test_full_catalog_excludes_blank_rows_and_gaps(self):
         rows = messages(b"257=Go\r\n258= \r\n387=\r\n")
         validate_catalog(rows, {"257": "走"})

@@ -2,7 +2,7 @@
 import json
 import struct
 
-from tools import briefing_probe as probe, campaigns, skirmish
+from tools import briefing_probe as probe, campaigns, skirmish, tutorial_live
 from tools.missions import parse, localize_titles
 from tools.paths import TRANSLATIONS
 
@@ -59,3 +59,4 @@ def build(game, out):
         probe.verify_frames(base + pixels[start:start+BANK], codes[table])
     skirmish.generate(game, out=out, font=font)
     campaigns.write_tables(game, out)
+    tutorial_live.build(game, out)

@@ -1,13 +1,23 @@
 #pragma once
-// English 2.03 MIX cache. Only the private tagged FULLFNT3 pixel bank is mutable.
+// English 2.03 MIX cache. Only the pixel banks of the two private tagged assets are mutable.
 namespace briefing_live {
-constexpr unsigned original = 71960, bank = 50976, maps = 57, banks = 56;
+constexpr unsigned maps = 57;
 struct Entry { char map[16]; unsigned index; };
-constexpr unsigned size = original+bank+16+maps*sizeof(Entry)+banks*bank;
+struct Asset {
+    DWORD id;
+    unsigned original, bank, banks;
+    const char* tag;
+    const char* label;
+};
+constexpr Asset fonts[] = {
+    {0xe6c623c0, 71960, 50976, 56, "TSZH-FULLFNT3-v1", "brief"},
+    {0x474404d7, 14796, 16992, 57, "TSZH-GRAD6FNT-v1", "prompt"}
+};
 struct Mix { DWORD reserved, next, prev, name, flags, count, unknown, offset, index, data; };
 struct Item { DWORD id, offset, length; };
 
-static unsigned char* font() {
+static unsigned char* font(const Asset& asset) {
+    const unsigned size = asset.original+asset.bank+16+maps*sizeof(Entry)+asset.banks*asset.bank;
     DWORD node = 0;
     if (!sample(0x806b30, node)) return nullptr;
     for (unsigned i = 0; i < 512 && node; ++i) {
@@ -18,11 +28,11 @@ static unsigned char* font() {
         for (unsigned j = 0; j < mix.count; ++j) {
             Item item{};
             if (!sample(mix.index+j*sizeof(Item), item)) break;
-            if (item.id != 0xe6c623c0 || item.length != size || item.offset > 16*1024*1024) continue;
+            if (item.id != asset.id || item.length != size || item.offset > 16*1024*1024) continue;
             const DWORD base = mix.data+item.offset;
             char tag[16]{};
             if (base < mix.data || base >= 0x80000000-size ||
-                !sample(base+original+bank, tag) || std::memcmp(tag, "TSZH-FULLFNT3-v1", 16)) continue;
+                !sample(base+asset.original+asset.bank, tag) || std::memcmp(tag, asset.tag, 16)) continue;
             auto p = reinterpret_cast<unsigned char*>(base);
             MEMORY_BASIC_INFORMATION region{};
             if (VirtualQuery(p, &region, sizeof(region)) && region.State == MEM_COMMIT &&
@@ -47,24 +57,27 @@ static void select() {
     bool unchanged = !std::strcmp(map, last);
     if (unchanged && LONG(now-recheck) < 0) return;
     recheck = now+2000;
-    auto p = font();
-    if (!p) {
-        static bool logged = false;
-        if (!logged) { record("font-pending", 0, 0, 0); logged = true; }
-        return;
+    unsigned ready = 0;
+    for (const auto& asset : fonts) {
+        auto p = font(asset);
+        if (!p) continue;
+        const auto directory = p+asset.original+asset.bank+16;
+        for (unsigned i = 0; i < maps; ++i) {
+            Entry entry{};
+            std::memcpy(&entry, directory+i*sizeof(entry), sizeof(entry));
+            if (entry.index >= asset.banks || _strnicmp(entry.map, map, sizeof(map))) continue;
+            const auto block = directory+maps*sizeof(entry)+entry.index*asset.bank;
+            if (!unchanged || std::memcmp(p+asset.original, block, asset.bank)) {
+                std::memcpy(p+asset.original, block, asset.bank);
+                char label[32]{};
+                std::snprintf(label, sizeof(label), "%s-%s", asset.label, map);
+                record(label, entry.index, 12, 12);
+            }
+            ++ready;
+            break;
+        }
     }
-    const auto directory = p+original+bank+16;
-    for (unsigned i = 0; i < maps; ++i) {
-        Entry entry{};
-        std::memcpy(&entry, directory+i*sizeof(entry), sizeof(entry));
-        if (entry.index >= banks || _strnicmp(entry.map, map, sizeof(map))) continue;
-        const auto block = directory+maps*sizeof(entry)+entry.index*bank;
-        if (unchanged && !std::memcmp(p+original, block, bank)) return;
-        std::memcpy(p+original, block, bank);
-        std::memcpy(last, map, sizeof(last));
-        record(map, entry.index, 12, 12);
-        return;
-    }
+    if (ready) std::memcpy(last, map, sizeof(last));
 }
 }
 
