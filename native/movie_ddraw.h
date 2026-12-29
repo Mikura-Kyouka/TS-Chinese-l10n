@@ -5,7 +5,7 @@
 #include "movie_surface.h"
 
 // A caller-owned scratch surface isolates the decoder from all caption writes.
-// The source rectangle must already be cropped to the movie dimensions.
+// Scratch matches the visible movie, even when the decoder uses a larger surface.
 class MovieBlit {
     MovieCaptions captions;
 
@@ -17,16 +17,21 @@ class MovieBlit {
 
 public:
     HRESULT copy(IDirectDrawSurface* dst, RECT* target, IDirectDrawSurface* src,
-                 IDirectDrawSurface* scratch, unsigned frames, unsigned frame, bool& drawn) {
+                 IDirectDrawSurface* scratch, unsigned frames, unsigned frame, bool& drawn,
+                 RECT* crop = nullptr) {
         drawn = false;
-        auto plain = [&] { return dst->Blt(target, src, nullptr, DDBLT_WAIT, nullptr); };
+        auto plain = [&] { return dst->Blt(target, src, crop, DDBLT_WAIT, nullptr); };
         if (!scratch || scratch == src || scratch == dst || !caption_at(frames, frame))
             return plain();
         DDSURFACEDESC a{}, b{};
         a.dwSize = b.dwSize = sizeof(a);
         if (FAILED(src->GetSurfaceDesc(&a)) || FAILED(scratch->GetSurfaceDesc(&b)) ||
-            !rgb565(a) || !rgb565(b) || a.dwWidth != b.dwWidth || a.dwHeight != b.dwHeight ||
-            FAILED(scratch->Blt(nullptr, src, nullptr, DDBLT_WAIT, nullptr))) return plain();
+            !rgb565(a) || !rgb565(b)) return plain();
+        RECT area = crop ? *crop : RECT{0, 0, LONG(a.dwWidth), LONG(a.dwHeight)};
+        if (area.left < 0 || area.top < 0 || area.right <= area.left || area.bottom <= area.top ||
+            DWORD(area.right) > a.dwWidth || DWORD(area.bottom) > a.dwHeight ||
+            DWORD(area.right-area.left) != b.dwWidth || DWORD(area.bottom-area.top) != b.dwHeight ||
+            FAILED(scratch->Blt(nullptr, src, crop, DDBLT_WAIT, nullptr))) return plain();
         if (FAILED(scratch->Lock(nullptr, &b, DDLOCK_WAIT, nullptr))) return plain();
         const unsigned pitch = static_cast<unsigned>(b.lPitch);
         HRESULT result = E_FAIL;

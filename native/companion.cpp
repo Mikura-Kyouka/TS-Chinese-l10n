@@ -81,6 +81,28 @@ static const Cue* active_caption(HANDLE game) {
         return nullptr;
     static unsigned last = 0;
     if (clock.frames != last) {
+        struct Layout {
+            DWORD decoder, flags, surface;
+            DWORD reserved[6];
+            RECT source, target; // x, y, width, height
+        } layout{};
+        DWORD info[9]{};
+        if (ReadProcessMemory(game, reinterpret_cast<void*>(player), &layout, sizeof(layout), nullptr)
+            && layout.decoder == movie && layout.surface && layout.surface < 0x7ffff000
+            && ReadProcessMemory(game, reinterpret_cast<void*>(layout.surface), info, sizeof(info), nullptr)) {
+            const auto& a = layout.source;
+            const auto& b = layout.target;
+            std::printf("Movie surface %lux%lu %lu bytes/pixel, source %ld,%ld %ldx%ld, target %ld,%ld %ldx%ld\n",
+                        info[1], info[2], info[4], a.left, a.top, a.right, a.bottom,
+                        b.left, b.top, b.right, b.bottom);
+            // English 2.03 surface pitch accessor reads the descriptor at +0x20.
+            DWORD desc[26]{};
+            if (info[0] == 0x6cfe3c && info[8] && info[8] < 0x7ffff000 &&
+                ReadProcessMemory(game, reinterpret_cast<void*>(info[8]), desc, sizeof(desc), nullptr)
+                && desc[0] >= sizeof(desc) && desc[18] == 32)
+                std::printf("Movie pitch %lu, bits %lu, RGB masks %lx/%lx/%lx\n",
+                            desc[4], desc[21], desc[22], desc[23], desc[24]);
+        }
         last = clock.frames;
         std::printf("Movie: %u frames, current %u\n", last, clock.frame);
         std::fflush(stdout);

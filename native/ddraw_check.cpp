@@ -108,6 +108,47 @@ int main() {
         assert(clean.lPitch == desc.lPitch && !std::memcmp(clean.lpSurface, original.data(), original.size()));
         check(dst->Unlock(clean.lpSurface), "Unlock fallback");
     }
+    // English 2.03 GDI intro with StretchMovies=no on a 1920x1080 game surface.
+    d.dwWidth = 1920;
+    d.dwHeight = 1080;
+    IDirectDrawSurface *wide = nullptr, *screen = nullptr;
+    check(dd->CreateSurface(&d, &wide, nullptr), "Create decoder surface");
+    check(dd->CreateSurface(&d, &screen, nullptr), "Create display surface");
+    auto input = lockSurface(wide);
+    assert(input.lPitch >= 3840);
+    std::memset(input.lpSurface, 37, input.lPitch*1080);
+    for (unsigned y = 0; y < 400; ++y)
+        std::memcpy(static_cast<unsigned char*>(input.lpSurface)+y*input.lPitch,
+                    original.data()+y*pitch, 1280);
+    check(wide->Unlock(input.lpSurface), "Unlock decoder surface");
+    auto display = lockSurface(screen);
+    assert(display.lPitch >= 3840);
+    std::memset(display.lpSurface, 91, display.lPitch*1080);
+    check(screen->Unlock(display.lpSurface), "Unlock display surface");
+    RECT crop{0, 0, 640, 400}, target{640, 340, 1280, 740};
+    unsigned tested = 0;
+    auto verify = [&](unsigned frame, bool active) {
+        staged = original;
+        view.data = staged.data();
+        assert(captions.draw(view, 2716, frame, 0xffff) == active);
+        check(blit.copy(screen, &target, wide, scratch, 2716, frame, drawn, &crop), "Cropped movie");
+        assert(drawn == active);
+        auto out = lockSurface(screen);
+        std::vector<unsigned char> expected(out.lPitch*1080, 91);
+        for (unsigned y = 0; y < 400; ++y)
+            std::memcpy(expected.data()+(y+340)*out.lPitch+1280, staged.data()+y*pitch, 1280);
+        assert(!std::memcmp(out.lpSurface, expected.data(), expected.size()));
+        check(screen->Unlock(out.lpSurface), "Unlock cropped output");
+    };
+    for (const auto& cue : cues) if (cue.frames == 2716) {
+        verify(cue.start, true);
+        ++tested;
+    }
+    assert(tested == 46);
+    verify(2716, false);
+    std::printf("%u GDI intro crops and clean frame verified at 1080p\n", tested);
+    screen->Release();
+    wide->Release();
     scratch->Release();
     std::printf("%u caption copies verified with untouched source\n", copied);
     dst->Release();

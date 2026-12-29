@@ -18,6 +18,12 @@ The animated path reads text at +0x1C and an inclusive position at +0x24. LF adv
 
 When enabled at 0x5641EE, callback 0x564050 copies from player +8 through the surface at 0x74C5D8 at 0x5640CD. A similar copy occurs at 0x564787. MovieCaptions temporarily draws into a supplied movie rectangle for a synchronous copy, then restores the source to protect delta frames. Use one instance per player without reentry. The 12 px bottom margin is provisional. Verify the actual copy is synchronous and that writable pixels remain valid across it before using this path. Otherwise composite on a separate staging surface.
 
+### Movie geometry in English 2.03
+
+The companion logs surface dimensions and source and destination rectangles on changes in total frame count. The rectangle fields are x, y, width and height. The pitch accessor at 0x48B360 reads the descriptor pointer at +0x20 for the observed surface class. The 130-frame startup clip reported 16-bit RGB565 with 3,840 bytes per row. The base menu opening movie (2,716 frames) reported a 1920x1080 surface with two bytes per pixel, a 640x400 source at (0,0) and the same size at (640,340) on screen. StretchMovies was disabled with borderless cnc-ddraw 7.1. Loose startup movie substitutions in the test copy did not produce the expected playback. Use the opening movie menu for this check.
+
+MovieBlit accepts a source rectangle and a movie-sized scratch surface. The separate DirectDraw test covers the observed crop at all 46 opening cue starts, the untouched margins and a clean copy. The adapter is not connected to Game.exe yet. Verify the actual decoder format during campaign playback and test stretched video separately.
+
 ### DirectDraw staging check
 
 After native/build.cmd, create a fresh ignored directory under local/ and copy ddraw_check.exe and ts_l10n.dll from local/runtime plus ddraw.dll and ddraw.ini from the supported game. Run .\ddraw_check.exe inside that directory. Keep these files private. The test uses an invisible window, normal cooperative level and three system-memory offscreen surfaces. It does not launch Game.exe.
