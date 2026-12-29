@@ -19,6 +19,12 @@ This unofficial project is a work in progress. **The main menu preview is availa
 
 The dialog experiment requires Windows code page 936 and can garble other text. All four campaign titles displayed in Chinese during testing. The default save name appeared in Chinese in the first GDI mission of the base game and the first Nod mission of Firestorm. Saving and reloading were not tested. Skirmish map names and color values remain in English. The menu preview does not install the experimental DLL, dialog fonts or campaign text.
 
+## In-game movie subtitles
+
+After the [graphics build prerequisites](DEVELOPMENT.md#movie-texture-preview), run `py -3 -m tools.movie_preview "C:\Games\SUN"`. Start `local\movie-native\game\Game.exe` directly and choose the base game's opening movie. Skip the companion. The first line appears about 17 seconds in. Use `--name movie2` for another copy.
+
+This private test uses Direct3D 9 with 640×400 movies and StretchMovies disabled. On a 1920×1080 game screen, larger captions appear below the movie. Smaller screens can show captions inside the picture. Stretched movies and short video messages are unverified. Only GDI mission 1 has matching map resources. Exit before switching maps. Keep the original installation untouched.
+
 ## Experimental GDI opening
 
 After the [native build](DEVELOPMENT.md), run `py -3 -m tools.preview "C:\Games\SUN"` on Windows with code page 936 and a clean English 2.03 installation with Firestorm and cnc-ddraw. Run the printed command in PowerShell and start the base GDI campaign. Use a new folder name with `--name preview2` for another build. Each copy needs space for the game archives.

@@ -1,0 +1,64 @@
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
+#include "supported.h"
+#include "movie_surface.h"
+
+static bool englishGame() {
+    wchar_t path[MAX_PATH];
+    DWORD n = GetModuleFileNameW(nullptr, path, MAX_PATH);
+    if (!n || n >= MAX_PATH || GetModuleHandleW(nullptr) != reinterpret_cast<HMODULE>(0x400000))
+        return false;
+    HANDLE file = CreateFileW(path, GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, 0, nullptr);
+    if (file == INVALID_HANDLE_VALUE) return false;
+    bool valid = supported(file);
+    CloseHandle(file);
+    return valid;
+}
+
+static void record(const char* key, unsigned frame, int w, int h) {
+    FILE* f = nullptr;
+    if (!fopen_s(&f, "movie-upload.log", "a")) {
+        std::fprintf(f, "%s %u %dx%d\n", key, frame, w, h);
+        std::fclose(f);
+    }
+}
+
+template<class T> static bool sample(DWORD address, T& value) {
+    return address >= 0x10000 && address < 0x80000000u-sizeof(T) &&
+        ReadProcessMemory(GetCurrentProcess(), reinterpret_cast<const void*>(address),
+                          &value, sizeof(value), nullptr);
+}
+
+// Called on the cnc-ddraw render thread after copying the primary to the locked texture.
+extern "C" void ts_movie_upload(void* pixels, int pitch, int width, int height, int bits) noexcept {
+    try {
+        static const bool valid = englishGame();
+        if (!valid || bits != 16 || width <= 0 || height <= 0 || pitch <= 0 ||
+            width > pitch/2 || height > INT_MAX/pitch) return;
+        static bool started = false;
+        if (!started) { record("texture", pitch, width, height); started = true; }
+        static MovieCaptions captions;
+        static const Cue* last = nullptr;
+        struct Player { DWORD decoder, pad[12]; int x, y, w, h; } movie{};
+        struct Clock { unsigned frame, frames; } clock{};
+        DWORD player = 0, current = 0;
+        if (!sample(0x806e1c, player) || !player || !sample(player, movie) ||
+            !movie.decoder || movie.decoder > 0x7ffff000 ||
+            !sample(movie.decoder+0x4f8, clock) || !sample(0x806e1c, current) || current != player ||
+            movie.w != 640 || movie.h != 400 || movie.x < 0 || movie.y < 0 ||
+            movie.x > width-movie.w || movie.y > height-movie.h) {
+            last = nullptr;
+            return;
+        }
+        auto cue = caption_at(clock.frames, clock.frame);
+        if (!cue) { last = nullptr; return; }
+        TextSurface view{static_cast<unsigned char*>(pixels), unsigned(height*pitch),
+                         unsigned(width), unsigned(height), unsigned(pitch), 2};
+        if (captions.upload(view, movie.x, movie.y, clock.frames, clock.frame) && cue != last) {
+            record(cue->key, clock.frame, width, height);
+            last = cue;
+        }
+    } catch (...) {
+        // Caption errors must not interrupt the game's texture upload.
+    }
+}

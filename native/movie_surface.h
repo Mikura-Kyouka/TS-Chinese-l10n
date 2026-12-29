@@ -42,6 +42,25 @@ public:
         return src.draw(mask.data(), w*h, w, h, (src.width-w)/2, src.height-h-12, white, true);
     }
 
+    // Use the lower letterbox area for larger type on centered 640x400 movies.
+    bool upload(TextSurface texture, unsigned x, unsigned y, unsigned frames, unsigned frame) {
+        if (!texture.valid() || texture.bytesPerPixel != 2 ||
+            texture.width < 640 || texture.height < 400 ||
+            x > texture.width-640 || y > texture.height-400 ||
+            !prepare(texture, frames, frame)) return false;
+        if (w > 576 || h > 32) return false;
+        unsigned center = x+320;
+        if (texture.height-y >= 480 && center >= 576 && texture.width-center >= 576) {
+            for (unsigned j = 0; j < h*2; ++j) {
+                auto line = texture.data+(y+416+j)*texture.pitch+(center-w)*2;
+                for (unsigned i = 0; i < w; ++i)
+                    std::memset(line+4*i, mask[(j/2)*w+i] ? 255 : 0, 4);
+            }
+            return true;
+        }
+        return texture.draw(mask.data(), w*h, w, h, x+(640-w)/2, y+388-h, 0xffff, true);
+    }
+
     template<class Present>
     bool present(TextSurface src, unsigned frames, unsigned frame, std::uint32_t white,
                  Present&& copy) {

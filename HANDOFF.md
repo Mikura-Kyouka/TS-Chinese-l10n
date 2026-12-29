@@ -4,7 +4,7 @@ Read AGENTS.md and check the current working tree before editing. Use DEVELOPMEN
 
 ## Current checkpoint
 
-Offline checks cover 9,089 reveal steps across 57 briefings and synchronous source restoration for 1,177 captions at both pixel depths. See [native rendering notes](DEVELOPMENT.md#native-rendering-investigation). The [DirectDraw staging check](DEVELOPMENT.md#directdraw-staging-check) passed with cnc-ddraw 7.1 and an untouched source. The base opening movie used a 640x400 crop from a 1920x1080 surface. The cropped DirectDraw test passed all 46 cues. Live integration remains pending.
+Offline checks cover 9,089 reveal steps across 57 briefings and synchronous source restoration for 1,177 captions at both pixel depths. See [native rendering notes](DEVELOPMENT.md#native-rendering-investigation). The [DirectDraw staging check](DEVELOPMENT.md#directdraw-staging-check) passed with cnc-ddraw 7.1 and an untouched source. The base opening movie used a 640x400 crop from a 1920x1080 surface. The cropped DirectDraw test passed all 46 cues. The [movie texture preview](DEVELOPMENT.md#movie-texture-preview) now runs without the companion. Its original-size pass logged all 46 GDI opening cue starts at the expected frames in English 2.03, borderless 1080p. The separate MovieBlit test is not the live renderer.
 
 The maintainer confirmed that localization may modify game memory and use Ares-style DLL injection. The read-only description below applies to the existing companion. Pause the separate briefing window experiment. Next, trace native briefing rendering and font selection across map changes in a disposable English 2.03 copy.
 
@@ -33,7 +33,7 @@ From the repository root on this machine, start the existing copy with
 .\local\preview3\briefing.exe .\local\preview3\game
 ```
 
-Choose the base game and start a new GDI campaign. The first spoken line starts around 17 seconds into the campaign movie. Ctrl+Shift+B toggles a separate briefing. The companion reads its own verified English 2.03 child and never writes game memory. Running Game.exe directly bypasses captions. Only the first GDI map has matching native resources in this copy. Stop before changing maps. Use a new name with tools.preview for a fresh copy.
+Choose the base game and start a new GDI campaign. The first spoken line starts around 17 seconds into the campaign movie. Ctrl+Shift+B toggles a separate briefing. The companion reads its own verified English 2.03 child and never writes game memory. Running Game.exe directly bypasses companion captions in the older preview only. Only the first GDI map has matching native resources in this copy. Stop before changing maps. Use a new name with tools.preview for a fresh copy.
 
 The first two copies failed to display captions. In f9bb60b, early layer initialization, placement below the centered movie and the copied cnc-ddraw Game profile with nonexclusive=true worked at 1920×1080 on a 4K desktop. All 46 opening cues matched desktop samples in order with `--verify-captions`. Other movies and exclusive fullscreen remain unverified. Dialogs use thinner Fusion Pixel glyphs. The campaign selection screen sometimes shrinks into the upper left. Leave layout polish for final QA.
 

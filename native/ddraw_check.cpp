@@ -70,6 +70,8 @@ int main() {
     auto staged = original;
     TextSurface view{staged.data(), pitch*400, 640, 400, pitch, 2};
     unsigned copied = 0;
+    std::vector<unsigned char> padded(4096*1080, 55);
+    TextSurface texture{padded.data(), 4096*1080, 1920, 1080, 4096, 2};
     for (const auto& cue : cues) {
         bool active = captions.present(view, cue.frames, cue.start, 0xffff, [&] {
             bool drawn = false;
@@ -88,6 +90,26 @@ int main() {
             ++copied;
         });
         assert(active && staged == original);
+        assert(captions.upload(texture, 640, 340, cue.frames, cue.start));
+        unsigned w, h;
+        assert(ts_render(nullptr, cue.key, ~0u, nullptr, 0, &w, &h));
+        std::vector<unsigned char> ink(w*h);
+        assert(ts_render(nullptr, cue.key, ~0u, ink.data(), w*h, &w, &h));
+        for (unsigned j = 0; j < 2*h; ++j) {
+            auto line = padded.data()+(756+j)*4096+2*(960-w);
+            assert(line[-1] == 55 && line[w*4] == 55);
+            for (unsigned k = 0; k < w*4; ++k)
+                assert(line[k] == (ink[j/2*w+k/4] ? 255 : 0));
+            std::memset(line, 55, w*4);
+        }
+        assert(captions.upload(view, 0, 0, cue.frames, cue.start));
+        auto fallback = lockSurface(dst);
+        for (unsigned j = 0; j < 400; ++j)
+            assert(!std::memcmp(static_cast<unsigned char*>(fallback.lpSurface)+j*fallback.lPitch,
+                                staged.data()+j*pitch, 1280));
+        check(dst->Unlock(fallback.lpSurface), "Unlock fallback comparison");
+        staged = original;
+        view.data = staged.data();
     }
     bool drawn = true;
     check(blit.copy(dst, nullptr, src, scratch, cues[0].frames, cues[0].frames, drawn), "No caption");

@@ -21,6 +21,12 @@
 
 对话框实验版依赖 Windows 代码页 936，可能导致其他文字乱码。实测四条战役名称均能显示中文，本体 GDI 首关和《火风暴》Nod 首关的默认存档名也能显示中文。尚未测试实际保存和重新载入。遭遇战地图名称和颜色选项仍为英文。下方主菜单预览不包含实验性 DLL、对话框字库或战役译文。
 
+## 游戏内影片字幕
+
+按[图形组件构建说明](DEVELOPMENT.md#movie-texture-preview)准备环境后，运行 `py -3 -m tools.movie_preview "C:\Games\SUN"`。直接启动 `local\movie-native\game\Game.exe`，选择本体的“开场动画”，无需运行配套程序。第一句约在第 17 秒出现。再次构建时可加 `--name movie2` 指定新目录。
+
+这个本地测试版使用 Direct3D 9，适用于关闭 StretchMovies 的 640×400 影片。游戏分辨率为 1920×1080 时，放大的字幕显示在影片下方。较小的画面可在影片内显示字幕。拉伸播放和小窗通话仍待验证。地图资源只匹配 GDI 首关，请在换关前退出。请保留原版安装，不要分发测试副本。
+
 ## GDI 首关实验版
 
 在系统代码页为 936 的 Windows 上，准备带《火风暴》和 cnc-ddraw 的干净英文版 2.03。完成[原生组件构建](DEVELOPMENT.md)后运行 `py -3 -m tools.preview "C:\Games\SUN"`，再在 PowerShell 中运行输出的命令，开始本体 GDI 战役。再次构建时可加 `--name preview2` 指定新目录。每份副本都需要足够空间存放游戏资源。
