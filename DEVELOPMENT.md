@@ -276,7 +276,7 @@ The unmodified SourceHanSansCN-Bold.otf version 2.005 comes from [Adobe](https:/
 
 ## Video
 
-The Benghazi briefing has 40 draft cues through the final order at 15 fps. Check the opening exchange and the news report against the original audio. The 33-track build covers 568 cues and 1,420 x86 masks.
+The Benghazi briefing has 40 draft cues through the final order at 15 fps. Check the opening exchange and the news report against the original audio. The 35-track build covers 611 cues and 1,463 x86 masks. Recheck the interrupted broadcast and the radio order after Vega’s distress call.
 
 The 32-track build passed English 2.03 archive checks and 1,380 x86 mask comparisons. The 13 additional tracks use local Whisper small.en drafts. Recheck uncertain readings against the audio. Five 140×110 messages (61, 81, 96, 116 and 131 frames) may use a separate playback path. Check clock detection and overlap with battlefield text. Revisit the 245-frame clip around 10–14 seconds.
 
