@@ -276,6 +276,8 @@ The unmodified SourceHanSansCN-Bold.otf version 2.005 comes from [Adobe](https:/
 
 ## Video
 
+The 32-track build passed English 2.03 archive checks and 1,380 x86 mask comparisons. The 13 additional tracks use local Whisper small.en drafts. Recheck uncertain readings against the audio. Five 140×110 messages (61, 81, 96, 116 and 131 frames) may use a separate playback path. Check clock detection and overlap with battlefield text. Revisit the 245-frame clip around 10–14 seconds.
+
 The scanner writes local/*-video.csv with WVQA header offsets, dimensions, frame counts, frame rates, estimated durations and SHA-256 hashes. Clips can repeat. Match identical hashes first and check different encodes visually before sharing timings. Offsets do not establish mission names.
 
 Run `py -3 -m tools.subtitles GAME` to validate the original movie and export a UTF-8 SubRip file under local/subtitles. The native renderer build runs this step too. Use the same game copy for building and playing. Rebuild after changing movies or tracks. Keep game-derived video and audio out of source control.
