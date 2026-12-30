@@ -48,6 +48,10 @@ On a static main menu or during full-screen video, hold Shift for 960×600 or Ct
 
 The DirectDraw check verifies both scaled rectangles, margin rejection and caption placement on synthetic pixels. The maintainer tried both sizes at 1080p and chose to enlarge only movies.
 
+### Ion storm warnings
+
+The EA English Language.dll has the approaching and active ion storm warnings in string resources 685 and 686. The combined build reserves eleven shared GRAD6FNT slots for translations/weather.zh-CN.json before assigning tutorial slots. Validate the CP936 bytes of the generated DLL against every map bank. Both resource strings passed offline readback. Check FSGDI01 after the opening movie for actual font choice and timing. Do not assume skirmish loads a campaign bank.
+
 ### Automatic movie scaling
 
 In regular builds the verified player must report a centered 640×400 frame on a 16-bit texture of at least 1280×960. Double the movie before checking for dialogue. Keep 80 pixels below the image for captions. Check for movie-2x in movie-upload.log. No hotkeys or mouse adjustments are required. The DirectDraw test covers pixel replication, padded rows, caption placement and fallback for small screens, off-center frames and small video messages. Verify continuous playback, transitions and menu restoration in game. Keep StretchMovies disabled.

@@ -1,4 +1,5 @@
 """Package action-11 messages with a single shared table and per-map FNT pixels."""
+import json
 import struct
 
 from tools import tutorial
@@ -6,13 +7,24 @@ from tools.inspect_fonts import inspect_font
 from tools.map_messages import index_maps
 from tools.menu import pack_mix
 from tools.pixel_font import glyph
+from tools.paths import TRANSLATIONS
 
 TAG = b"TSZH-GRAD6FNT-v1"
 SLOTS = tuple(n for n in range(128, 249) if n not in (133, 160, 176))
 BANK = len(SLOTS) * 144
 
 
-def mappings(groups, texts):
+def weather():
+    labels = json.loads((TRANSLATIONS / "weather.zh-CN.json").read_text(encoding="utf8"))
+    if set(labels) != {"string.685", "string.686"}:
+        raise ValueError("Unexpected weather resources")
+    chars = list(dict.fromkeys("".join(labels.values())))
+    slots = dict(zip(chars, (n for n in SLOTS if n > 128)))
+    encoded = {k: bytes(slots[c] for c in v).decode("gbk") for k, v in labels.items()}
+    return slots, encoded
+
+
+def mappings(groups, texts, reserved=None):
     # One message ID has one on-disk value. Assign its characters to the
     # same slots on every map using it before filling map-local slots.
     users = {}
@@ -25,9 +37,12 @@ def mappings(groups, texts):
             for char in texts[str(ident)]:
                 if not char.isascii():
                     shared.setdefault(char, set()).update(names)
-    codes = {name: {} for name in groups}
-    free = {name: set(SLOTS) for name in groups}
+    reserved = reserved or {}
+    codes = {name: dict(reserved) for name in groups}
+    free = {name: set(SLOTS).difference(reserved.values()) for name in groups}
     for char in sorted(shared, key=lambda c: (-len(shared[c]), c)):
+        if char in reserved:
+            continue
         names = shared[char]
         choices = set.intersection(*(free[name] for name in names))
         if not choices:
@@ -50,7 +65,8 @@ def mappings(groups, texts):
 
 
 def assemble(groups, texts, table, base):
-    codes = mappings(groups, texts)
+    reserved, _ = weather()
+    codes = mappings(groups, texts, reserved)
     chars = sorted(set().union(*(set(c) for c in codes.values())))
     if len(chars) < len(SLOTS) or len(groups) != 57:
         raise ValueError("Incomplete campaign catalog")
@@ -87,6 +103,9 @@ def assemble(groups, texts, table, base):
     for key, index in struct.iter_unpack("<16sI", directory):
         name = key.rstrip(b"\0").decode().removesuffix(".MAP")
         frames = inspect_font(font[:14796]+pixels[index*BANK:(index+1)*BANK], 0)
+        for char, slot in reserved.items():
+            if frames[slot] != (12, 0, 12, b"".join(glyph(char)).replace(b"\xff", b"\x01")):
+                raise ValueError(f"Incorrect weather glyph on {name}")
         for ident in groups[name]:
             raw = actual[str(ident).encode()]
             for slot, char in zip(raw, texts[str(ident)], strict=True):

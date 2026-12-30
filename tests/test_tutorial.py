@@ -3,12 +3,22 @@ from pathlib import Path
 import unittest
 
 from tools.map_messages import action_ids
-from tools.tutorial_live import mappings, SLOTS
+from tools.tutorial_live import mappings, SLOTS, weather
 from tools.paths import TRANSLATIONS
 from tools.tutorial import messages, package, translate, validate_catalog
 
 
 class TutorialTests(unittest.TestCase):
+    def test_weather_warnings_share_slots_even_on_empty_maps(self):
+        slots, encoded = weather()
+        labels = json.loads((TRANSLATIONS / "weather.zh-CN.json").read_text(encoding="utf8"))
+        groups = {"A": [1], "B": [1], "C": []}
+        for codes in mappings(groups, {"1": "警告：立即撤退！"}, slots).values():
+            reverse = {v: k for k, v in codes.items()}
+            self.assertEqual(len(reverse), len(codes))
+            for key, text in encoded.items():
+                self.assertEqual("".join(reverse[n] for n in text.encode("gbk")), labels[key])
+
     def test_shared_prompts_use_one_encoding_across_maps(self):
         groups = {"A": [1, 2], "B": [2, 3], "C": [3], "D": []}
         texts = {"1": "地图 A", "2": "连接", "3": "接收 B"}

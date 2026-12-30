@@ -187,6 +187,13 @@ def generate(game, *, out=ROOT/"local"/"skirmish", font=None):
     if out.resolve() == game.resolve():
         raise ValueError("Use a separate input directory")
     out.mkdir(exist_ok=True, parents=True)
+    if font is not None:
+        from tools.tutorial_live import weather
+        _, warnings = weather()
+        for label in warnings.values():
+            if windows_bytes(label) != label.encode("gbk"):
+                raise ValueError("Weather warning round trip failed")
+        encoded.update(warnings)
     build(source, dict(resources(source)), encoded, out/"Language.dll")
     (out/"ecache99.mix").write_bytes(package)
     verify_output(out, labels, slots, font)

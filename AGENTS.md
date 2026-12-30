@@ -69,6 +69,8 @@ Run `py -3 -m tools.scenario GAME GDI1A` on ACP 936. Keep local/scenarios privat
 
 ### Battlefield prompts
 
+Keep Language.dll strings 685 and 686 separate from tutorial IDs. Preserve their shared GRAD6FNT slots on all 57 campaign maps. Check both storm warnings in game, starting with FSGDI01. Automatic movie scaling passed the maintainer's playtest.
+
 Run `py -3 -m tools.tutorial GAME --bank` after message edits. Keep drafts for all 414 nonblank tutorial IDs. Preserve blank rows 258 and 387. Only 246 IDs were inferred from action 11. Check how the other 168 are triggered before assigning them to maps. The 45 isolated pairs pass offline readback, with 12 empty index entries. Never install the bank as a whole. Check GDI6B message 247 for clipping, GDI10A messages 229–230 for the preferred unit name and NOD10A message 157 against the infiltration target. Verify unique objectives and English fallback in game separately.
 
 Run `py -3 -m tools.tutorial GAME` for the shared preview or append `--map GDI1A` for an isolated action list. Pair TUTORIAL.INI with ecache98.mix from the same output directory in a disposable copy only. Never overwrite existing archives. GDI1A message 20 and FSNOD01 message 251 displayed Chinese with GRAD6FNT.FNT in the shared build. Keep the 416 IDs and gaps intact. The four opening maps pass separate offline builds. Check these in game, including bright backgrounds, and verify inferred map ordering before relying on later missions.
