@@ -22,7 +22,7 @@ def driver_archive():
     return subprocess.check_output(["git", "archive", "--format=zip", revision], cwd=DRIVER)
 
 
-def compile_driver(briefings=False):
+def compile_driver(briefings=False, scale_preview=False):
     archive = driver_archive()
     work = LOCAL / "movie-driver"
     with zipfile.ZipFile(io.BytesIO(archive)) as files:
@@ -38,6 +38,7 @@ def compile_driver(briefings=False):
     script = work / "compile-movie.cmd"
     script.write_text(f'@call "{env}" || exit /b 1\n' +
                       ('@cl /DTS_CAMPAIGN /Isrc /nologo ' if briefings else '@cl /nologo ') +
+                      ('/DTS_SCALE_PREVIEW ' if scale_preview else '') +
                       ' /c /std:c++17 /EHsc /W4 /WX /MT /O2 /I..\\runtime '
                       '..\\..\\native\\movie_upload.cpp || exit /b 1\n'
                       f'@msbuild cnc-ddraw.sln /m /p:TSLocalization={mode} /p:Configuration=Release /p:Platform=x86 /p:WholeProgramOptimization=false '
@@ -47,10 +48,10 @@ def compile_driver(briefings=False):
     return work / "bin/Release/ddraw.dll"
 
 
-def build(game, name, briefings=False):
+def build(game, name, briefings=False, scale_preview=False):
     from tools import briefing_live, install
     install.validate(game.resolve(), (LOCAL / name / "game").resolve())
-    dll = compile_driver(briefings)
+    dll = compile_driver(briefings, scale_preview)
     with redirect_stdout(io.StringIO()):
         preview.build(game, name, resources=briefing_live.build if briefings else None)
     folder = LOCAL / name / "game"
@@ -72,6 +73,18 @@ def build(game, name, briefings=False):
         raise ValueError("Expected cnc-ddraw Game profile")
     if not raw.split(b"[game]")[1].lstrip().startswith(b"renderer=direct3d9"):
         config.write_bytes(raw.replace(b"[game]", b"[game]\r\nrenderer=direct3d9"))
+    if scale_preview:
+        import re
+        ini = folder / "SUN.INI"
+        settings = ini.read_bytes()
+        for key, value in ((b"ScreenWidth", b"1920"), (b"ScreenHeight", b"1080"),
+                           (b"StretchMovies", b"no")):
+            settings, count = re.subn(rb"(?im)^" + key + rb"=[^\r\n]*", key+b"="+value, settings)
+            if count != 1:
+                raise ValueError(f"Expected one {key!r} in SUN.INI")
+        ini.write_bytes(settings)
+        profile = (ROOT / "config/playtest-ddraw.ini").read_bytes()
+        config.write_bytes(profile.replace(b"minfps=-1", b"minfps=-2"))
     print(f"Run {folder / 'Game.exe'} directly for native movie captions.")
 
 
@@ -80,5 +93,6 @@ if __name__ == "__main__":
     parser.add_argument("game", type=Path)
     parser.add_argument("--name", default="movie-native")
     parser.add_argument("--briefings", action="store_true")
+    parser.add_argument("--scale-preview", action="store_true", help="1080p visual comparison only")
     args = parser.parse_args()
-    build(args.game, args.name, args.briefings)
+    build(args.game, args.name, args.briefings, args.scale_preview)

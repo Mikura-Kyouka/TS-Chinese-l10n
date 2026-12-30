@@ -40,6 +40,14 @@ Run the new Game.exe directly. English 2.03 identification gates clock reads. In
 
 In the English 2.03 base menu opening movie at borderless 1920×1080, the original-size texture pass logged all 46 first uploads at the authored start frames. A second run showed doubled captions centered under the movie in the same game window. Only the opening lines were spot-checked at that size. The small-screen fallback and all 1,177 doubled masks have offline coverage. Recheck campaign transitions and Firestorm before expanding this preview.
 
+### 1080p scale preview
+
+After the runtime and native builds, run `py -3 -m tools.movie_preview GAME --briefings --scale-preview --name scale-1080` with the EA freeware folder. Launch Game.exe in the generated game folder. This private experiment forces 1920×1080 and disables StretchMovies in the copy. It requests continuous uploads with minfps=-2. Regular builds omit the comparison controls.
+
+On a static main menu or during full-screen video, hold Shift for 960×600 or Ctrl for 1280×800. Release to return to 640×400 before clicking. Compare each size separately for menu text and movie motion. Nearest-neighbor sampling at 1.5× has uneven pixel widths. Captions keep the same size below the picture. The experiment samples black margins on the foreground 1080p texture. It cannot identify every scene, so avoid these keys during gameplay or dialogs. Check movie-upload.log for preview heights 400, 600 and 800. Input mapping and fixchilds remain unchanged.
+
+The DirectDraw check verifies both scaled rectangles, margin rejection and caption placement on synthetic pixels. Real menu placement, keyboard behavior and motion quality await feedback.
+
 ### Movie geometry in English 2.03
 
 The companion logs surface dimensions and source and destination rectangles on changes in total frame count. The rectangle fields are x, y, width and height. The pitch accessor at 0x48B360 reads the descriptor pointer at +0x20 for the observed surface class. The 130-frame startup clip reported 16-bit RGB565 with 3,840 bytes per row. The base menu opening movie (2,716 frames) reported a 1920x1080 surface with two bytes per pixel, a 640x400 source at (0,0) and the same size at (640,340) on screen. StretchMovies was disabled with borderless cnc-ddraw 7.1. Loose startup movie substitutions in the test copy did not produce the expected playback. Use the opening movie menu for this check.

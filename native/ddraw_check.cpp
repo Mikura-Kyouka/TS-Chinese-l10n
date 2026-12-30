@@ -4,6 +4,8 @@
 #include <windows.h>
 #include <ddraw.h>
 #include "movie_ddraw.h"
+#include "scale_preview.h"
+#include <algorithm>
 #include <cassert>
 #include <cstdio>
 #include <cstdlib>
@@ -22,7 +24,39 @@ static DDSURFACEDESC lockSurface(IDirectDrawSurface* surface) {
     return d;
 }
 
+static void checkScale() {
+    ScalePreview scale;
+    for (unsigned halves : {3u, 4u}) {
+        std::vector<unsigned char> pixels(4096*1080);
+        TextSurface s{pixels.data(), 4096*1080, 1920, 1080, 4096, 2};
+        for (unsigned y = 0; y < 400; ++y)
+            for (unsigned x = 0; x < 640; ++x) {
+                auto p = s.data+(340+y)*s.pitch+1280+2*x;
+                p[0] = static_cast<unsigned char>(x);
+                p[1] = static_cast<unsigned char>(y);
+            }
+        pixels[0] = 1;
+        assert(scale.apply(s, halves) == 400);
+        pixels[0] = 0;
+        assert(scale.apply(s, 2) == 400);
+        unsigned height = scale.apply(s, halves), width = halves*320;
+        assert(height == halves*200);
+        for (unsigned y = 0; y < height; ++y) {
+            auto row = s.data+((1080-height)/2+y)*s.pitch+1920-width;
+            assert(!row[-1] && !row[width*2]);
+            for (unsigned x = 0; x < width; ++x) {
+                assert(row[2*x] == ((2*x+1)/halves)%256);
+                assert(row[2*x+1] == ((2*y+1)/halves)%256);
+            }
+        }
+        MovieCaptions captions;
+        assert(captions.upload(s, 640, (1080-height)/2, cues[0].frames, cues[0].start, height));
+        assert(std::find(pixels.begin()+((1080+height)/2+16)*4096, pixels.end(), 255) != pixels.end());
+    }
+}
+
 int main() {
+    checkScale();
     auto module = LoadLibraryW(L".\\ddraw.dll");
     if (!module) return 2;
     auto proc = GetProcAddress(module, "DirectDrawCreate");

@@ -43,16 +43,18 @@ public:
     }
 
     // Use the lower letterbox area for larger type on centered 640x400 movies.
-    bool upload(TextSurface texture, unsigned x, unsigned y, unsigned frames, unsigned frame) {
+    bool upload(TextSurface texture, unsigned x, unsigned y, unsigned frames, unsigned frame,
+                unsigned displayHeight = 400) {
         if (!texture.valid() || texture.bytesPerPixel != 2 ||
             texture.width < 640 || texture.height < 400 ||
             x > texture.width-640 || y > texture.height-400 ||
             !prepare(texture, frames, frame)) return false;
         if (w > 576 || h > 32) return false;
         unsigned center = x+320;
-        if (texture.height-y >= 480 && center >= 576 && texture.width-center >= 576) {
+        if (displayHeight >= 400 && displayHeight <= texture.height-y &&
+            texture.height-y-displayHeight >= 80 && center >= 576 && texture.width-center >= 576) {
             for (unsigned j = 0; j < h*2; ++j) {
-                auto line = texture.data+(y+416+j)*texture.pitch+(center-w)*2;
+                auto line = texture.data+(y+displayHeight+16+j)*texture.pitch+(center-w)*2;
                 for (unsigned i = 0; i < w; ++i)
                     std::memset(line+4*i, mask[(j/2)*w+i] ? 255 : 0, 4);
             }
