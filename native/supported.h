@@ -5,7 +5,7 @@
 #include <cstring>
 #include <vector>
 
-static bool supported(HANDLE file) {
+static bool supported(HANDLE file, bool eaFreeware = false) {
     std::vector<BYTE> bytes(3457296);
     LARGE_INTEGER size{};
     DWORD read = 0;
@@ -20,5 +20,8 @@ static bool supported(HANDLE file) {
     if (status) return false;
     char hex[65]{};
     for (int i = 0; i < 32; ++i) std::snprintf(hex + i*2, 3, "%02x", hash[i]);
-    return !std::strcmp(hex, "314b9a18de277064c3234493e309384b44691cc9be5a89fa68448af166852283");
+    const char* expected = eaFreeware
+        ? "bb26c4c7ad134a6f21f936f11f128816b2489a1917ecb0aa0e302ca31e1c86d5"
+        : "314b9a18de277064c3234493e309384b44691cc9be5a89fa68448af166852283";
+    return !std::strcmp(hex, expected);
 }

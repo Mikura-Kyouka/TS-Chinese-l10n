@@ -8,9 +8,10 @@ from tempfile import TemporaryDirectory
 
 from tools import briefing_live, menu, runtime, subtitles, units
 from tools.paths import ROOT
+from tools.map_messages import EA_MAPS, loose_maps
 
 
-GAME_HASH = "314b9a18de277064c3234493e309384b44691cc9be5a89fa68448af166852283"
+GAME_HASH = "bb26c4c7ad134a6f21f936f11f128816b2489a1917ecb0aa0e302ca31e1c86d5"
 LIBRARIES = {
     "blowfish.dll": "8597147F8A2F8263F0FD295FFC16EF6AE5B46E16EB7AB8812AE2C6D8C4A98DE3",
     "clcd16.dll": "C9CF95564C2D5A57A89832F127A9E4D8CA3628BE45277F75E38E22D91821AFA0",
@@ -26,18 +27,23 @@ def validate(game, target):
         raise FileExistsError("The destination already exists. Extract a fresh patch folder.")
     if target.parent.is_relative_to(game) or game.is_relative_to(target.parent):
         raise ValueError("Extract the patch separately from the English game.")
-    if hashlib.sha256((game / "Game.exe").read_bytes()).hexdigest() != GAME_HASH:
-        raise ValueError("Unsupported Game.exe. Select English 2.03 with Firestorm.")
+    digest = hashlib.sha256((game / "Game.exe").read_bytes()).hexdigest()
+    if digest != GAME_HASH:
+        raise ValueError(f"Unsupported Game.exe ({digest[:12]}). 请选择 ModDB 的 EA 免费版 SUN 目录。 "
+                         "Select the EA freeware SUN folder from ModDB.")
+    if (game / "maps03.mix").exists() or (game / "movies03.mix").exists():
+        raise ValueError("Mixed installation. Select the original EA freeware SUN folder.")
+    loose_maps(game)
     for name in ("blowfish.dll", "Language.dll", "SUN.INI", "movies01.mix",
-                 "movies02.mix", "movies03.mix", "expand01.mix"):
+                 "movies02.mix", "expand01.mix"):
         if not (game / name).is_file():
             raise ValueError("Missing " + name)
     for name in ("expand99.mix", "ecache98.mix", "ecache99.mix"):
         if (game / name).exists():
             raise ValueError("Existing override " + name + ". Select a clean English copy.")
-    for name, digest in LIBRARIES.items():
+    for name, expected in LIBRARIES.items():
         path = game / name
-        if path.exists() and hashlib.sha256(path.read_bytes()).hexdigest().upper() != digest:
+        if path.exists() and hashlib.sha256(path.read_bytes()).hexdigest().upper() != expected:
             raise ValueError("Unsupported " + name)
 
 
@@ -54,6 +60,8 @@ def install(game):
     with TemporaryDirectory(dir=target.parent) as temp:
         dest = Path(temp) / "game"
         dest.mkdir()
+        for filename in EA_MAPS:
+            shutil.copyfile(game / filename, dest / filename)
         for path in game.iterdir():
             name = path.name.lower()
             if path.is_file() and (path.suffix.lower() in {".mix", ".vqa", ".tlb", ".dsk", ".016", ".256"}

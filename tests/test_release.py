@@ -1,8 +1,10 @@
+import hashlib
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
-from tools import install, release, runtime
+from tools import install, map_messages, release, runtime
 
 
 class PatchTests(unittest.TestCase):
@@ -15,9 +17,41 @@ class PatchTests(unittest.TestCase):
         for path in ("tools/install.py", "tools/Game.exe.manifest", "native/renderer.cpp",
                      "translations/subtitles/test.zh-CN.json", "fonts/LICENSE.txt"):
             self.assertTrue(release.include(path), path)
-        for path in ("local/ts-names.tsv", "native/game.exe", "tools/archive.mix",
+        for path in ("local/ts-names.tsv", "native/game.exe", "tools/archive.mix", "tools/FSNOD01.MAP",
                      "translations/subtitles/test.en.json", "local/runtime/catalog.inc"):
             self.assertFalse(release.include(path), path)
+
+    def test_freeware_maps(self):
+        with tempfile.TemporaryDirectory() as temp:
+            game = Path(temp)
+            digest = hashlib.sha256()
+            for name in map_messages.EA_MAPS:
+                raw = b"[Basic]\r\nName=" + name.encode() + b"\r\n[Actions]\r\n[Digest]\r\n"
+                (game / name).write_bytes(raw)
+                digest.update(hashlib.sha256(raw).digest())
+            with patch.object(map_messages, "EA_DIGEST", digest.hexdigest()):
+                maps = map_messages.loose_maps(game)
+                self.assertEqual(len(maps), 18)
+                self.assertIn(b"FSNOD09.MAP", maps["FSNOD09"])
+                (game / name).write_bytes(raw + b"changed")
+                with self.assertRaisesRegex(ValueError, "Unsupported Firestorm"):
+                    map_messages.loose_maps(game)
+                (game / name).unlink()
+                with self.assertRaisesRegex(ValueError, "Missing Firestorm"):
+                    map_messages.loose_maps(game)
+
+    def test_version_layout(self):
+        with tempfile.TemporaryDirectory() as temp:
+            game = Path(temp) / "source"
+            game.mkdir()
+            target = Path(temp) / "patch/game"
+            (game / "Game.exe").write_bytes(b"fixture")
+            digest = hashlib.sha256(b"fixture").hexdigest()
+            with patch.object(install, "GAME_HASH", digest), self.assertRaisesRegex(ValueError, "Missing Firestorm"):
+                install.validate(game, target)
+            (game / "maps03.mix").touch()
+            with patch.object(install, "GAME_HASH", digest), self.assertRaisesRegex(ValueError, "Mixed"):
+                install.validate(game, target)
 
     def test_protect_existing_copies(self):
         with tempfile.TemporaryDirectory() as temp:

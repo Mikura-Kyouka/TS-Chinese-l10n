@@ -153,7 +153,7 @@ class Playtest : Form {
             if(running!=null && !running.HasExited)return;
             if(NeedsSetup()){
                 using(var dialog=new OpenFileDialog()){
-                    dialog.Title=L("选择英文 2.03 游戏目录中的 Game.exe","Select Game.exe in English 2.03 with Firestorm");
+                    dialog.Title=L("选择 ModDB 上 EA 免费版 SUN 目录中的 Game.exe","Select Game.exe in the ModDB EA freeware SUN folder");
                     dialog.Filter="Game.exe|Game.exe";
                     if(dialog.ShowDialog()!=DialogResult.OK)return;
                     var source=Path.GetDirectoryName(dialog.FileName);

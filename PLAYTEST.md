@@ -4,6 +4,8 @@ EA has not endorsed and does not support this product. For local testing with a 
 
 Extract the whole patch ZIP to a new folder outside the game with at least 3 GB free. Open TS-Chinese.exe, choose English, click Select English game and pick the original Game.exe. The launcher prepares a private game folder and starts it. Use Launch game thereafter. Prepared local builds use Playtest.exe directly. No developer tools or replacement of original files required.
 
+Use only the [English EA freeware release with Firestorm on ModDB](https://www.moddb.com/games/cc-tiberian-sun/downloads/cc-tiberian-sun-with-firestorm-free-full-game). Extract it and select `SUN\Game.exe`. Keep all 18 loose Firestorm campaign maps beside it. Do not mix in older builds or CnCNet files. At 800×600 the campaign selector may appear small in the upper left.
+
 This alpha requires 64-bit Windows with .NET Framework 4.8 and code page 936 for non-Unicode programs. We recommend 1920×1080 borderless. Report garbled text without changing system settings. Use a fresh folder for updates. Back up personal saves, screenshots and reports before removing a preview.
 
 Start with 01 through 05. After leaving the game, select results, add notes and export feedback. Nothing is sent automatically. Press Print Screen for a screenshot. Send the exported text and relevant screenshots to the organizer yourself. Export before closing.

@@ -4,6 +4,25 @@ import re
 
 from tools.missions import SOURCES, parse
 
+EA_MAPS = tuple(f"FS{side}{i:02}.MAP" for side in ("GDI", "NOD") for i in range(1, 10))
+EA_DIGEST = "761366bb823021df063a9f98d242fab9a724e4e51e7d3860f80ea8e130ab1ebc"
+
+
+def loose_maps(game):
+    """Accept only the complete English EA set, in deterministic filename order."""
+    maps = {}
+    digest = hashlib.sha256()
+    for name in EA_MAPS:
+        path = game / name
+        if not path.is_file():
+            raise ValueError(f"Missing Firestorm map {name}")
+        raw = path.read_bytes()
+        digest.update(hashlib.sha256(raw).digest())
+        maps[name[:-4]], = split_maps(raw, 1)
+    if digest.hexdigest() != EA_DIGEST:
+        raise ValueError("Unsupported Firestorm map set")
+    return maps
+
 
 # These specific archives have Basic/Actions pairs in mission catalog order.
 ARCHIVES = (
@@ -54,6 +73,10 @@ def campaign_maps(game):
         names.extend(key.removesuffix(".MAP") for key in records)
     groups = []
     for filename, digest, count in ARCHIVES:
+        if filename == "maps03.mix" and not (game / filename).exists():
+            maps = loose_maps(game)
+            groups.extend(maps[key] for key in names[-count:])
+            continue
         data = (game / filename).read_bytes()
         if hashlib.sha256(data).hexdigest() != digest:
             raise ValueError(f"Unsupported {filename}")

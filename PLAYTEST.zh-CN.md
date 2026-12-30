@@ -5,6 +5,8 @@ EA has not endorsed and does not support this product.
 
 补丁 ZIP 请完整解压到游戏目录之外的新文件夹，预留至少 3 GB。双击 TS-Chinese.exe，点“选择英文版并开始”，选英文版 Game.exe。首次会在补丁目录生成 game 副本并启动，以后点“启动游戏”。已准备好的本地试玩目录可直接运行 Playtest.exe。无需安装开发工具或替换原版文件。
 
+本版仅支持 [ModDB 上的 EA 英文免费版（含《火风暴》）](https://www.moddb.com/games/cc-tiberian-sun/downloads/cc-tiberian-sun-with-firestorm-free-full-game)。解压后选择 `SUN\Game.exe`，保留同目录下的 18 个《火风暴》战役地图文件。请勿混用旧版或 CnCNet 的文件。在 800×600 下，战役选择框可能缩到屏幕左上角。
+
 本版需要 64 位 Windows、.NET Framework 4.8 和非 Unicode 程序代码页 936。建议 1920×1080 无边框。出现乱码请记录，不必更改系统设置。更新时解压到新目录，不要覆盖旧副本。移除前备份自己的存档、截图和反馈。
 
 第一次只做 01 到 05 即可。退出游戏后回到本窗口，逐项选结果、填备注，点“导出反馈”。只在本机保存，不会自动发送。按 Print Screen 可截图，导出后把反馈文本和需要的截图交给组织者。若中途退出，请先导出。

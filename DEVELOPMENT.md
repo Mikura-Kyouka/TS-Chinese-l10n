@@ -359,6 +359,14 @@ The x86 surface test compared 12,977 map/name masks against direct unit IDs acro
 ### Sidebar names
 
 Only the campaign graphics build enables the sidebar label hook. The verified English 2.03 game thread installs it through the Detours code already linked by the pinned graphics build. The label routine at 0x5f66e0 takes a name, a point relative to the sidebar clipping rectangle, the rectangle and a width. Draw the Fusion Pixel mask on the sidebar surface before the game adds status indicators. Preserve the native path for disabled labels, unknown maps and names, or names that cannot fit one 60-pixel line. The price formatter and rules stay untouched. At 1920x1080 in the borderless Direct3D9 preview, GDI1A showed the power plant, refinery and barracks labels at the bottom of their icons with SidebarCameoText and ToolTips enabled. The power plant retained its price and Ready status. The other column and scrolling still need checks.
+## Game baseline
+
+Use the EA freeware English 2.03 SUN folder linked in [README.md](README.md). Game.exe SHA-256 is `bb26c4c7ad134a6f21f936f11f128816b2489a1917ecb0aa0e302ca31e1c86d5`. Keep the installer and in-process renderer pinned to this build. Older companion instructions and observations for the 314b9a18 build are historical. CnCNet uses a different executable and archive layout.
+
+The EA copy has two movie archives and 18 loose Firestorm maps. Validate the ordered map set before copying it privately. All 57 parsed campaign maps matched the previous build and all 57 subtitled movies passed identity checks. Never package maps. Use tools.playtest or the patch launcher for new tests.
+
+In a private EA copy with cnc-ddraw Direct3D9 borderless at 800×600, the Firestorm menu, FSNOD01 opening subtitles and objective 251 appeared in Chinese. The campaign selector appeared small at the top left. Check at 1080p, then test reloads and mission transitions. The initial subtitle timing ran early. All 34 fs-nod-council pairs were retimed against local audio after this run. Recheck the first two lines at frames 28 and 76 and the interruptions in game.
+
 ## Windows patch build
 
 The Windows Actions workflow runs tests on pushes, pull requests and manual runs. Pushes and manual runs upload the ZIP and SHA-256. Only a pushed v-prefixed tag requests a draft release. Inspect the artifact and test an extracted copy before publishing manually. The workflow needs read access for builds and contents write access only for the draft job.

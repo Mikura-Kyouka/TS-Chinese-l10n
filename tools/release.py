@@ -86,7 +86,7 @@ def build(version):
                 if not path.is_file():
                     continue
                 name = path.relative_to(folder).as_posix()
-                if name.lower().endswith((".mix", ".vqa", ".sav", ".tsv", ".log", ".inc",
+                if name.lower().endswith((".mix", ".map", ".vqa", ".sav", ".tsv", ".log", ".inc",
                                           "/game.exe", "/language.dll")) or "local/" in name:
                     raise ValueError(name)
                 z.write(path, name)

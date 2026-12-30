@@ -29,6 +29,8 @@ Use open fonts with verified redistribution rights for menu images, glyph atlase
 
 ## Current checkpoint
 
+Use only the ModDB EA freeware SUN folder for new builds and playtests. See [game baseline](DEVELOPMENT.md#game-baseline). Keep the old companion and its address studies historical. Recheck the retimed Firestorm Nod council scene in game and check campaign selector sizing at 1080p.
+
 For distribution use the [archive-independent build](DEVELOPMENT.md#windows-patch-build). Stage intended sources before packaging. Never upload a prepared game folder or local catalogs. Test cloud fixtures separately from real game data. Keep tag releases as drafts for the maintainer.
 
 Use `py -3 -m tools.playtest GAME --name ts-zh-demo` after the runtime and native builds for [guided playtests](DEVELOPMENT.md#guided-playtest). Keep both PLAYTEST guides aligned with the launcher and verify its --check mode. Testers should start only Playtest.exe. Keep generated game copies private.

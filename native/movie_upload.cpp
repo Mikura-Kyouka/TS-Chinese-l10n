@@ -10,7 +10,7 @@ static bool englishGame() {
         return false;
     HANDLE file = CreateFileW(path, GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, 0, nullptr);
     if (file == INVALID_HANDLE_VALUE) return false;
-    bool valid = supported(file);
+    bool valid = supported(file, true);
     CloseHandle(file);
     return valid;
 }

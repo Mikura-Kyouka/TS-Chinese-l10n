@@ -63,11 +63,14 @@ def compile_driver(briefings=False):
 
 
 def build(game, name, briefings=False):
-    from tools import briefing_live
+    from tools import briefing_live, install
+    install.validate(game.resolve(), (LOCAL / name / "game").resolve())
     dll = compile_driver(briefings)
     with redirect_stdout(io.StringIO()):
         preview.build(game, name, resources=briefing_live.build if briefings else None)
     folder = LOCAL / name / "game"
+    for filename in install.EA_MAPS:
+        shutil.copyfile(game / filename, folder / filename)
     if briefings:
         from tools import runtime, units
         maps = [key.split("/")[0] for key in runtime.catalog(game) if key.endswith("/TITLE")]
@@ -77,10 +80,13 @@ def build(game, name, briefings=False):
     shutil.copyfile(dll.parents[2] / "src/detours/LICENSE.md", folder / "Detours-LICENSE.md")
     shutil.copyfile(folder.parent / "ts_l10n.dll", folder / "ts_l10n.dll")
     config = folder / "ddraw.ini"
+    if not config.exists():
+        shutil.copyfile(ROOT / "config/playtest-ddraw.ini", config)
     raw = config.read_bytes()
     if raw.count(b"[game]") != 1:
         raise ValueError("Expected cnc-ddraw Game profile")
-    config.write_bytes(raw.replace(b"[game]", b"[game]\r\nrenderer=direct3d9"))
+    if not raw.split(b"[game]")[1].lstrip().startswith(b"renderer=direct3d9"):
+        config.write_bytes(raw.replace(b"[game]", b"[game]\r\nrenderer=direct3d9"))
     print(f"Run {folder / 'Game.exe'} directly for native movie captions.")
 
 
