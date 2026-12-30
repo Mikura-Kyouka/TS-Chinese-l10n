@@ -7,6 +7,8 @@ EA has not endorsed and does not support this product.
 
 本版仅支持 [ModDB 上的 EA 英文免费版（含《火风暴》）](https://www.moddb.com/games/cc-tiberian-sun/downloads/cc-tiberian-sun-with-firestorm-free-full-game)。解压后选择 `SUN\Game.exe`，保留同目录下的 18 个《火风暴》战役地图文件。请勿混用旧版或 CnCNet 的文件。在 800×600 下，战役选择框可能缩到屏幕左上角。
 
+关闭 StretchMovies 时，游戏分辨率至少为 1280×960 的副本会将居中的 640×400 全屏影片自动放大到 1280×800，字幕显示在下方。空间不足时保留原尺寸。菜单和小窗通话不放大。
+
 本版需要 64 位 Windows、.NET Framework 4.8 和非 Unicode 程序代码页 936。建议 1920×1080 无边框。出现乱码请记录，不必更改系统设置。更新时解压到新目录，不要覆盖旧副本。移除前备份自己的存档、截图和反馈。
 
 第一次只做 01 到 05 即可。退出游戏后回到本窗口，逐项选结果、填备注，点“导出反馈”。只在本机保存，不会自动发送。按 Print Screen 可截图，导出后把反馈文本和需要的截图交给组织者。若中途退出，请先导出。

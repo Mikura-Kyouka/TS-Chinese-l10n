@@ -46,7 +46,11 @@ After the runtime and native builds, run `py -3 -m tools.movie_preview GAME --br
 
 On a static main menu or during full-screen video, hold Shift for 960×600 or Ctrl for 1280×800. Release to return to 640×400 before clicking. Compare each size separately for menu text and movie motion. Nearest-neighbor sampling at 1.5× has uneven pixel widths. Captions keep the same size below the picture. The experiment samples black margins on the foreground 1080p texture. It cannot identify every scene, so avoid these keys during gameplay or dialogs. Check movie-upload.log for preview heights 400, 600 and 800. Input mapping and fixchilds remain unchanged.
 
-The DirectDraw check verifies both scaled rectangles, margin rejection and caption placement on synthetic pixels. Real menu placement, keyboard behavior and motion quality await feedback.
+The DirectDraw check verifies both scaled rectangles, margin rejection and caption placement on synthetic pixels. The maintainer tried both sizes at 1080p and chose to enlarge only movies.
+
+### Automatic movie scaling
+
+In regular builds the verified player must report a centered 640×400 frame on a 16-bit texture of at least 1280×960. Double the movie before checking for dialogue. Keep 80 pixels below the image for captions. Check for movie-2x in movie-upload.log. No hotkeys or mouse adjustments are required. The DirectDraw test covers pixel replication, padded rows, caption placement and fallback for small screens, off-center frames and small video messages. Verify continuous playback, transitions and menu restoration in game. Keep StretchMovies disabled.
 
 ### Movie geometry in English 2.03
 

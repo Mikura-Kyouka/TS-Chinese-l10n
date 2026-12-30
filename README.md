@@ -12,6 +12,8 @@ If you have **TS-Chinese-VERSION.zip**, extract it to a new folder outside the o
 
 Use only the [English EA freeware release with Firestorm on ModDB](https://www.moddb.com/games/cc-tiberian-sun/downloads/cc-tiberian-sun-with-firestorm-free-full-game). Extract it and select `SUN\Game.exe`. Keep all 18 loose Firestorm campaign maps beside it. Do not mix in older builds or CnCNet files. At 800×600 the campaign selector may appear small in the upper left.
 
+With StretchMovies off and a game resolution of at least 1280×960, centered 640×400 full-screen movies automatically double to 1280×800 with captions below. Smaller screens keep the original movie size. Menus and small video messages stay at their original size.
+
 In a prepared folder, double-click **Playtest.exe**, choose English and click Launch game. Follow steps 01 through 05 in the [playtest guide](PLAYTEST.md) for both menus, subtitles, opening missions, briefings, messages and sidebar labels. Skirmish settings are optional. Switch campaigns through the game menus. Skip the separate experiments below.
 
 After exiting the game, choose each step in the launcher, record results and notes and export the report before closing. Press Print Screen for screenshots and send selected images with the report yourself. The launcher uploads nothing. The folder contains game assets and should stay private. See [build instructions](DEVELOPMENT.md#guided-playtest) for preparation.

@@ -4,7 +4,7 @@
 #include <windows.h>
 #include <ddraw.h>
 #include "movie_ddraw.h"
-#include "scale_preview.h"
+#include "movie_scale.h"
 #include <algorithm>
 #include <cassert>
 #include <cstdio>
@@ -25,7 +25,7 @@ static DDSURFACEDESC lockSurface(IDirectDrawSurface* surface) {
 }
 
 static void checkScale() {
-    ScalePreview scale;
+    MovieScale scale;
     for (unsigned halves : {3u, 4u}) {
         std::vector<unsigned char> pixels(4096*1080);
         TextSurface s{pixels.data(), 4096*1080, 1920, 1080, 4096, 2};
@@ -36,10 +36,16 @@ static void checkScale() {
                 p[1] = static_cast<unsigned char>(y);
             }
         pixels[0] = 1;
-        assert(scale.apply(s, halves) == 400);
+        assert(scale.compare(s, halves) == 400);
         pixels[0] = 0;
-        assert(scale.apply(s, 2) == 400);
-        unsigned height = scale.apply(s, halves), width = halves*320;
+        assert(scale.compare(s, 2) == 400);
+        assert(scale.movie(s, 640, 340, 160, 100) == 400);
+        assert(scale.movie(s, 639, 340, 640, 400) == 400);
+        auto shortView = s;
+        shortView.height = 900;
+        assert(scale.movie(shortView, 640, 250, 640, 400) == 400);
+        unsigned height = halves == 4 ? scale.movie(s, 640, 340, 640, 400) : scale.compare(s, halves);
+        unsigned width = halves*320;
         assert(height == halves*200);
         for (unsigned y = 0; y < height; ++y) {
             auto row = s.data+((1080-height)/2+y)*s.pitch+1920-width;

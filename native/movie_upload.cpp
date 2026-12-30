@@ -2,9 +2,7 @@
 #define NOMINMAX
 #include "supported.h"
 #include "movie_surface.h"
-#ifdef TS_SCALE_PREVIEW
-#include "scale_preview.h"
-#endif
+#include "movie_scale.h"
 
 static bool englishGame() {
     wchar_t path[MAX_PATH];
@@ -44,14 +42,14 @@ extern "C" void ts_movie_upload(void* pixels, int pitch, int width, int height, 
         TextSurface view{static_cast<unsigned char*>(pixels), unsigned(height*pitch),
                          unsigned(width), unsigned(height), unsigned(pitch), 2};
         unsigned displayHeight = 400;
+        static MovieScale scale;
 #ifdef TS_SCALE_PREVIEW
-        static ScalePreview scale;
         DWORD owner = 0;
         GetWindowThreadProcessId(GetForegroundWindow(), &owner);
         if (owner == GetCurrentProcessId()) {
             unsigned halves = (GetAsyncKeyState(VK_CONTROL) & 0x8000) ? 4u :
                               (GetAsyncKeyState(VK_SHIFT) & 0x8000) ? 3u : 2u;
-            displayHeight = scale.apply(view, halves);
+            displayHeight = scale.compare(view, halves);
         }
         static unsigned previous = 400;
         if (previous != displayHeight) {
@@ -71,9 +69,19 @@ extern "C" void ts_movie_upload(void* pixels, int pitch, int width, int height, 
             last = nullptr;
             return;
         }
+#ifndef TS_SCALE_PREVIEW
+        if (clock.frames && clock.frame < clock.frames) {
+            displayHeight = scale.movie(view, movie.x, movie.y, movie.w, movie.h);
+            static DWORD previousDecoder = 0;
+            if (displayHeight == 800 && previousDecoder != movie.decoder) {
+                record("movie-2x", clock.frames, 1280, 800);
+                previousDecoder = movie.decoder;
+            }
+        }
+#endif
         auto cue = caption_at(clock.frames, clock.frame);
         if (!cue) { last = nullptr; return; }
-        const unsigned top = displayHeight == 400 ? unsigned(movie.y) : (1080-displayHeight)/2;
+        const unsigned top = displayHeight == 400 ? unsigned(movie.y) : (view.height-displayHeight)/2;
         if (captions.upload(view, movie.x, top, clock.frames, clock.frame, displayHeight) && cue != last) {
             record(cue->key, clock.frame, width, height);
             last = cue;

@@ -29,7 +29,7 @@ Use open fonts with verified redistribution rights for menu images, glyph atlase
 
 ## Current checkpoint
 
-Prefer scripted offline checks. Leave interactive comparisons to the maintainer unless requested. The [1080p scale preview](DEVELOPMENT.md#1080p-scale-preview) passed offline checks only. Compare menu and movie sizes separately before choosing defaults. Defer child-window changes.
+Prefer scripted offline checks. Leave interactive comparisons to the maintainer unless requested. The maintainer selected 2× for full-screen movies only after the [1080p scale preview](DEVELOPMENT.md#1080p-scale-preview). Keep menus, mouse mapping and child windows unchanged. Check automatic scaling, silent frames and the return to the menu in game.
 
 Build cnc-ddraw from the indexed third_party/cnc-ddraw submodule. Follow the [fork workflow](DEVELOPMENT.md#movie-texture-preview). Stage the gitlink before testing and verify the packaged source matches the build.
 
