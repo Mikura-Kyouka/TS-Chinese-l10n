@@ -10,40 +10,24 @@ from pathlib import Path
 from tools.paths import ROOT
 from tools import preview
 
-REVISION = "541b5de218ec3fbd6ea91e606ebfadc07c1786b0"
+DRIVER = ROOT / "third_party/cnc-ddraw"
 LOCAL = ROOT / "local"
 
 
+def driver_archive():
+    if not (DRIVER / ".git").exists():
+        raise RuntimeError("Run git submodule update --init --recursive")
+    revision = subprocess.check_output(
+        ["git", "rev-parse", ":third_party/cnc-ddraw"], cwd=ROOT, text=True).strip()
+    return subprocess.check_output(["git", "archive", "--format=zip", revision], cwd=DRIVER)
+
+
 def compile_driver(briefings=False):
-    source = LOCAL / "cnc-src"
-    archive = subprocess.check_output(["git", "archive", "--format=zip", REVISION], cwd=source)
+    archive = driver_archive()
     work = LOCAL / "movie-driver"
     with zipfile.ZipFile(io.BytesIO(archive)) as files:
         files.extractall(work)
-    render = work / "src/render_d3d9.c"
-    raw = render.read_bytes()
-    marker = b"IDirect3DTexture9_UnlockRect(g_d3d9.surface_tex[tex_index], 0);"
-    if raw.count(marker) != 1:
-        raise ValueError("Unexpected upload path")
-    render.write_bytes(b"extern void ts_movie_upload(void*, int, int, int, int);\n" +
-                       raw.replace(marker, b"ts_movie_upload(lock_rc.pBits, lock_rc.Pitch, "
-                                   b"g_ddraw.primary->width, g_ddraw.primary->height, "
-                                   b"g_ddraw.primary->bpp);\n                    " + marker))
-    if briefings:
-        surface = work / "src/ddsurface.c"
-        raw = surface.read_bytes()
-        marker = b"HRESULT dds_Unlock(IDirectDrawSurfaceImpl* This, LPRECT lpRect)"
-        if raw.count(marker) != 1:
-            raise ValueError("Unexpected surface unlock path")
-        pos = raw.index(b"{", raw.index(marker)) + 1
-        surface.write_bytes(b"extern void ts_briefing_tick(void);\n" + raw[:pos] +
-                            b"\n    ts_briefing_tick();\n" + raw[pos:])
-    project = work / "cnc-ddraw.vcxproj"
-    project.write_bytes(project.read_bytes().replace(
-        b"<Link>", b"<Link><GenerateDebugInformation>false</GenerateDebugInformation>").replace(
-        b"<ClCompile>", b"<ClCompile><DebugInformationFormat>None</DebugInformationFormat>"
-        b"<MultiProcessorCompilation>true</MultiProcessorCompilation>").replace(
-        b"avifil32.lib;", b"movie_upload.obj;ts_l10n.lib;bcrypt.lib;avifil32.lib;"))
+    mode = "Campaign" if briefings else "Movie"
     runtime = LOCAL / "runtime"
     shutil.copyfile(runtime / "ts_l10n.lib", work / "ts_l10n.lib")
     where = Path(os.environ["ProgramFiles(x86)"]) / "Microsoft Visual Studio/Installer/vswhere.exe"
@@ -56,9 +40,10 @@ def compile_driver(briefings=False):
                       ('@cl /DTS_CAMPAIGN /Isrc /nologo ' if briefings else '@cl /nologo ') +
                       ' /c /std:c++17 /EHsc /W4 /WX /MT /O2 /I..\\runtime '
                       '..\\..\\native\\movie_upload.cpp || exit /b 1\n'
-                      '@msbuild cnc-ddraw.sln /m /p:Configuration=Release /p:Platform=x86 /p:WholeProgramOptimization=false '
+                      f'@msbuild cnc-ddraw.sln /m /p:TSLocalization={mode} /p:Configuration=Release /p:Platform=x86 /p:WholeProgramOptimization=false '
                       '/v:quiet /nologo || exit /b 1\n', encoding="ascii")
     subprocess.run([str(script)], cwd=work, check=True)
+    (work / "cnc-source.zip").write_bytes(archive)
     return work / "bin/Release/ddraw.dll"
 
 

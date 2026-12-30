@@ -1,5 +1,7 @@
 # Developer handoff
 
+Initialize third_party/cnc-ddraw with `git submodule update --init --recursive`. The ts-l10n fork provides optional Movie and Campaign callbacks. Scaling and child-window behavior are unchanged.
+
 Use the ModDB EA freeware SUN folder linked in README.md for all new work. The previous installation has unknown provenance. See [game baseline](DEVELOPMENT.md#game-baseline) for the EA playtest and remaining subtitle check.
 
 Read AGENTS.md and check the current working tree before editing. Use DEVELOPMENT.md for procedures. Keep updates concise and in Chinese. Commit verified milestones locally.

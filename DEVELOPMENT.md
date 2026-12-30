@@ -32,7 +32,9 @@ All 57 map records and pixel banks matched fresh isolated packages built with th
 
 ### Movie texture preview
 
-Run the native build and the DirectDraw staging check first. On Windows with ACP 936, Git, Visual Studio x86 C++ tools, MSBuild and a Windows SDK, clone the [cnc-ddraw upstream release](https://github.com/FunkyFr3sh/cnc-ddraw/tree/541b5de218ec3fbd6ea91e606ebfadc07c1786b0) once with `git clone --depth 1 --branch v7.1.0.0 https://github.com/FunkyFr3sh/cnc-ddraw.git local/cnc-src`. Run `py -3 -m tools.movie_preview GAME`. Keep local/movie-driver reserved for regenerated build files. The build extracts the pinned Git tree there, adds movie_upload.cpp to the Direct3D 9 texture upload and selects that renderer in a fresh preview. cnc-ddraw 7.1 and bundled Detours use MIT licenses. Keep both upstream notices with private builds. Do not commit their sources, binaries or game data.
+Run the native build first. After building the driver, run the [DirectDraw staging check](#directdraw-staging-check) before launching the game. On Windows with ACP 936, Git, Visual Studio x86 C++ tools, MSBuild and a Windows SDK, run `git submodule update --init --recursive` and then `py -3 -m tools.movie_preview GAME`. Keep local/movie-driver reserved for generated files. The build extracts the indexed third_party/cnc-ddraw commit into that directory and links native/movie_upload.cpp using the Movie or Campaign MSBuild option. The source ZIP in the patch is the archive used to build the driver. Keep both MIT notices for cnc-ddraw and Detours.
+
+The [fork branch](https://github.com/Mikura-Kyouka/cnc-ddraw/tree/ts-l10n) starts at upstream 7.1 (541b5de). For driver changes, work on ts-l10n inside the submodule, commit there and stage the gitlink in the parent before testing. Uncommitted driver edits and branch tips are ignored. Ensure the pinned commit is available on the fork before publishing the parent. Avoid submodule update --remote for reproducible builds.
 
 Run the new Game.exe directly. English 2.03 identification gates clock reads. Inspect movie-upload.log in the game directory for render-thread observations. A texture pitch of 4096 at 1920×1080 is distinct from the 3840-byte game surface pitch. The upload receives a fresh primary copy, leaving decoder pixels untouched. Confirm visible text separately from cue logging. The earlier MovieBlit experiment remains a standalone test.
 
@@ -46,7 +48,7 @@ MovieBlit accepts a source rectangle and a movie-sized scratch surface. The sepa
 
 ### DirectDraw staging check
 
-After native/build.cmd, create a fresh ignored directory under local/ and copy ddraw_check.exe and ts_l10n.dll from local/runtime plus ddraw.dll and ddraw.ini from the supported game. Run .\ddraw_check.exe inside that directory. Keep these files private. The test uses an invisible window, normal cooperative level and three system-memory offscreen surfaces. It does not launch Game.exe.
+After native/build.cmd, create a fresh ignored directory under local/ and copy ddraw_check.exe and ts_l10n.dll from local/runtime plus the built local/movie-driver/bin/Release/ddraw.dll and config/playtest-ddraw.ini renamed to ddraw.ini. Run .\ddraw_check.exe inside that directory. Keep these files private. The test uses an invisible window, normal cooperative level and three system-memory offscreen surfaces. It does not launch Game.exe.
 
 With cnc-ddraw 7.1.0.0 (541b5de), the requested 640x400 RGB565 surfaces returned pitch 1280. MovieBlit writes only to scratch, unlocks before copying and falls back to plain video for unsupported formats or missing scratch. All 1,177 cue starts matched the reference compositor, with byte-identical source pixels. Check actual movie dimensions, pixel format, clipping and destination scaling in game before connecting this adapter. The test uses generated pixels and does not prove the live game uses the same format.
 
@@ -371,7 +373,7 @@ In a private EA copy with cnc-ddraw Direct3D9 borderless at 800×600, the Firest
 
 The Windows Actions workflow runs tests on pushes, pull requests and manual runs. Pushes and manual runs upload the ZIP and SHA-256. Only a pushed v-prefixed tag requests a draft release. Inspect the artifact and test an extracted copy before publishing manually. The workflow needs read access for builds and contents write access only for the draft job.
 
-To reproduce on Windows, use a clean checkout with the [graphics prerequisites](#movie-texture-preview), the VS x86 tools, .NET Framework compiler and Python 3.13.12. Place the pinned cnc-ddraw checkout under local/cnc-src. Run:
+To reproduce on Windows, use a clean checkout with the [graphics prerequisites](#movie-texture-preview), the VS x86 tools, .NET Framework compiler and Python 3.13.12. Initialize the pinned driver with `git submodule update --init --recursive`. Run:
 
 ```powershell
 py -3 -m unittest -v

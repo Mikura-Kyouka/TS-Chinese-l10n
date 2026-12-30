@@ -32,7 +32,7 @@ def interpreter(archive, dest):
 
 
 def include(name):
-    return (name in {"LICENSE", "PLAYTEST.md", "PLAYTEST.zh-CN.md", "DEVELOPMENT.md",
+    return (name in {"LICENSE", ".gitmodules", "PLAYTEST.md", "PLAYTEST.zh-CN.md", "DEVELOPMENT.md",
                      "README.md", "README.zh-CN.md", ".github/workflows/patch.yml",
                      "tools/Game.exe.manifest", "translations/zh-CN.json", ".gitattributes"}
             or re.fullmatch(r"(native/[^/]+\.(cpp|cs|h|cmd)|tools/\w+\.py|config/[^/]+\.(json|ini)"
@@ -59,8 +59,7 @@ def stage(folder, driver, version):
     source = driver.parents[2]
     shutil.copyfile(source / "LICENSE", binaries / "cnc-ddraw-LICENSE.txt")
     shutil.copyfile(source / "src/detours/LICENSE.md", binaries / "Detours-LICENSE.md")
-    subprocess.run(["git", "archive", "--format=zip", "-o", data / "cnc-source.zip",
-                    movie_preview.REVISION], cwd=LOCAL / "cnc-src", check=True)
+    shutil.copyfile(source / "cnc-source.zip", data / "cnc-source.zip")
     exe = playtest.compile_launcher(folder)
     exe = exe.rename(folder / "TS-Chinese.exe")
     subprocess.run([exe, "--check"], cwd=folder, check=True, timeout=30)
