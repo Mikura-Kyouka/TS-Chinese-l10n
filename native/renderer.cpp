@@ -4,25 +4,36 @@
 #include <cstdio>
 #include <cstring>
 #include <iterator>
+#include <fstream>
+#include <map>
+#include <string>
 
 struct Glyph { unsigned short width, rows[12]; };
 struct Entry { const char* key; unsigned offset, length, width, height; };
 #include "catalog.inc"
 
-struct Tooltip { const char* map; const char* name; const char* unit; };
-static constexpr Tooltip tooltips[] = {
-#include "tooltips.inc"
-};
+using Names = std::map<std::pair<std::string, std::string>, std::string>;
+
+static Names readNames() {
+    std::ifstream input("ts-names.tsv", std::ios::binary | std::ios::ate);
+    if (!input || input.tellg() > 2*1024*1024) return {};
+    input.seekg(0);
+    Names names;
+    std::string line;
+    while (std::getline(input, line)) {
+        auto first = line.find('\t'), last = line.rfind('\t');
+        if (first >= last || last-first < 2 || line.compare(last+1, 5, "UNIT/") ||
+            line.size() > 512 || line.find('\0') != std::string::npos) return {};
+        auto pair = std::make_pair(line.substr(0, first), line.substr(first+1, last-first-1));
+        if (!names.emplace(pair, line.substr(last+1)).second) return {};
+    }
+    return names;
+}
 
 static const char* unitKey(const char* map, const char* name) {
-    auto row = std::lower_bound(std::begin(tooltips), std::end(tooltips), name,
-        [map](const Tooltip& a, const char* b) {
-            int order = std::strcmp(a.map, map);
-            return order ? order < 0 : std::strcmp(a.name, b) < 0;
-        });
-    if (row == std::end(tooltips) || std::strcmp(row->map, map) ||
-        std::strcmp(row->name, name)) return nullptr;
-    return row->unit;
+    static const Names names = readNames();
+    auto row = names.find({map, name});
+    return row == names.end() ? nullptr : row->second.c_str();
 }
 
 static const Entry* lookup(const char* key) {

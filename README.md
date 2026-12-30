@@ -8,6 +8,8 @@ This unofficial project is a work in progress. The local playtest requires your 
 
 ## Guided playtest
 
+If you have **TS-Chinese-VERSION.zip**, extract it to a new folder outside the original installation. Open **TS-Chinese.exe** and select Game.exe from English 2.03 with Firestorm. First launch creates a private copy. This requires 64-bit Windows, .NET Framework 4.8, system code page 936 and at least 3 GB free. Share only the original patch ZIP. Keep generated directories private.
+
 In a prepared folder, double-click **Playtest.exe**, choose English and click Launch game. Follow steps 01 through 05 in the [playtest guide](PLAYTEST.md) for both menus, subtitles, opening missions, briefings, messages and sidebar labels. Skirmish settings are optional. Switch campaigns through the game menus. Skip the separate experiments below.
 
 After exiting the game, choose each step in the launcher, record results and notes and export the report before closing. Press Print Screen for screenshots and send selected images with the report yourself. The launcher uploads nothing. The folder contains game assets and should stay private. See [build instructions](DEVELOPMENT.md#guided-playtest) for preparation.

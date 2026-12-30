@@ -6,10 +6,15 @@ using System.Drawing;
 using System.Windows.Forms;
 using System.Reflection;
 using System.Linq;
+using System.Threading.Tasks;
 
 class Playtest : Form {
     static readonly string root = AppDomain.CurrentDomain.BaseDirectory;
     static readonly string game = Path.Combine(root, "game");
+    static readonly string python = Path.Combine(root, @"data\python\python.exe");
+    static readonly string versionFile = Path.Combine(root, "data", "version.txt");
+    static readonly string version = File.Exists(versionFile) ? File.ReadAllText(versionFile).Trim() : "01";
+    bool preparing;
     static readonly string[] required = "Game.exe ddraw.dll ts_l10n.dll Language.dll expand99.mix ecache98.mix ecache99.mix MISSION.INI MISSION1.INI BATTLE.INI BATTLEFS.INI TUTORIAL.INI".Split(' ');
     static string[] Read(string lang) {
         using (var input = new StreamReader(Assembly.GetExecutingAssembly().GetManifestResourceStream(lang), Encoding.UTF8))
@@ -31,7 +36,7 @@ class Playtest : Form {
     string L(string zh,string en) {return lang == 0 ? zh : en;}
     void Set(Control c,int x,int y,int w,int h) {c.SetBounds(x,y,w,h); Controls.Add(c);}
     public Playtest() {
-        Text = "TS  /  中文试玩   ·   01";
+        Text = "TS  /  中文试玩   ·   " + version;
         Font = new Font("Microsoft YaHei UI",10);
         StartPosition = FormStartPosition.CenterScreen;
         ClientSize = new Size(890,586);
@@ -76,13 +81,14 @@ class Playtest : Form {
         language.Click += delegate {lang=1-lang; Populate();};
         notes.TextChanged += delegate {if(!updating){remarks[idx]=notes.Text; dirty=true;}};
         status.SelectedIndexChanged += delegate {if(!updating){results[idx]=status.SelectedIndex; dirty=true;}};
-        play.Click += delegate {Launch();};
+        play.Click += async delegate {await Launch();};
         export.Click += delegate {Save();};
         shots.Click += delegate {
             try {var dir=Directory.CreateDirectory(Path.Combine(game,"Screenshots")); Process.Start("explorer.exe", "\"" + dir.FullName + "\"");}
             catch(Exception e){MessageBox.Show(e.Message);}
         };
         FormClosing += (s,e) => {
+            if(preparing){e.Cancel=true;return;}
             if(!dirty) return;
             var answer=MessageBox.Show(L("关闭前导出反馈吗？","Export feedback before closing?"),Text,MessageBoxButtons.YesNoCancel);
             e.Cancel=answer==DialogResult.Cancel || (answer==DialogResult.Yes && !Save());
@@ -93,7 +99,8 @@ class Playtest : Form {
         updating=true;
         heading.Text=guides[lang][0].Split('\r')[0];
         language.Text=L("English","简体中文");
-        play.Text=L("启动游戏","Launch game");
+        play.Text=NeedsSetup()?L("选择英文版并开始","Select English game"):L("启动游戏","Launch game");
+        shots.Enabled=Directory.Exists(game);
         export.Text=L("导出反馈 (.txt)","Export feedback (.txt)");
         shots.Text=L("打开截图文件夹","Open screenshots");
         hint.Text=L("备注   ·   场景、原文、建议或截图文件名","Notes   ·   Scene, text, suggestion or screenshot");
@@ -112,7 +119,7 @@ class Playtest : Form {
         updating=false;
     }
     string Report(){
-        var report=new StringBuilder("TS-ZH 01 / English 2.03\r\n");
+        var report=new StringBuilder("TS-ZH " + version + " / English 2.03\r\n");
         for(int i=0;i<remarks.Length;i++){
             if(i==0 && String.IsNullOrWhiteSpace(remarks[i]))continue;
             report.AppendLine(list.Items[i]+"  "+(i==0?"":choices[lang][results[i]]));
@@ -122,16 +129,47 @@ class Playtest : Form {
     }
     bool Save(){
         using(var dialog=new SaveFileDialog()){
-            dialog.Filter="TXT|*.txt"; dialog.FileName="TS-ZH-01-"+DateTime.Now.ToString("yyyyMMdd-HHmmss")+".txt";
+            dialog.Filter="TXT|*.txt"; dialog.FileName="TS-ZH-"+version+"-"+DateTime.Now.ToString("yyyyMMdd-HHmmss")+".txt";
             if(dialog.ShowDialog()!=DialogResult.OK)return false;
             try{File.WriteAllText(dialog.FileName,Report(),Encoding.UTF8); dirty=false; return true;}
             catch(Exception e){MessageBox.Show(e.Message);return false;}
         }
     }
     static string Missing(){return String.Join(", ",required.Where(f=>!File.Exists(Path.Combine(game,f))));}
-    void Launch(){
+    static bool NeedsSetup(){return !Directory.Exists(game) && File.Exists(python);}
+    static string Prepare(string source) {
+        var start=new ProcessStartInfo(python,"-B -X utf8 -m tools.install \"" + source + "\""){
+            WorkingDirectory=Path.Combine(root,"data"), UseShellExecute=false,
+            CreateNoWindow=true, RedirectStandardError=true, StandardErrorEncoding=Encoding.UTF8
+        };
+        using(var child=Process.Start(start)){
+            string error=child.StandardError.ReadToEnd();
+            child.WaitForExit();
+            return child.ExitCode==0 ? null : error;
+        }
+    }
+    async Task Launch(){
         try {
             if(running!=null && !running.HasExited)return;
+            if(NeedsSetup()){
+                using(var dialog=new OpenFileDialog()){
+                    dialog.Title=L("选择英文 2.03 游戏目录中的 Game.exe","Select Game.exe in English 2.03 with Firestorm");
+                    dialog.Filter="Game.exe|Game.exe";
+                    if(dialog.ShowDialog()!=DialogResult.OK)return;
+                    var source=Path.GetDirectoryName(dialog.FileName);
+                    preparing=true;
+                    play.Enabled=language.Enabled=false;
+                    play.Text=L("正在生成中文副本…","Preparing game…");
+                    string error;
+                    try {error=await Task.Run(()=>Prepare(source));}
+                    finally {preparing=false; play.Enabled=language.Enabled=true; Populate();}
+                    if(error!=null){
+                        MessageBox.Show(L("准备失败。请检查英文版文件、系统代码页 936 和可用空间。\n",
+                                          "Check English files, Windows code page 936 and disk space.\n")+error);
+                        return;
+                    }
+                }
+            }
             string missing=Missing();
             if(missing.Length>0){MessageBox.Show(L("试玩目录缺少文件\n","Missing files\n")+missing);return;}
             running=Process.Start(new ProcessStartInfo(Path.Combine(game,"Game.exe")){WorkingDirectory=game,UseShellExecute=false});
@@ -144,7 +182,7 @@ class Playtest : Form {
         Application.EnableVisualStyles();
         using(var app=new Playtest()){
             if(args.Contains("--check")){
-                if(Missing().Length>0 || app.list.Items.Count!=8)return 1;
+                if((!NeedsSetup() && Missing().Length>0) || app.list.Items.Count!=8)return 1;
                 app.list.SelectedIndex=3; app.notes.Text="简报"; app.status.SelectedIndex=2;
                 app.lang=1; app.Populate(); app.list.SelectedIndex=1;
                 if(!app.Report().Contains("简报") || !app.Report().Contains("Issue") || app.list.Items.Count!=8)return 2;

@@ -12,7 +12,7 @@ from tools.pixel_font import FONT, glyph, pixel_mask
 from tools import subtitles, units
 
 
-def catalog(game):
+def catalog(game=None):
     def load(stem):
         return json.loads((TRANSLATIONS / (stem + ".zh-CN.json")).read_text("utf8"))
 
@@ -21,13 +21,21 @@ def catalog(game):
     units = load("units")
     overrides = load("mission-units")
     entries = {}
-    for i in range(2):
-        for name, record in parse(source(game, i)[0].decode("cp1252")).items():
-            key = name.removesuffix(".MAP")
-            entries[key + "/TITLE"] = titles[name]
-            entries[key + "/BRIEF"] = "\n".join(screen_lines(briefings[record["briefing"]]))
-            for ident, text in overrides.get(key, {}).items():
-                entries[key + "/UNIT/" + ident] = text
+    routes = {name: name.removesuffix(".MAP") for name in titles}
+    routes["GDI5C.MAP"] = "GDI5B"
+    if len(routes) != 57 or set(routes.values()) != briefings.keys():
+        raise ValueError("Unexpected briefing coverage")
+    if game is not None:
+        actual = {name: record["briefing"] for i in range(2)
+                  for name, record in parse(source(game, i)[0].decode("cp1252")).items()}
+        if routes != actual:
+            raise ValueError("Incompatible campaign routes")
+    for name, ref in routes.items():
+        key = name.removesuffix(".MAP")
+        entries[key + "/TITLE"] = titles[name]
+        entries[key + "/BRIEF"] = "\n".join(screen_lines(briefings[ref]))
+        for ident, text in overrides.get(key, {}).items():
+            entries[key + "/UNIT/" + ident] = text
     for ident, text in units["names"].items():
         entries["UNIT/" + ident] = text
     for ident, text in units["firestorm"].items():
@@ -79,10 +87,20 @@ def cameo_rows(entries):
         yield '{"%s",{%s}},' % (key, ",".join(f"0x{x:x}ULL" for x in bits))
 
 
-def build(game):
+def write_names(out, rows):
+    with (out / "ts-names.tsv").open("wb") as target:
+        for key, name, ident in rows:
+            if not name.isprintable() or not name:
+                raise ValueError("Invalid sidebar name")
+            target.write(f"{key}\t{name}\tUNIT/{ident}\n".encode("cp1252"))
+
+
+def build(game=None):
     entries = catalog(game)
     cues = []
-    for track in subtitles.build(game):
+    tracks = (subtitles.build(game) if game is not None else
+              [t for _, t, _ in subtitles.reviewed_tracks().values()])
+    for track in tracks:
         for start, stop, label in track["cues"]:
             key = f"SUB/{len(cues)}"
             entries[key] = label
@@ -94,8 +112,12 @@ def build(game):
     out.mkdir(parents=True, exist_ok=True)
     (out / "cameos.inc").write_text("\n".join(cameo_rows(entries)), encoding="ascii")
     maps = [key.split("/")[0] for key in entries if key.endswith("/TITLE")]
+    # CI fixtures exercise lookup only. Neither file is part of a release ZIP.
+    rows = (list(units.tooltip_index(units.reviewed_catalogs(game), maps)) if game is not None else
+            [("GDI1A", "Barracks", "GAPILE"), ("GDI1A", "Tiberium Refinery", "PROC")])
+    write_names(out, rows)
     with (out / "tooltips.inc").open("w", encoding="ascii") as header:
-        for key, name, ident in units.tooltip_index(units.reviewed_catalogs(game), maps):
+        for key, name, ident in rows:
             literal = "".join(f"\\{byte:03o}" for byte in name.encode("cp1252"))
             print(f'{{"{key}", "{literal}", "UNIT/{ident}"}},', file=header)
     (out / "cues.inc").write_text("\n".join(cues), encoding="ascii")
@@ -125,5 +147,5 @@ def build(game):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("game", type=Path)
+    parser.add_argument("game", type=Path, nargs="?")
     build(parser.parse_args().game)

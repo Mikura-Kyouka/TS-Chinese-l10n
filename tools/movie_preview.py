@@ -68,6 +68,10 @@ def build(game, name, briefings=False):
     with redirect_stdout(io.StringIO()):
         preview.build(game, name, resources=briefing_live.build if briefings else None)
     folder = LOCAL / name / "game"
+    if briefings:
+        from tools import runtime, units
+        maps = [key.split("/")[0] for key in runtime.catalog(game) if key.endswith("/TITLE")]
+        runtime.write_names(folder, units.tooltip_index(units.reviewed_catalogs(game), maps))
     shutil.copyfile(dll, folder / "ddraw.dll")
     shutil.copyfile(dll.parents[2] / "LICENSE", folder / "cnc-ddraw-LICENSE.txt")
     shutil.copyfile(dll.parents[2] / "src/detours/LICENSE.md", folder / "Detours-LICENSE.md")

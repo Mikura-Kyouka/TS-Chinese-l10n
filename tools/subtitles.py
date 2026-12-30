@@ -33,7 +33,7 @@ def subrip(track):
     return "\n".join(blocks)
 
 
-def build(game):
+def reviewed_tracks():
     tracks = {}
     for path in sorted((TRANSLATIONS / "subtitles").glob("*.zh-CN.json")):
         track = json.loads(path.read_text("utf8"))
@@ -43,6 +43,11 @@ def build(game):
         tracks[digest] = (path.stem, track, subrip(track))
     if not tracks:
         raise ValueError("No tracks")
+    return tracks
+
+
+def build(game):
+    tracks = reviewed_tracks()
     out = ROOT / "local" / "subtitles"
     out.mkdir(parents=True, exist_ok=True)
     matches = set()

@@ -359,6 +359,24 @@ The x86 surface test compared 12,977 map/name masks against direct unit IDs acro
 ### Sidebar names
 
 Only the campaign graphics build enables the sidebar label hook. The verified English 2.03 game thread installs it through the Detours code already linked by the pinned graphics build. The label routine at 0x5f66e0 takes a name, a point relative to the sidebar clipping rectangle, the rectangle and a width. Draw the Fusion Pixel mask on the sidebar surface before the game adds status indicators. Preserve the native path for disabled labels, unknown maps and names, or names that cannot fit one 60-pixel line. The price formatter and rules stay untouched. At 1920x1080 in the borderless Direct3D9 preview, GDI1A showed the power plant, refinery and barracks labels at the bottom of their icons with SidebarCameoText and ToolTips enabled. The power plant retained its price and Ready status. The other column and scrolling still need checks.
+## Windows patch build
+
+The Windows Actions workflow runs tests on pushes, pull requests and manual runs. Pushes and manual runs upload the ZIP and SHA-256. Only a pushed v-prefixed tag requests a draft release. Inspect the artifact and test an extracted copy before publishing manually. The workflow needs read access for builds and contents write access only for the draft job.
+
+To reproduce on Windows, use a clean checkout with the [graphics prerequisites](#movie-texture-preview), the VS x86 tools, .NET Framework compiler and Python 3.13.12. Place the pinned cnc-ddraw checkout under local/cnc-src. Run:
+
+```powershell
+py -3 -m unittest -v
+py -3 -m tools.dialogue_review
+py -3 -m tools.release v0.1.0-alpha
+```
+
+The package stages the Git index with a source allowlist. Keep the index and build inputs identical. Only share the ZIP and digest in local/dist. The package includes project source, licenses, pinned graphics source and the [CPython 3.13.12 Windows x64 embeddable distribution](https://www.python.org/downloads/release/python-31312/) with its license. The builder checks the archive hash before extraction and adds the data directory to the isolated module path. No pip or system Python is needed on the tester's PC.
+
+The game-free runtime build derives 57 routes from the title keys with the shared GDI5C briefing. It uses two synthetic name lookups only for native tests. The installer checks the real routes, movie identities, English 2.03 executable, supporting libraries and resources before committing a new game directory. The renderer reads ts-names.tsv from the game working directory. Keep this file private. Use the full runtime and native checks with GAME to test all 12,977 lookups. Building the ZIP replaces local/runtime test inputs with fixtures.
+
+Extract into a new writable directory outside the installation. Follow PLAYTEST.md. Check the launcher, menus, first GDI sidebar labels and subtitles. Reopening the same launcher should reuse its private game folder. Installation failure must leave the English source and existing copies alone. A local build does not verify GitHub runner availability, permissions or draft creation.
+
 ## Guided playtest
 
 Prepare the [graphics prerequisites](#movie-texture-preview) and use Windows with ACP 936, the .NET Framework 4 compiler and a working English 2.03 installation including Firestorm. From the repository root run:

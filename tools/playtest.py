@@ -9,10 +9,7 @@ from tools import movie_preview
 from tools.paths import ROOT
 
 
-def launcher(folder):
-    folder = folder.resolve()
-    if folder.parent != (ROOT / "local").resolve() or not (folder / "game").is_dir():
-        raise ValueError("Expected a private campaign preview")
+def compile_launcher(folder):
     exe = folder / "Playtest.exe"
     if exe.exists():
         raise FileExistsError(exe)
@@ -20,6 +17,14 @@ def launcher(folder):
     subprocess.run([compiler, "/nologo", "/target:winexe", "/platform:x86", "/codepage:65001",
                     "/resource:PLAYTEST.zh-CN.md,zh", "/resource:PLAYTEST.md,en",
                     "/out:" + str(exe), ROOT / "native/Playtest.cs"], cwd=ROOT, check=True)
+    return exe
+
+
+def launcher(folder):
+    folder = folder.resolve()
+    if folder.parent != (ROOT / "local").resolve() or not (folder / "game").is_dir():
+        raise ValueError("Expected a private campaign preview")
+    exe = compile_launcher(folder)
     subprocess.run([exe, "--check"], cwd=folder, check=True, timeout=30)
     # Keep the obsolete companion out of the tester's folder.
     for name in ("briefing.exe", "ts_l10n.dll"):

@@ -2,7 +2,9 @@
 
 EA has not endorsed and does not support this product. For local testing with a preview built from your own English 2.03 installation including Firestorm. Do not forward game folders, movies or saves.
 
-Double-click Playtest.exe in the prepared folder, choose English and click Launch game. No developer tools or file replacement required. Tested with Simplified Chinese for non-Unicode programs and 1920×1080 borderless. Report garbled text without changing system settings.
+Extract the whole patch ZIP to a new folder outside the game with at least 3 GB free. Open TS-Chinese.exe, choose English, click Select English game and pick the original Game.exe. The launcher prepares a private game folder and starts it. Use Launch game thereafter. Prepared local builds use Playtest.exe directly. No developer tools or replacement of original files required.
+
+This alpha requires 64-bit Windows with .NET Framework 4.8 and code page 936 for non-Unicode programs. We recommend 1920×1080 borderless. Report garbled text without changing system settings. Use a fresh folder for updates. Back up personal saves, screenshots and reports before removing a preview.
 
 Start with 01 through 05. After leaving the game, select results, add notes and export feedback. Nothing is sent automatically. Press Print Screen for a screenshot. Send the exported text and relevant screenshots to the organizer yourself. Export before closing.
 

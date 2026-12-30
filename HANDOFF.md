@@ -4,6 +4,10 @@ Read AGENTS.md and check the current working tree before editing. Use DEVELOPMEN
 
 ## Current checkpoint
 
+Use tools.release for a shareable ZIP and tools.playtest for a private prepared folder. Keep the original English assets on the tester's machine. Check the first hosted run and the tag draft only after the maintainer pushes. Do not publish.
+
+The clean local v0.1.0-alpha build passed 67 tests. First launch from a Chinese path with spaces created the copy using English 2.03 on ACP 936. At 1920×1080 borderless, GDI1A showed Chinese prompts and all three opening sidebar names. The second launch reused the copy and displayed opening subtitles. Firestorm and other machines need a separate packaged check.
+
 Use [one guided playtest](DEVELOPMENT.md#guided-playtest) for non-developers. Keep experimental builds out of the participant route. Ask for an exported text report and selected screenshots only.
 
 The x86 renderer resolves exact English unit names on all 57 maps offline. Keep SidebarCameoText and ToolTips unchanged. Render Chinese names on the icons themselves and preserve native price tooltips. GDI1A showed three single-line Chinese icon labels with native price and Ready status. Check the production column, scrolling and Firestorm next. The Firestorm menu appeared in the latest prompt test but campaign selection did not open. Retest unique objectives.
