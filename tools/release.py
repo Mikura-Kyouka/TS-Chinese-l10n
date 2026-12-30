@@ -1,6 +1,7 @@
 """Build a Windows patch without reading an English installation."""
 import argparse
 import hashlib
+import os
 import re
 import shutil
 import subprocess
@@ -9,7 +10,7 @@ from pathlib import Path
 from urllib.request import urlopen
 from zipfile import ZIP_DEFLATED, ZipFile
 
-from tools import movie_preview, playtest, runtime
+from tools import movie_preview, runtime
 from tools.paths import ROOT
 
 PYTHON_URL = "https://www.python.org/ftp/python/3.13.12/python-3.13.12-embed-amd64.zip"
@@ -33,6 +34,7 @@ def interpreter(archive, dest):
 
 def include(name):
     return (name in {"LICENSE", ".gitmodules", "PLAYTEST.md", "PLAYTEST.zh-CN.md", "DEVELOPMENT.md",
+                     "TS-Chinese.txt", "TS-Chinese.en.txt",
                      "README.md", "README.zh-CN.md", ".github/workflows/patch.yml",
                      "tools/Game.exe.manifest", "translations/zh-CN.json", ".gitattributes"}
             or re.fullmatch(r"(native/[^/]+\.(cpp|cs|h|cmd)|tools/\w+\.py|config/[^/]+\.(json|ini)"
@@ -41,14 +43,14 @@ def include(name):
 
 
 def stage(folder, driver, version):
-    data = folder / "data"
-    data.mkdir()
+    data = folder / "TS-Chinese/data"
+    data.mkdir(parents=True)
     (data / "version.txt").write_text(version, encoding="ascii")
     tracked = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT).decode().split("\0")
     files = [f for f in tracked if include(f)]
     subprocess.run(["git", "checkout-index", "--prefix=" + data.as_posix() + "/", "--", *files],
                    check=True, cwd=ROOT)
-    for name in ("PLAYTEST.md", "PLAYTEST.zh-CN.md", "LICENSE"):
+    for name in ("TS-Chinese.txt", "TS-Chinese.en.txt"):
         shutil.copyfile(data / name, folder / name)
     interpreter(LOCAL / "python-embed.zip", data / "python")
     binaries = data / "bin"
@@ -60,12 +62,14 @@ def stage(folder, driver, version):
     shutil.copyfile(source / "LICENSE", binaries / "cnc-ddraw-LICENSE.txt")
     shutil.copyfile(source / "src/detours/LICENSE.md", binaries / "Detours-LICENSE.md")
     shutil.copyfile(source / "cnc-source.zip", data / "cnc-source.zip")
-    exe = playtest.compile_launcher(folder)
-    exe = exe.rename(folder / "TS-Chinese.exe")
+    exe = folder / "TS-Chinese.exe"
+    compiler = Path(os.environ["WINDIR"]) / "Microsoft.NET/Framework/v4.0.30319/csc.exe"
+    subprocess.run([compiler, "/nologo", "/target:winexe", "/platform:x86", "/codepage:65001",
+                    "/out:" + str(exe), data / "native/StartChinese.cs"], cwd=folder, check=True)
     subprocess.run([exe, "--check"], cwd=folder, check=True, timeout=30)
     subprocess.run([data / "python/python.exe", "-B", "-X", "utf8", "-c",
                     "from tools import install,runtime,subtitles; "
-                    "runtime.catalog(); subtitles.reviewed_tracks()"], cwd=folder, check=True)
+                    "runtime.catalog(); subtitles.reviewed_tracks()"], cwd=data, check=True)
 
 
 def build(version):

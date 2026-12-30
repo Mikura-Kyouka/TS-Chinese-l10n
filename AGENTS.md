@@ -29,15 +29,17 @@ Use open fonts with verified redistribution rights for menu images, glyph atlase
 
 ## Current checkpoint
 
-Prefer scripted offline checks. Leave interactive comparisons to the maintainer unless requested. The maintainer selected 2× for full-screen movies only after the [1080p scale preview](DEVELOPMENT.md#1080p-scale-preview). Keep menus, mouse mapping and child windows unchanged. Check automatic scaling, silent frames and the return to the menu in game.
+Prefer scripted offline checks. Leave interactive comparisons to the maintainer unless requested. The maintainer selected 2× for full-screen movies only after the [1080p scale preview](DEVELOPMENT.md#1080p-scale-preview). Keep menus, mouse mapping and child windows unchanged. The maintainer confirmed automatic playback.
 
 Build cnc-ddraw from the indexed third_party/cnc-ddraw submodule. Follow the [fork workflow](DEVELOPMENT.md#movie-texture-preview). Stage the gitlink before testing and verify the packaged source matches the build.
 
 Use only the ModDB EA freeware SUN folder for new builds and playtests. See [game baseline](DEVELOPMENT.md#game-baseline). Keep the old companion and its address studies historical. Recheck the retimed Firestorm Nod council scene in game and check campaign selector sizing at 1080p.
 
+For the second playtest keep TS-Chinese.exe windowless in SUN and Game.exe English. Test --prepare-only twice on a disposable EA copy and verify the original files. Maintain TS-Chinese.txt and TS-Chinese.en.txt together. Reserve Playtest.exe for private developer builds.
+
 For distribution use the [archive-independent build](DEVELOPMENT.md#windows-patch-build). Stage intended sources before packaging. Never upload a prepared game folder or local catalogs. Test cloud fixtures separately from real game data. Keep tag releases as drafts for the maintainer.
 
-Use `py -3 -m tools.playtest GAME --name ts-zh-demo` after the runtime and native builds for [guided playtests](DEVELOPMENT.md#guided-playtest). Keep both PLAYTEST guides aligned with the launcher and verify its --check mode. Testers should start only Playtest.exe. Keep generated game copies private.
+Use `py -3 -m tools.playtest GAME --name ts-zh-demo` after the runtime and native builds for [guided playtests](DEVELOPMENT.md#guided-playtest). Keep both PLAYTEST guides aligned with the launcher and verify its --check mode. Start Playtest.exe only in this private build. Keep generated game copies private.
 
 Use `py -3 -m tools.movie_preview GAME --briefings --name campaigns-zh` for the [native campaign preview](DEVELOPMENT.md#native-campaign-briefing-preview). Keep glyph changes confined to the tagged private font bank. GDI1A to NOD1A via the menu and FSGDI01 passed. Check victory transitions, reloads and Firestorm Nod. The [native prompt build](DEVELOPMENT.md#native-battlefield-prompts) passed message 20 on GDI1A and NOD1A. Check unique Firestorm objectives and natural transitions next. Keep the 168 unassigned prompts in English.
 
@@ -69,7 +71,7 @@ Run `py -3 -m tools.scenario GAME GDI1A` on ACP 936. Keep local/scenarios privat
 
 ### Battlefield prompts
 
-Keep Language.dll strings 685 and 686 separate from tutorial IDs. Preserve their shared GRAD6FNT slots on all 57 campaign maps. Check both storm warnings in game, starting with FSGDI01. Automatic movie scaling passed the maintainer's playtest.
+Keep Language.dll strings 685 and 686 separate from tutorial IDs. Preserve their shared GRAD6FNT slots at startup and on all 57 campaign maps. Check both storm warnings in game, starting with FSGDI01. Automatic movie scaling passed the maintainer's playtest.
 
 Run `py -3 -m tools.tutorial GAME --bank` after message edits. Keep drafts for all 414 nonblank tutorial IDs. Preserve blank rows 258 and 387. Only 246 IDs were inferred from action 11. Check how the other 168 are triggered before assigning them to maps. The 45 isolated pairs pass offline readback, with 12 empty index entries. Never install the bank as a whole. Check GDI6B message 247 for clipping, GDI10A messages 229–230 for the preferred unit name and NOD10A message 157 against the infiltration target. Verify unique objectives and English fallback in game separately.
 

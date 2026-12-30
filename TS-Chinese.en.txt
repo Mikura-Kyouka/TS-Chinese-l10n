@@ -1,0 +1,15 @@
+EA has not endorsed and does not support this product.
+
+Tiberian Sun and Firestorm · Simplified Chinese playtest
+
+1. Use the English EA freeware 2.03 release from ModDB. Keep the SUN folder intact.
+   https://www.moddb.com/games/cc-tiberian-sun/downloads/cc-tiberian-sun-with-firestorm-free-full-game
+2. Extract the entire patch into SUN. TS-Chinese.exe should be beside Game.exe.
+3. Run TS-Chinese.exe for Chinese. Allow time for the first launch to prepare
+   a private copy in the background. Use Game.exe for the original English game.
+
+Requires 64-bit Windows, .NET Framework 4.8, system code page 936 and 3 GB free.
+We recommend 1920×1080 in the Chinese game options. Keep StretchMovies=no.
+Before updating or removing the patch, exit the game and move the TS-Chinese
+folder outside SUN for backup. Chinese saves and settings are in TS-Chinese\game.
+Remove TS-Chinese.exe and both patch text guides. Share only the original ZIP.

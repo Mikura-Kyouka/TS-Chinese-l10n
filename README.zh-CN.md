@@ -8,17 +8,15 @@
 
 这是一个仍在开发中的非官方汉化项目。请自备能正常运行的英文版 2.03 及《火风暴》。目前提供本地试玩版，尚无完整补丁或安装包。
 
-## 集中试玩
+## 第二版试玩补丁
 
-拿到 **TS-Chinese-版本号.zip** 时，请完整解压到原版目录之外的新文件夹，双击 **TS-Chinese.exe**，选择英文 2.03 含火风暴的 Game.exe。首次会生成独立游戏副本。需要 64 位 Windows、.NET Framework 4.8、系统代码页 936 和至少 3 GB 可用空间。只分享首次运行前的补丁 ZIP。不要转发运行后生成的目录。
+使用 [ModDB 上的 EA 英文免费版 2.03（含《火风暴》）](https://www.moddb.com/games/cc-tiberian-sun/downloads/cc-tiberian-sun-with-firestorm-free-full-game)。将补丁 ZIP 完整解压到 `SUN`，保留原版文件和 18 张《火风暴》地图。双击 **TS-Chinese.exe** 直接进入中文版，原来的 **Game.exe** 仍启动英文版。首次启动会在后台生成独立的 `TS-Chinese/game`，请稍候。
 
-本版仅支持 [ModDB 上的 EA 英文免费版（含《火风暴》）](https://www.moddb.com/games/cc-tiberian-sun/downloads/cc-tiberian-sun-with-firestorm-free-full-game)。解压后选择 `SUN\Game.exe`，保留同目录下的 18 个《火风暴》战役地图文件。请勿混用旧版或 CnCNet 的文件。在 800×600 下，战役选择框可能缩到屏幕左上角。
+需要 64 位 Windows、.NET Framework 4.8、系统代码页 936 和至少 3 GB 可用空间。更新前请退出游戏，把整个 TS-Chinese 文件夹移到别处备份。只分享原始补丁 ZIP。详见[简要说明](TS-Chinese.txt)和[试玩指南](PLAYTEST.zh-CN.md)。原先的[集中测试工具](DEVELOPMENT.md#guided-playtest)仅供开发使用。
+
+本版新增离子风暴警告译文，修订《火风暴》Nod 开场议会字幕时间轴。800×600 下战役选择框可能缩到左上角。
 
 关闭 StretchMovies 时，游戏分辨率至少为 1280×960 的副本会将居中的 640×400 全屏影片自动放大到 1280×800，字幕显示在下方。空间不足时保留原尺寸。菜单和小窗通话不放大。
-
-有准备好的试玩目录时，双击 **Playtest.exe**，点“启动游戏”。按[中文试玩指南](PLAYTEST.zh-CN.md)的 01 至 05 项依次体验，同一份游戏即可检查本体与火风暴菜单、字幕、首关、简报、战场提示和建造栏。遭遇战设置可选测。切换战役请走游戏菜单。下方各项独立实验无需另开。
-
-退出游戏后，在启动器左侧逐项选择，填写结果与备注，关闭前导出反馈文本。截图按 Print Screen，手动挑选后与反馈一起交给组织者。启动器不会上传资料。试玩目录含游戏资源，请勿整包转发。准备工作见[构建说明](DEVELOPMENT.md#guided-playtest)。
 
 ## 当前进度
 

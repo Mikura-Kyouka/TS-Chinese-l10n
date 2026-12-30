@@ -77,9 +77,19 @@ def assemble(groups, texts, table, base):
     directory = bytearray()
     pixels = bytearray()
     rows = tutorial.messages(table)
+    # Global warnings can arrive before the first campaign bank is selected.
+    initial = bytearray(BANK)
+    for char, slot in reserved.items():
+        ink = b"".join(glyph(char)).replace(b"\xff", b"\x01")
+        if len(ink) != 144:
+            raise ValueError(char)
+        start = offsets[slot]
+        initial[start:start+144] = ink
     for name, ids in groups.items():
-        block = bytearray(BANK)
+        block = initial.copy()
         for char, slot in codes[name].items():
+            if char in reserved:
+                continue
             ink = b"".join(glyph(char)).replace(b"\xff", b"\x01")
             if len(ink) != 144:
                 raise ValueError(char)
@@ -96,7 +106,11 @@ def assemble(groups, texts, table, base):
         if key in rows:
             lines[i] = key+b"="+rows[key]
     data = b"\r\n".join(lines)
-    font = bytes(template[:-BANK]) + bytes(BANK) + TAG + directory + pixels
+    font = bytes(template[:-BANK]) + initial + TAG + directory + pixels
+    initial_frames = inspect_font(font[:14796+BANK], 0)
+    for char, slot in reserved.items():
+        if initial_frames[slot] != (12, 0, 12, b"".join(glyph(char)).replace(b"\xff", b"\x01")):
+            raise ValueError("Missing initial warning glyph")
     actual = tutorial.messages(data)
     if actual != rows:
         raise ValueError("Unexpected tutorial table")

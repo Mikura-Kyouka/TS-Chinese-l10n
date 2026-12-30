@@ -25,8 +25,9 @@ LIBRARIES = {
 def validate(game, target):
     if target.exists():
         raise FileExistsError("The destination already exists. Extract a fresh patch folder.")
-    if target.parent.is_relative_to(game) or game.is_relative_to(target.parent):
-        raise ValueError("Extract the patch separately from the English game.")
+    nested = target == game / "TS-Chinese/game" and target.resolve() == target
+    if not nested and (target.parent.is_relative_to(game) or game.is_relative_to(target.parent)):
+        raise ValueError("Unexpected destination inside the English game.")
     digest = hashlib.sha256((game / "Game.exe").read_bytes()).hexdigest()
     if digest != GAME_HASH:
         raise ValueError(f"Unsupported Game.exe ({digest[:12]}). 请选择 ModDB 的 EA 免费版 SUN 目录。 "
@@ -73,12 +74,15 @@ def install(game):
             shutil.copyfile(ROOT / "bin" / name, dest / name)
         runtime.write_names(dest, names)
         briefing_live.build(game, dest)
+        shutil.copyfile(ROOT / "version.txt", dest / "patch-version.txt")
         dest.rename(target)
 
 
 if __name__ == "__main__":
     try:
-        install(Path(sys.argv[1]))
+        if ROOT.name != "data" or ROOT.parent.name != "TS-Chinese":
+            raise ValueError("Run TS-Chinese.exe in the EA freeware SUN folder.")
+        install(ROOT.parent.parent)
     except Exception as error:
         print(str(error), file=sys.stderr)
         sys.exit(1)

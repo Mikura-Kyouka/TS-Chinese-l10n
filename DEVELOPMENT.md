@@ -50,7 +50,7 @@ The DirectDraw check verifies both scaled rectangles, margin rejection and capti
 
 ### Ion storm warnings
 
-The EA English Language.dll has the approaching and active ion storm warnings in string resources 685 and 686. The combined build reserves eleven shared GRAD6FNT slots for translations/weather.zh-CN.json before assigning tutorial slots. Validate the CP936 bytes of the generated DLL against every map bank. Both resource strings passed offline readback. Check FSGDI01 after the opening movie for actual font choice and timing. Do not assume skirmish loads a campaign bank.
+The EA English Language.dll has the approaching and active ion storm warnings in string resources 685 and 686. The combined build reserves eleven shared GRAD6FNT slots for translations/weather.zh-CN.json before assigning tutorial slots. The initial font also carries these glyphs before any map is detected. Validate the CP936 bytes of the generated DLL against every map bank. Both resource strings passed offline readback. Check FSGDI01 after the opening movie for actual font choice and timing. Do not assume skirmish loads a campaign bank.
 
 ### Automatic movie scaling
 
@@ -394,14 +394,14 @@ To reproduce on Windows, use a clean checkout with the [graphics prerequisites](
 ```powershell
 py -3 -m unittest -v
 py -3 -m tools.dialogue_review
-py -3 -m tools.release v0.1.0-alpha
+py -3 -m tools.release v0.2.0-alpha
 ```
 
 The package stages the Git index with a source allowlist. Keep the index and build inputs identical. Only share the ZIP and digest in local/dist. The package includes project source, licenses, pinned graphics source and the [CPython 3.13.12 Windows x64 embeddable distribution](https://www.python.org/downloads/release/python-31312/) with its license. The builder checks the archive hash before extraction and adds the data directory to the isolated module path. No pip or system Python is needed on the tester's PC.
 
 The game-free runtime build derives 57 routes from the title keys with the shared GDI5C briefing. It uses two synthetic name lookups only for native tests. The installer checks the real routes, movie identities, English 2.03 executable, supporting libraries and resources before committing a new game directory. The renderer reads ts-names.tsv from the game working directory. Keep this file private. Use the full runtime and native checks with GAME to test all 12,977 lookups. Building the ZIP replaces local/runtime test inputs with fixtures.
 
-Extract into a new writable directory outside the installation. Follow PLAYTEST.md. Check the launcher, menus, first GDI sidebar labels and subtitles. Reopening the same launcher should reuse its private game folder. Installation failure must leave the English source and existing copies alone. A local build does not verify GitHub runner availability, permissions or draft creation.
+Extract the ZIP directly into a disposable copy of the EA SUN folder. TS-Chinese.exe runs without a setup window and reports errors only on failure. Use --check for package presence and --prepare-only to prepare and verify TS-Chinese/game without starting the game. Repeat to verify reuse. Verify original hashes, the version stamp, both languages and campaign warnings. Only the private developer build uses the old Playtest.exe UI. The root text guides are bilingual. Keep original files, existing saves and user settings intact. Local verification does not establish hosted workflow or release status.
 
 ## Guided playtest
 

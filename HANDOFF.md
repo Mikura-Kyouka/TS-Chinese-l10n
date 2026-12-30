@@ -1,6 +1,6 @@
 # Developer handoff
 
-Initialize third_party/cnc-ddraw with `git submodule update --init --recursive`. The ts-l10n fork provides optional Movie and Campaign callbacks. Scaling and child-window behavior are unchanged.
+Initialize third_party/cnc-ddraw with `git submodule update --init --recursive`. The ts-l10n fork provides optional Movie and Campaign callbacks. Full-screen movies now double when space permits. Keep menus and child windows unchanged.
 
 Use the ModDB EA freeware SUN folder linked in README.md for all new work. The previous installation has unknown provenance. See [game baseline](DEVELOPMENT.md#game-baseline) for the EA playtest and remaining subtitle check.
 
@@ -8,7 +8,7 @@ Read AGENTS.md and check the current working tree before editing. Use DEVELOPMEN
 
 ## Current checkpoint
 
-Use tools.release for a shareable ZIP and tools.playtest for a private prepared folder. Keep the original English assets on the tester's machine. Check the first hosted run and the tag draft only after the maintainer pushes. Do not publish.
+Use tools.release for the SUN-root ZIP with a windowless TS-Chinese.exe and separate English Game.exe. Verify Language.dll warnings 685 and 686 in FSGDI01. Use tools.playtest only for a private prepared folder. Keep the original English assets on the tester's machine. Check the first hosted run and the tag draft only after the maintainer pushes. Do not publish.
 
 The clean local v0.1.0-alpha build passed 67 tests. First launch from a Chinese path with spaces created the copy using English 2.03 on ACP 936. At 1920×1080 borderless, GDI1A showed Chinese prompts and all three opening sidebar names. The second launch reused the copy and displayed opening subtitles. Firestorm and other machines need a separate packaged check.
 

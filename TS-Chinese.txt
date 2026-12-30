@@ -1,0 +1,16 @@
+EA has not endorsed and does not support this product.
+本项目未经 EA 背书，也不受 EA 支持。
+
+《泰伯利亚之日》与《火风暴》简体中文试玩版
+
+1. 使用 ModDB 上的 EA 英文免费版 2.03，保留 SUN 目录中的原版文件。
+   https://www.moddb.com/games/cc-tiberian-sun/downloads/cc-tiberian-sun-with-firestorm-free-full-game
+2. 将补丁完整解压到 SUN，确保 TS-Chinese.exe 和 Game.exe 在同一目录。
+3. 双击 TS-Chinese.exe 进入中文版。首次启动会在后台生成独立副本，请稍候。
+   以后仍用这个入口。双击原来的 Game.exe 可玩英文版。
+
+需要 64 位 Windows、.NET Framework 4.8、系统代码页 936 和至少 3 GB 可用空间。
+建议在中文版游戏选项中设置 1920×1080。保留 StretchMovies=no。
+如需更新或移除，请先退出游戏，将整个 TS-Chinese 文件夹移出 SUN 备份。
+中文存档和设置在 TS-Chinese\game 内。另移除本补丁的 EXE 和两份说明即可。
+只分享原始补丁 ZIP，请勿转发生成的游戏副本。

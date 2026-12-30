@@ -6,17 +6,15 @@
 
 This unofficial project is a work in progress. The local playtest requires your own working English 2.03 game with Firestorm. There is no installer or complete patch.
 
-## Guided playtest
+## Second playtest patch
 
-If you have **TS-Chinese-VERSION.zip**, extract it to a new folder outside the original installation. Open **TS-Chinese.exe** and select Game.exe from English 2.03 with Firestorm. First launch creates a private copy. This requires 64-bit Windows, .NET Framework 4.8, system code page 936 and at least 3 GB free. Share only the original patch ZIP. Keep generated directories private.
+Use the [English EA freeware 2.03 release with Firestorm on ModDB](https://www.moddb.com/games/cc-tiberian-sun/downloads/cc-tiberian-sun-with-firestorm-free-full-game). Extract the entire patch ZIP into `SUN`. Keep the original files and 18 loose Firestorm maps. Start **TS-Chinese.exe** for Chinese or **Game.exe** for English. Allow time on first launch to prepare a private copy in `TS-Chinese/game`.
 
-Use only the [English EA freeware release with Firestorm on ModDB](https://www.moddb.com/games/cc-tiberian-sun/downloads/cc-tiberian-sun-with-firestorm-free-full-game). Extract it and select `SUN\Game.exe`. Keep all 18 loose Firestorm campaign maps beside it. Do not mix in older builds or CnCNet files. At 800×600 the campaign selector may appear small in the upper left.
+Requires 64-bit Windows, .NET Framework 4.8, system code page 936 and 3 GB free. Before updating, exit the game and move the entire TS-Chinese folder elsewhere for backup. Share only the original patch ZIP. See the [quick start](TS-Chinese.en.txt) and [playtest guide](PLAYTEST.md). The [guided test tool](DEVELOPMENT.md#guided-playtest) is for development only.
+
+This build translates the ion storm warnings and retimes the Firestorm Nod council subtitles. At 800×600 the campaign selector may appear small at the top left.
 
 With StretchMovies off and a game resolution of at least 1280×960, centered 640×400 full-screen movies automatically double to 1280×800 with captions below. Smaller screens keep the original movie size. Menus and small video messages stay at their original size.
-
-In a prepared folder, double-click **Playtest.exe**, choose English and click Launch game. Follow steps 01 through 05 in the [playtest guide](PLAYTEST.md) for both menus, subtitles, opening missions, briefings, messages and sidebar labels. Skirmish settings are optional. Switch campaigns through the game menus. Skip the separate experiments below.
-
-After exiting the game, choose each step in the launcher, record results and notes and export the report before closing. Press Print Screen for screenshots and send selected images with the report yourself. The launcher uploads nothing. The folder contains game assets and should stay private. See [build instructions](DEVELOPMENT.md#guided-playtest) for preparation.
 
 ## What works today
 
