@@ -19,6 +19,7 @@ BLANK = 160
 # in either position of a GBK pair, unlike ASCII and reserved code points.
 SLOTS = (*range(176, 248), *range(129, BLANK))
 PROFILE = CONFIG / "dialog-preview.json"
+EXTRA = CONFIG / "dialog-extra-slots.json"
 
 
 def load_labels(profile=PROFILE):
@@ -47,9 +48,23 @@ def map_labels(labels, allowed=None):
     if allowed is None:
         allowed = {key for key in labels if key.startswith("dialog.180.")}
     chars = dict.fromkeys("".join(v for k, v in labels.items() if k not in NATIVE).replace(" ", ""))
-    if len(chars) > len(SLOTS):
-        raise ValueError(f"Dialog preview requires {len(chars)} glyphs, limit {len(SLOTS)}")
-    slots = dict(zip(chars, SLOTS))
+    # Pin only the new menu glyphs. Use selected punctuation in pairs.
+    # The game silently skips control bytes even when the PCX contains ink.
+    runs = json.loads(EXTRA.read_text(encoding="utf8"))
+    reserved = {ch: int(start)+i for start, run in runs.items() for i, ch in enumerate(run)}
+    usable = {34, 35, 42, 59, 60, 61, 62, 64, 91, 93, 94, 96, *range(123, 127),
+              *range(129, 255)} - {BLANK}
+    if (len(reserved) != sum(map(len, runs.values())) or len(set(reserved.values())) != len(reserved)
+            or not usable.issuperset(reserved.values())):
+        raise ValueError("Invalid dialog extension cells")
+    combined = any(k.startswith("dialog.") and not k.startswith("dialog.180.") for k in labels)
+    pinned = {c: reserved[c] for c in chars if c in reserved} if combined else {}
+    free = [n for n in SLOTS if n not in pinned.values()]
+    ordinary = [c for c in chars if c not in pinned]
+    if len(ordinary) > len(free):
+        raise ValueError("Dialog glyph budget exceeded")
+    slots = dict(zip(ordinary, free))
+    slots.update(pinned)
     slots[" "] = BLANK
     encoded = {}
     for key, label in labels.items():
@@ -62,6 +77,8 @@ def map_labels(labels, allowed=None):
         raw = bytes(slots[ch] for ch in label)
         if len(raw) % 2:
             raw += bytes([BLANK])
+        if any((a < 128) != (b < 128) for a, b in zip(raw[::2], raw[1::2])):
+            raise ValueError(f"Mixed dialog byte pair in {key}")
         encoded[key] = raw.decode("gbk")
         if encoded[key].encode("gbk") != raw:
             raise ValueError(key)

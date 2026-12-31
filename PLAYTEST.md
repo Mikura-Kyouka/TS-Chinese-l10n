@@ -38,6 +38,8 @@ Only in the new test mission, press Esc and confirm abort. From the menu try the
 
 Prioritize the Firestorm Nod temple mission. Report campaign selection failures or text left over from another map. Victory transitions, reloads and some maps still need verification.
 
+Open settings from both the main and pause menus. Check speed sliders, volume, shuffle and repeat. Report missing, garbled or clipped text.
+
 ## 06  Skirmish settings (optional)
 
 Open 遭遇战 from the menu. Inspect map, faction, color and starting credits controls, then return. Map names, color values and some options remain in English. No match or network connection is needed.

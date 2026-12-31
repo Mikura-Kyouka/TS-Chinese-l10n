@@ -35,6 +35,20 @@ class DialogTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             map_labels({"dialog.180.1": chars})
 
+    def test_options_controls(self):
+        labels = load_labels()
+        slots, encoded = map_labels(labels, labels)
+        self.assertEqual(len(labels), 130)
+        self.assertEqual(len(slots) - 1, 141)
+        self.assertEqual(len(set(slots.values())), len(slots))
+        self.assertTrue(all(n >= 33 for n in slots.values()))
+        self.assertFalse(any(n < 128 and chr(n).isalnum() for n in slots.values()))
+        self.assertEqual(labels["dialog.3003.4.65535"], "游戏速度")
+        self.assertEqual(labels["dialog.184.4.65535"], "音效音量")
+        self.assertEqual(labels["dialog.214.5.65535"], "语音音量")
+        for key, value in encoded.items():
+            self.assertEqual(windows_bytes(value), value.encode("gbk"), key)
+
     def test_all_gbk_pairs(self):
         values = (*SLOTS, BLANK)
         self.assertEqual(len(set(values)), len(values))
