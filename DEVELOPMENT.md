@@ -1,5 +1,17 @@
 # Development and testing
 
+## Intermission font pages
+
+Run py -3 -m tools.intermission GAME on the ModDB EA 2.03 baseline. This read-only experiment builds pages in memory. It does not install translations or alter the packaged driver.
+
+The base MAPSEL data contains two blank entries (GDI00 and NOD00) and 62 nonempty Description references to 38 Language.dll strings (768–804 and 854). Phoenix is 769. Firestorm uses 16 inline GDIBRIEF and NODBRIEF sections, 02–09 per side. Their text differs from mission briefings. Both configurations specify TextRect=92,322,332,78. Check wrapping, scrolling and reveal independently of glyph capacity, especially string 803.
+
+The score screen reads strings 18, 20, 19, 21, 23, 263, 22 and 17 in that order at 0x5E37D7 through 0x5E4A31. Its small font at [ebp+0x0C] is constructed at 0x5E3505 using FULLFNT3.SHP. Leave BIGFONT and numeric fields alone. Score width and drawing at 0x5E6AA0 and 0x5E6B58 and MSFont at 0x572432 mask to eight bits and clamp byte minus 33 to 0..216. The original file contains 648 frames, so avoid the upper endpoint. Increasing the SHP frame count alone cannot address more characters.
+
+The prototype appends three Fusion Pixel frames per unique glyph and swaps 72 bytes of frame metadata per active slot. It verifies all three colors, byte round trips and restoration of the original file prefix after every page. The 55 selector and score pages need 757 glyphs (116 of 118 slots at peak). Including 56 briefings needs 942 glyphs and 406944 additional pixel bytes (118 slots at peak). This expands the shared repertoire only. The existing live bank has a different layout.
+
+No live result yet. Trace map hover selection and font ownership separately. Bind pages before measurement, retain them through the final draw and restore them before other screens reuse the font. Start with the score page, then test rapid hover changes, both factions and progression into briefings at 1080p. Check for truncation or byte conversion during resource loading.
+
 ## In-process localization
 
 The maintainer authorizes runtime memory changes and Ares-style DLL injection for Chinese localization. Keep original installations intact. Test in disposable copies and verify the target game build before applying changes. The existing companion reads its own verified child process. Its read-only behavior is specific to that implementation.

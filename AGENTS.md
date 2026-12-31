@@ -29,6 +29,8 @@ Use open fonts with verified redistribution rights for menu images, glyph atlase
 
 ## Current checkpoint
 
+Run `py -3 -m tools.intermission GAME` for the [native page experiment](DEVELOPMENT.md#intermission-font-pages). Offline checks cover both selectors, score labels and briefings. Keep these drafts out of the release until page selection, reveal, overflow and restoration pass in game. Check score labels first, then hover changes and briefing transitions.
+
 Keep the released launcher layout for now. The [root preview](DEVELOPMENT.md#root-executable-preview) loaded private rendering and language DLLs and root Blowfish in the real EA process without links. Never install its application manifest into a player installation. It affects direct English launches. Check visible Chinese content, saves and settings separately. Resolve English isolation before shipping.
 
 Prefer scripted offline checks. Leave interactive comparisons to the maintainer unless requested. The maintainer selected 2× for full-screen movies only after the [1080p scale preview](DEVELOPMENT.md#1080p-scale-preview). Keep menus, mouse mapping and child windows unchanged. The maintainer confirmed automatic playback.
