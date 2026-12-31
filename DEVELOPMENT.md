@@ -385,6 +385,16 @@ The EA copy has two movie archives and 18 loose Firestorm maps. Validate the ord
 
 In a private EA copy with cnc-ddraw Direct3D9 borderless at 800×600, the Firestorm menu, FSNOD01 opening subtitles and objective 251 appeared in Chinese. The campaign selector appeared small at the top left. Check at 1080p, then test reloads and mission transitions. The initial subtitle timing ran early. All 34 fs-nod-council pairs were retimed against local audio after this run. Recheck the first two lines at frames 28 and 76 and the interruptions in game.
 
+## Loader study
+
+The [Syringe project](https://github.com/Ares-Developers/Syringe) separates starting a child from extension behavior. This is an architectural reference only. No code or binaries were imported. Preserve a fixed EA baseline, a separate English launch and explicit feature ownership. Do not scan for arbitrary plugins.
+
+On the hash-verified ModDB EA 2.03 executable, MSVC dumpbin /imports lists DDRAW.dll with DirectDrawCreate. Language.dll is absent from ordinary imports. This does not establish when or how the game resolves language resources. See the [Windows DLL search order](https://learn.microsoft.com/en-us/windows/win32/dlls/dynamic-link-library-search-order).
+
+Run `py -3 -m tools.loader_probe` with VS x86 tools. The disposable console fixture uses marker DLLs and never opens a game window. Both working directories selected system DirectDraw and the host directory language marker by bare and dot-relative name. An absolute path selected the private marker even with the other module loaded. These are synthetic Windows observations only.
+
+Next verify which language file is actually loaded, whether the private movie renderer can initialize independently of the default DirectDraw import, and how to preserve the existing Blowfish COM manifest. Test startup, archive discovery, shared settings and isolated saves before retiring the private copy. Keep campaign selection optional and separate from localization. Reuse the existing map index and direct-start experiment for standalone missions only. Do not change campaign progression or infer carryover.
+
 ## Windows patch build
 
 The Windows Actions workflow runs tests on pushes, pull requests and manual runs. Pushes and manual runs upload the ZIP and SHA-256. Only a pushed v-prefixed tag requests a draft release. Inspect the artifact and test an extracted copy before publishing manually. The workflow needs read access for builds and contents write access only for the draft job.
