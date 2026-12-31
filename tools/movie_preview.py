@@ -24,7 +24,8 @@ def driver_archive():
     return subprocess.check_output(["git", "archive", "--format=zip", revision], cwd=DRIVER)
 
 
-def compile_driver(briefings=False, scale_preview=False, *, score=False):
+def compile_driver(briefings=False, scale_preview=False, *, score_game=None):
+    score = score_game is not None
     archive = driver_archive()
     work = LOCAL / ("score-driver" if score else "movie-driver")
     with zipfile.ZipFile(io.BytesIO(archive)) as files:
@@ -33,7 +34,9 @@ def compile_driver(briefings=False, scale_preview=False, *, score=False):
     runtime = LOCAL / "runtime"
     if score:
         from tools.score_preview import write_include
+        from tools import map_hover
         write_include(work / "score.inc")
+        map_hover.write_include(score_game, work / "hover.inc")
     shutil.copyfile(runtime / "ts_l10n.lib", work / "ts_l10n.lib")
     where = Path(os.environ["ProgramFiles(x86)"]) / "Microsoft Visual Studio/Installer/vswhere.exe"
     vs = subprocess.check_output([where, "-latest", "-products", "*", "-requires",

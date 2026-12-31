@@ -16,7 +16,11 @@ After building the runtime and preparing a disposable player SUN, run `py -3 -m 
 
 The separate score-driver build selects a private copy of the tagged small font only on the non-owning lookup returning to 0x5E6E10. The shared font and large numbers stay untouched. Match each resource by both ID and score caller. The private page remains valid for delayed drawing. No hooks are enabled in player builds. At 1080p on ModDB EA 2.03 the quick win reached the GDI results screen. A native screenshot showed seven translated labels with intact numbers and faction names. String 17 was not observed. Check Nod, Firestorm and normal progression separately.
 
-The hover path at 0x5543F7 passes the description from [ebx+0x10] and MSFont from [esi+0xB4] to 0x56C6F0 before measurement. Test rapid hover changes and progression into briefings. Check for truncation or byte conversion during resource loading.
+The hover path at 0x5543F7 passes the description from [ebx+0x10] and MSFont from [esi+0xB4] to 0x56C6F0 before measurement. The same score preview now covers region descriptions. Its private build compares fingerprints of the English text after ignoring whitespace and @ separators. The loader wraps English in place at 0x553F0C. The 54 entries yield 53 distinct fingerprints because the two Firestorm finales share text. Unmatched descriptions keep their original text and font.
+
+The selector compiles 754 unique glyphs into a shared pixel pool. Each region retains a separate MSFont view and SHP storage so delayed animation draws cannot see the next region's page. Use the original palette, native line feeds and the game's reveal and scroll code. Verify widths against the phase 2 frame width plus one pixel and eight pixels for spaces. The standalone score check now also rebuilds and verifies the hover data in a temporary folder.
+
+On the EA 2.03 root preview at 1920x1080 with cnc-ddraw and ACP 936, the maintainer confirmed Chinese text for Phoenix (769). Native screenshots showed the first and last lines during progressive reveal. The log showed three selections and a transition to the GDI2A briefing bank. The subsequent closing-sentence wrap adjustment passed offline only. Check multiple regions, 803, the Firestorm inline path, both palettes and the next visible briefing in game. Do not infer natural carryover from quick victory.
 
 ## In-process localization
 

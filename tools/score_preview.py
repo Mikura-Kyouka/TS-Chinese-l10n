@@ -2,8 +2,9 @@
 import argparse
 import struct
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
-from tools import briefing_live, intermission, movie_preview, root_preview
+from tools import briefing_live, intermission, map_hover, movie_preview, root_preview
 from tools.briefing_probe import mapping, verify_frames, write_frames
 from tools.map_messages import campaign_maps
 
@@ -51,6 +52,8 @@ def verify(game):
             raise ValueError(f"Unexpected score call for {key}")
     if exe[0x1E6E0B:0x1E6E10] != struct.pack("<Bi", 0xE8, 0x559DE0-0x5E6E10):
         raise ValueError("Unexpected score font call")
+    if exe[0x1543F7:0x1543FC] != struct.pack("<Bi", 0xE8, 0x56C6F0-0x5543FC):
+        raise ValueError("Unexpected map hover call")
     original = intermission.check_assets(game)
     lines = intermission.pages()["score"]
     codes = mapping(lines)
@@ -69,8 +72,11 @@ if __name__ == "__main__":
     if args.quick_win and not args.prepared:
         parser.error("--quick-win requires --prepared")
     verify(args.game)
+    if not args.prepared:
+        with TemporaryDirectory() as folder:
+            map_hover.write_include(args.game, Path(folder) / "hover.inc")
     if args.prepared:
-        driver = movie_preview.compile_driver(True, score=True)
+        driver = movie_preview.compile_driver(True, score_game=args.game)
         sun = root_preview.prepare(args.prepared, driver=driver)
         briefing_live.build(args.game, sun / "TS-Chinese")
         if args.quick_win:

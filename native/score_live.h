@@ -1,5 +1,6 @@
 #pragma once
 #include <intrin.h>
+#include "map_hover.h"
 
 // Private root preview only. The small score font uses the non-owning cache
 // path. Its private copy outlives the score objects, including delayed labels.
@@ -57,6 +58,8 @@ static void install() {
     attempted = true;
     if (DetourTransactionBegin() != NO_ERROR) return;
     if (DetourUpdateThread(GetCurrentThread()) != NO_ERROR ||
+        DetourAttach(reinterpret_cast<PVOID*>(&map_hover::original),
+                     reinterpret_cast<PVOID>(map_hover::create)) != NO_ERROR ||
         DetourAttach(reinterpret_cast<PVOID*>(&cached), reinterpret_cast<PVOID>(font)) != NO_ERROR ||
         DetourAttach(reinterpret_cast<PVOID*>(&resource), reinterpret_cast<PVOID>(text)) != NO_ERROR) {
         DetourTransactionAbort();
