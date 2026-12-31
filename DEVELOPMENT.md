@@ -407,6 +407,8 @@ Developer experiment only. Build the campaign driver and native fixtures with to
 
 Windows side-by-side resolution uses Game.exe.manifest and TS-Chinese/TS-Chinese.manifest. The TS-Chinese working directory supplies localized archives and receives saves. Root mode routes shared reads and settings back to SUN. The EA freeware 2.03 root Game.exe reached a Tiberian Sun window with 1920×1080 configured, StretchMovies off and cnc-ddraw borderless D3D9 requested. The process module list confirmed private DDRAW.dll, ts_l10n.dll and Language.dll alongside root BLOWFISH.DLL. No second executable or hard link was required. Module selection alone does not establish visible translations or gameplay. Check menus, captions, battle entry, shared settings and private saves in game.
 
+The first root playtest showed Chinese movie captions but English menus and garbled dialogs. The relative movie log appeared in SUN. Resetting the synthetic working directory to the executable directory reproduced a missing expand99.mix. In root mode only, a request to return to SUN now selects the private working directory. The second EA run wrote the movie log in TS-Chinese at 1920×1080. The fixture checks both absolute and relative resets, unrelated directories, ecache99.mix, expand99.mix and MISSION.INI. Keep this separate from visual confirmation.
+
 Do not ship this manifest pair. Direct Game.exe starts also see the private assembly even without the routing flag. Keep the existing player launcher until English isolation works. Do not switch manifests in place around process startup.
 
 ## Windows patch build

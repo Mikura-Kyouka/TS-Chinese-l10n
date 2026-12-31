@@ -50,7 +50,7 @@ def check():
         driver_files(patch)
         for name in ("SUN.INI", "MOVIES01.MIX", "fsnod01.map", "expand01.mix", "example.sav", "test.dll"):
             (sun / name).write_bytes(b"E")
-        for name in ("Language.dll", "expand99.mix"):
+        for name in ("Language.dll", "expand99.mix", "ecache99.mix", "MISSION.INI"):
             (patch / name).write_bytes(b"C")
         subprocess.run([sun / "Game.exe"], cwd=patch, env=dict(os.environ, TS_CHINESE_REDIRECT="root"),
                        check=True, timeout=15)

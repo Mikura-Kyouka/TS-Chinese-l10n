@@ -10,6 +10,7 @@ static auto attributes = GetFileAttributesA;
 static auto first = FindFirstFileA;
 static auto next = FindNextFileA;
 static auto closeSearch = FindClose;
+static auto changeDirectory = SetCurrentDirectoryA;
 
 static bool same(const char* a, const char* b) { return _stricmp(a,b) == 0; }
 static bool setting(const char* n) { return same(n,"SUN.INI") || same(n,"KEYBOARD.INI"); }
@@ -141,6 +142,19 @@ static BOOL WINAPI finish(HANDLE handle) {
     return closeSearch(handle);
 }
 
+// EA resets its working directory to the executable folder. Preserve the
+// private overlay for that exact folder only, including a trailing slash.
+static BOOL WINAPI selectDirectory(LPCSTR path) {
+    char full[MAX_PATH];
+    DWORD n = path && *path ? GetFullPathNameA(path,MAX_PATH,full,nullptr) : 0;
+    if (n && n < MAX_PATH) {
+        if (full[n-1] == '\\') --n;
+        if (n+1 == strlen(sun) && !_strnicmp(full,sun,n))
+            return changeDirectory(game);
+    }
+    return changeDirectory(path);
+}
+
 static bool mount() {
     char exe[MAX_PATH];
     DWORD n = GetModuleFileNameA(nullptr,exe,MAX_PATH);
@@ -168,6 +182,8 @@ static bool mount() {
     }
     if (DetourTransactionBegin() != NO_ERROR) return false;
     if (DetourUpdateThread(GetCurrentThread()) != NO_ERROR ||
+        (same(mode,"root") && DetourAttach(reinterpret_cast<PVOID*>(&changeDirectory),
+                                           reinterpret_cast<PVOID>(selectDirectory))) ||
         DetourAttach(reinterpret_cast<PVOID*>(&openFile),reinterpret_cast<PVOID>(open)) ||
         DetourAttach(reinterpret_cast<PVOID*>(&attributes),reinterpret_cast<PVOID>(attr)) ||
         DetourAttach(reinterpret_cast<PVOID*>(&first),reinterpret_cast<PVOID>(begin)) ||

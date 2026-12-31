@@ -24,6 +24,22 @@ int main() {
     // Force the same startup import as the EA executable.
     auto volatile create = &DirectDrawCreate;
     require(create && GetModuleHandleW(L"ddraw.dll"),"static driver import");
+    char mode[8]{};
+    if (GetEnvironmentVariableA("TS_CHINESE_REDIRECT",mode,sizeof(mode)) == 4 &&
+        !strcmp(mode,"root")) {
+        char exe[MAX_PATH]{};
+        DWORD len = GetModuleFileNameA(nullptr,exe,MAX_PATH);
+        require(len && len < MAX_PATH && strrchr(exe,'\\'), "root executable");
+        *strrchr(exe,'\\') = 0;
+        require(SetCurrentDirectoryA(exe),"return to executable directory");
+        require(read("expand99.mix",'C'),"private archive after directory reset");
+        require(read("ecache99.mix",'C') && read("MISSION.INI",'C'),"dialog and mission overlay");
+        require(CreateDirectoryA("other",nullptr) && SetCurrentDirectoryA("other"),
+                "unrelated directory");
+        require(!read("expand99.mix",'C'),"unrelated directory kept");
+        require(SetCurrentDirectoryA("..\\..\\") && read("expand99.mix",'C'),
+                "relative return to root with separator");
+    }
     require(read("SUN.INI",'E'),"shared settings");
     require(read(".\\MOVIES01.MIX",'E'),"movie");
     require(read("fsnod01.map",'E'),"loose map");
