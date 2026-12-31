@@ -409,6 +409,8 @@ Windows side-by-side resolution uses Game.exe.manifest and TS-Chinese/TS-Chinese
 
 The first root playtest showed Chinese movie captions but English menus and garbled dialogs. The relative movie log appeared in SUN. Resetting the synthetic working directory to the executable directory reproduced a missing expand99.mix. In root mode only, a request to return to SUN now selects the private working directory. The second EA run wrote the movie log in TS-Chinese at 1920×1080. The fixture checks both absolute and relative resets, unrelated directories, ecache99.mix, expand99.mix and MISSION.INI. Keep this separate from visual confirmation.
 
+The maintainer confirmed the main menu, submenus and battlefield prompts rendered correctly in the second EA root preview at 1920×1080. The log recorded GDI1A briefing and prompt selection. Save isolation and settings persistence remain unverified in game.
+
 Do not ship this manifest pair. Direct Game.exe starts also see the private assembly even without the routing flag. Keep the existing player launcher until English isolation works. Do not switch manifests in place around process startup.
 
 ## Windows patch build
