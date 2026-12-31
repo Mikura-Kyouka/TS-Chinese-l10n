@@ -39,7 +39,7 @@ Use only the ModDB EA freeware SUN folder for new builds and playtests. See [gam
 
 Keep TS-Chinese.exe windowless in SUN and Game.exe English. Share root SUN.INI and KEYBOARD.INI through runtime routing. Keep Chinese saves private. Ship no Python or original game assets. Run tools.verify_patch GAME ZIP on ACP 936 after packaging. The maintainer confirmed menu, movie and battlefield entry at 1080p. Check settings persistence and save isolation in game next. Maintain TS-Chinese.txt and TS-Chinese.en.txt together. Reserve Playtest.exe for private developer builds.
 
-Run tools.root_preview after routing changes. The maintainer confirmed menus, dialogs and battlefield prompts after the working directory fix at 1080p. The dual-language preview shares cnc-ddraw. Test English, Chinese and English again. Verify each language, save isolation and shared settings. Keep the root layout private during evaluation.
+Run tools.root_preview after routing changes. The maintainer confirmed menus, dialogs and battlefield prompts after the working directory fix at 1080p. Both language entries and settings persistence passed the dual-language playtest with shared cnc-ddraw. Check actual save isolation next. Keep the root layout private during evaluation.
 
 For distribution use the [archive-independent build](DEVELOPMENT.md#windows-patch-build). Stage intended sources before packaging. Never upload a prepared game folder or local catalogs. Test cloud fixtures separately from real game data. Keep tag releases as drafts for the maintainer.
 

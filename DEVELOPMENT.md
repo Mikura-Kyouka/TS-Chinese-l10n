@@ -415,7 +415,7 @@ The dual-language experiment removes Language.dll from the assembly. Only the Ch
 
 The synthetic check launches English, Chinese and English again. It checks the selected library path, shared settings readback and distinct same-name saves. On EA 2.03 at 1080p, the direct process loaded root Language.dll and the Chinese process loaded TS-Chinese/Language.dll. Both used the private driver. The root SUN.INI contained updated volume values without a second SUN.INI in the patch folder.
 
-For a manual comparison, use a fresh prepared preview and start Game.exe first, then TS-Chinese.exe, closing each before the next. Compare both menus, dialog fonts and subtitles. Change volume and check it on restart. Check save isolation with disposable saves only. Keep the previous player layout until verified.
+The maintainer confirmed both entry languages and settings persistence after restart. For a manual comparison, use a fresh prepared preview and start Game.exe first, then TS-Chinese.exe, closing each before the next. Compare both menus, dialog fonts and subtitles. Change volume and check it on restart. Check save isolation with disposable saves only. Keep the previous player layout until verified.
 
 ## Windows patch build
 
