@@ -43,8 +43,8 @@ def load_labels(profile=PROFILE):
 
 
 # List rows are decoded by the game as CP936, unlike bitmap controls.
-NATIVE = {"string.166"} | {f"string.{i}" for i in (
-    *range(27, 47), *range(91, 127), *range(133, 137), 140, 141, *range(342, 382), 997, 998)}
+NATIVE = {"string.166", "dialog.163.5.4294967295"} | {f"string.{i}" for i in (
+    *range(31, 47), *range(91, 127), *range(133, 137), 140, 141, *range(342, 382), 997, 998)}
 
 
 def map_labels(labels, allowed=None):
@@ -187,6 +187,16 @@ def verify_output(out, labels, slots, font=None):
             raise ValueError(f"Windows byte mismatch: {key}")
 
 
+def keyboard_template(data):
+    # Verified EA extended dialog, item 6 (1227). Match all fields including
+    # position and size. Preserve ID and template length. No selection or sort.
+    field = struct.Struct("<III4hIHHHH")
+    original = field.pack(0, 32, 0x50000000, 29, 68, 127, 42, 1227, 65535, 130, 0, 0)
+    if data[372:404] != original:
+        raise ValueError("Unexpected keyboard description control")
+    return data[:372] + field.pack(0, 0, 0x50004150, 29, 68, 127, 42, 1227, 65535, 131, 0, 0) + data[404:]
+
+
 def generate(game, *, out=ROOT/"local"/"skirmish", font=None):
     if ctypes.windll.kernel32.GetACP() != 936:
         raise ValueError("The preview requires Windows ACP 936")
@@ -214,7 +224,9 @@ def generate(game, *, out=ROOT/"local"/"skirmish", font=None):
             if windows_bytes(label) != label.encode("gbk"):
                 raise ValueError("Weather warning round trip failed")
         encoded.update(warnings)
-    build(source, dict(resources(source)), encoded, out/"Language.dll")
+    blocks = dict(resources(source))
+    blocks[5, 163] = keyboard_template(blocks[5, 163])
+    build(source, blocks, encoded, out/"Language.dll")
     (out/"ecache99.mix").write_bytes(package)
     verify_output(out, labels, slots, font)
     print(f"{len(labels)} labels, {len(slots)-1} glyphs in {out}")

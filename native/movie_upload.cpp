@@ -4,6 +4,7 @@
 #include "movie_surface.h"
 #include "movie_scale.h"
 #ifdef TS_CAMPAIGN
+#include "keyboard_help.h"
 #include "resource_routes.h"
 #endif
 

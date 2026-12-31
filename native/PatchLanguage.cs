@@ -118,6 +118,15 @@ static partial class Patch {
                     IntPtr info = Check(FindResourceW(module,(IntPtr)id,(IntPtr)type));
                     byte[] raw = new byte[SizeofResource(module,info)];
                     Marshal.Copy(Check(LockResource(Check(LoadResource(module,info)))),raw,0,raw.Length);
+                    if (type == 5 && id == 163) {
+                        if (raw.Length < 404 || BitConverter.ToUInt32(raw,392) != 1227 ||
+                            BitConverter.ToUInt16(raw,398) != 130)
+                            throw new InvalidDataException("Keyboard description");
+                        raw[376] = 0;
+                        raw[380] = 0x50;
+                        raw[381] = 0x41;
+                        raw[398] = 131;
+                    }
                     byte[] result = Translate(raw,type,id,pair.Value);
                     if (!UpdateResourceW(handle,(IntPtr)type,(IntPtr)id,1033,result,result.Length))
                         throw new Win32Exception();

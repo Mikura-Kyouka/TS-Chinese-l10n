@@ -197,6 +197,10 @@ static bool mount() {
     }
     if (DetourTransactionBegin() != NO_ERROR) return false;
     if (DetourUpdateThread(GetCurrentThread()) != NO_ERROR ||
+        DetourAttach(reinterpret_cast<PVOID*>(&keyboard_help::setItem),
+                     reinterpret_cast<PVOID>(keyboard_help::item)) ||
+        DetourAttach(reinterpret_cast<PVOID*>(&keyboard_help::setText),
+                     reinterpret_cast<PVOID>(keyboard_help::caption)) ||
         (rootLayout && DetourAttach(reinterpret_cast<PVOID*>(&loadLanguage),
                                     reinterpret_cast<PVOID>(languageForGame))) ||
         (same(mode,"root") && DetourAttach(reinterpret_cast<PVOID*>(&changeDirectory),

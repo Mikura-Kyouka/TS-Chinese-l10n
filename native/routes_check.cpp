@@ -20,6 +20,23 @@ static bool read(const char* name, char expected) {
     CloseHandle(f);
     return ok;
 }
+static void checkKeyboardHelp() {
+    HWND dialog = CreateWindowA("STATIC","",WS_POPUP,0,0,504,338,nullptr,nullptr,nullptr,nullptr);
+    require(dialog != nullptr,"test dialog");
+    const int controls[] = {1223,1224,1231};
+    for (int id : controls)
+        require(CreateWindowA("STATIC","",WS_CHILD,0,0,180,50,dialog,
+                              reinterpret_cast<HMENU>(INT_PTR(id)),nullptr,nullptr) != nullptr,"test static");
+    HWND help = CreateWindowA("LISTBOX","",0x50004150,0,0,190,63,dialog,
+                              reinterpret_cast<HMENU>(1227),nullptr,nullptr);
+    require(help && SetDlgItemTextA(dialog,1227,"abcdefghijklmnopqrstuvwxyz0123456789"),
+            "set help");
+    require(SendMessageA(help,LB_GETCOUNT,0,0)==2,"wrapped help");
+    require(SetWindowTextA(help,"next") && SendMessageA(help,LB_GETCOUNT,0,0)==1,
+            "replace help");
+    require(SetWindowTextA(help,"") && SendMessageA(help,LB_GETCOUNT,0,0)==0,"clear help");
+    DestroyWindow(dialog);
+}
 int main() {
     // Force the same startup import as the EA executable.
     auto volatile create = &DirectDrawCreate;
@@ -53,6 +70,7 @@ int main() {
         require(!read("expand99.mix",'C'),"unrelated directory kept");
         require(SetCurrentDirectoryA("..\\..\\") && read("expand99.mix",'C'),
                 "relative return to root with separator");
+        checkKeyboardHelp();
     }
     require(read("SUN.INI",'E'),"shared settings");
     require(read(".\\MOVIES01.MIX",'E'),"movie");
