@@ -22,7 +22,7 @@ The hover path at 0x5543F7 passes the description from [ebx+0x10] and MSFont fro
 
 The selector compiles 754 unique glyphs into a shared pixel pool. Each region retains a separate MSFont view and SHP storage so delayed animation draws cannot see the next region's page. Use the original palette, native line feeds and the game's reveal and scroll code. Verify widths against the phase 2 frame width plus one pixel and eight pixels for spaces. The standalone score check now also rebuilds and verifies the hover data in a temporary folder.
 
-On the EA 2.03 root preview at 1920x1080 with cnc-ddraw and ACP 936, the maintainer confirmed Chinese text for Phoenix (769). Native screenshots showed the first and last lines during progressive reveal. The log showed three selections and a transition to the GDI2A briefing bank. The subsequent closing-sentence wrap adjustment passed offline only. Check multiple regions, 803, the Firestorm inline path, both palettes and the next visible briefing in game. Do not infer natural carryover from quick victory.
+On the EA 2.03 root preview at 1920x1080 with cnc-ddraw and ACP 936, the maintainer confirmed Chinese text for Phoenix (769). Native screenshots showed the first and last lines during progressive reveal. The log showed three selections and a transition to the GDI2A briefing bank. In the revised preview the maintainer confirmed multi-region selection after GDI2A. The trace alternated 770 and 771 five times each without a text or font miss, then loaded the GDI3B briefing bank. This confirms switching between pages of 33 glyphs each. Check long entry 803, base Nod colors and visible briefing text separately. Do not infer natural carryover from quick victory.
 
 ## In-process localization
 
