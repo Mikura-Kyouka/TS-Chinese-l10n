@@ -1,9 +1,9 @@
 # 泰伯利亚之日与火风暴 · 中文试玩
 
 EA has not endorsed and does not support this product.
-本项目未经 EA 背书，也不受 EA 支持。仅供本地测试。请使用自己的英文 2.03 含火风暴安装生成的试玩目录。不要转发游戏目录、影片或存档。
+本项目未经 EA 背书，也不受 EA 支持。请自备 EA 免费英文版 2.03（含《火风暴》），详见[安装说明和实机截图](README.zh-CN.md)。不要转发游戏目录、影片或存档。
 
-将补丁 ZIP 解压到 EA 免费版的 SUN 目录，双击 TS-Chinese.exe 进入中文游戏，Game.exe 保留英文版。首次启动会校验原版并生成中文资源。请始终从 SUN 根目录启动。中英文共用根目录的 SUN.INI（含分辨率）和 KEYBOARD.INI，中文存档仍在 TS-Chinese/game。请看[简要说明](TS-Chinese.txt)。开发者提供的独立测试目录仍用 Playtest.exe。
+将补丁 ZIP 解压到 EA 免费版的 SUN 目录，双击 TS-Chinese.exe 进入中文游戏，Game.exe 保留英文版。首次启动会校验原版并生成中文资源。请始终从 SUN 根目录启动。中英文共用根目录的 SUN.INI（含分辨率）和 KEYBOARD.INI，中文存档仍在 TS-Chinese/game。请看[简要说明](TS-Chinese.txt)。仅开发者的引导测试版使用 Playtest.exe。
 
 建议 1920×1080。先试玩 01 至 05，按 Print Screen 截图，记下问题发生的位置。请复核《火风暴》GDI 第一关刚进入战场时的离子风暴警告。
 

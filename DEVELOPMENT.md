@@ -92,6 +92,10 @@ After native/build.cmd, create a fresh ignored directory under local/ and copy d
 
 With cnc-ddraw 7.1.0.0 (541b5de), the requested 640x400 RGB565 surfaces returned pitch 1280. MovieBlit writes only to scratch, unlocks before copying and falls back to plain video for unsupported formats or missing scratch. All 1,177 cue starts matched the reference compositor, with byte-identical source pixels. Check actual movie dimensions, pixel format, clipping and destination scaling in game before connecting this adapter. The test uses generated pixels and does not prove the live game uses the same format.
 
+## README screenshots
+
+The six PNGs in docs/screenshots/ are lossless 640×400 crops of the maintainer’s in-game captures. They show the campaign picker, native key bindings, GDI and Firestorm Nod briefings, GDI region switching and the quick-win results. The last two illustrate the private score preview. Keep both README galleries in sync and distinguish development features from player builds. The game artwork remains the property of its owners. Keep the original captures private. The release file list excludes the gallery.
+
 ## Repository layout
 
 | Directory | Contents |

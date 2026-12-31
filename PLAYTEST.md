@@ -1,8 +1,8 @@
 # Tiberian Sun and Firestorm · Chinese playtest
 
-EA has not endorsed and does not support this product. For local testing with a preview built from your own English 2.03 installation including Firestorm. Do not forward game folders, movies or saves.
+EA has not endorsed and does not support this product. Use your own English EA freeware 2.03 installation with Firestorm. See [installation and screenshots](README.md). Do not forward game folders, movies or saves.
 
-Extract the patch ZIP into the EA freeware SUN directory. Open TS-Chinese.exe for Chinese or Game.exe for English. First launch validates the game and prepares Chinese resources. Always launch from SUN. Both languages share SUN.INI (including resolution) and KEYBOARD.INI in SUN. Chinese saves stay in TS-Chinese/game. See the [quick start](TS-Chinese.en.txt). Separate developer test folders still use Playtest.exe.
+Extract the patch ZIP into the EA freeware SUN directory. Open TS-Chinese.exe for Chinese or Game.exe for English. First launch validates the game and prepares Chinese resources. Always launch from SUN. Both languages share SUN.INI (including resolution) and KEYBOARD.INI in SUN. Chinese saves stay in TS-Chinese/game. See the [quick start](TS-Chinese.en.txt). Only the guided developer build uses Playtest.exe.
 
 We recommend 1920×1080. Start with 01 through 05. Press Print Screen for screenshots and note where issues occur. Check the ion storm warning on entering the first Firestorm GDI battlefield.
 
