@@ -10,7 +10,7 @@ cl /nologo /std:c++17 /EHsc /W4 /WX /MT /O2 /I. "%SRC%check.cpp" ts_l10n.lib /Fe
 cl /nologo /std:c++17 /EHsc /W4 /WX /MT /O2 /I. "%SRC%companion.cpp" ts_l10n.lib user32.lib gdi32.lib bcrypt.lib /Fe:briefing.exe || exit /b 1
 cl /nologo /std:c++17 /EHsc /W4 /WX /MT /O2 /I. "%SRC%surface_check.cpp" ts_l10n.lib /Fe:surface_check.exe || exit /b 1
 cl /nologo /std:c++17 /EHsc /W4 /WX /MT /O2 /I. "%SRC%ddraw_check.cpp" ts_l10n.lib user32.lib /Fe:ddraw_check.exe || exit /b 1
-cl /nologo /std:c++17 /EHsc /W4 /WX /MT /O2 "%SRC%routes_check.cpp" ddraw.lib /Fe:routes_check.exe || exit /b 1
+cl /nologo /std:c++17 /EHsc /W4 /WX /MT /O2 "%SRC%routes_check.cpp" ddraw.lib /Fe:routes_check.exe /link /manifest:no || exit /b 1
 surface_check.exe || exit /b 1
 check.exe
 set "RESULT=%errorlevel%"

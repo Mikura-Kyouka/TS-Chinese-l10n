@@ -399,7 +399,15 @@ Run `py -3 -m tools.loader_probe --prepared SUN` only with a trusted disposable 
 
 For comparison only, --linked selected the expected driver, language marker and external manifest through two paths to one synthetic host. The private developer command `py -3 -m tools.linked_preview GAME ZIP` prepared a disposable EA copy twice with two internal hard links and five optional DLLs set aside. No gameplay check was performed. Never link to the installation. Writes through either name affect the same file. Exclude this approach from distribution.
 
-Next verify actual rendering, language selection and Blowfish activation from one root executable without links. Test startup, archive discovery, shared settings and isolated saves before retiring the private copy. Keep campaign selection optional and separate from localization. Reuse the existing map index and direct-start experiment for standalone missions only. Do not change campaign progression or infer carryover.
+Keep campaign selection optional and separate from localization. Reuse the existing map index and direct-start experiment for standalone missions only. Do not change campaign progression or infer carryover.
+
+## Root executable preview
+
+Developer experiment only. Build the campaign driver and native fixtures with tools.release. Run `py -3 -m tools.root_preview` for the synthetic routing check. The fixture needs /manifest:no to match the external application manifest used by the EA game. Then run `py -3 -m tools.root_preview --prepared SUN` with a trusted disposable SUN folder already prepared by the current player ZIP. The builder creates another isolated folder under local. Launch its printed TS-Chinese.exe only. The diagnostic launcher logs selected module paths in TS-Chinese/modules.log.
+
+Windows side-by-side resolution uses Game.exe.manifest and TS-Chinese/TS-Chinese.manifest. The TS-Chinese working directory supplies localized archives and receives saves. Root mode routes shared reads and settings back to SUN. The EA freeware 2.03 root Game.exe reached a Tiberian Sun window with 1920×1080 configured, StretchMovies off and cnc-ddraw borderless D3D9 requested. The process module list confirmed private DDRAW.dll, ts_l10n.dll and Language.dll alongside root BLOWFISH.DLL. No second executable or hard link was required. Module selection alone does not establish visible translations or gameplay. Check menus, captions, battle entry, shared settings and private saves in game.
+
+Do not ship this manifest pair. Direct Game.exe starts also see the private assembly even without the routing flag. Keep the existing player launcher until English isolation works. Do not switch manifests in place around process startup.
 
 ## Windows patch build
 

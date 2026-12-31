@@ -49,7 +49,7 @@ int main() {
     DWORD size = 0;
     require(f != INVALID_HANDLE_VALUE && WriteFile(f,"S",1,&size,nullptr) && size == 1,"shared write");
     CloseHandle(f);
-    require(read("..\\..\\SUN.INI",'S'),"settings readback");
+    require(read("SUN.INI",'S'),"settings readback");
     f = CreateFileA("MOVIES01.MIX",GENERIC_WRITE,0,nullptr,OPEN_EXISTING,0,nullptr);
     require(f == INVALID_HANDLE_VALUE,"no shared archive writes");
     std::puts("Runtime routing passed with synthetic English and Chinese resources");

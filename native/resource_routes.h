@@ -1,8 +1,8 @@
 #pragma once
 #include "detours/detours.h"
 
-// Only enabled by the Chinese launcher inside its private EA working directory.
-// The English process never loads this driver. Never route saves or DLLs.
+// The private root preview uses a separate startup manifest and Chinese cwd.
+// Never route saves or DLLs.
 namespace ts_files {
 static char game[MAX_PATH], sun[MAX_PATH];
 static auto openFile = CreateFileA;
@@ -148,13 +148,24 @@ static bool mount() {
     char* file = strrchr(exe,'\\');
     if (!file || !same(file+1,"Game.exe")) return false;
     file[1] = 0;
-    if (GetEnvironmentVariableA("TS_CHINESE_REDIRECT",sun,MAX_PATH) != 1 || !same(sun,"1")) return false;
-    const char suffix[] = "TS-Chinese\\game\\";
-    size_t length = strlen(exe);
-    if (length <= strlen(suffix) || !same(exe+length-strlen(suffix),suffix)) return false;
-    strcpy_s(game,exe);
-    exe[length-strlen(suffix)] = 0;
-    strcpy_s(sun,exe);
+    char mode[8]{};
+    DWORD size = GetEnvironmentVariableA("TS_CHINESE_REDIRECT",mode,sizeof(mode));
+    if (!size || size >= sizeof(mode)) return false;
+    if (same(mode,"root")) {
+        strcpy_s(sun,exe);
+        if (!join(game,"TS-Chinese\\")) return false;
+        char cwd[MAX_PATH];
+        DWORD length = GetFullPathNameA(".\\",MAX_PATH,cwd,nullptr);
+        if (!length || length >= MAX_PATH || !same(cwd,game)) return false;
+    } else {
+        if (!same(mode,"1")) return false;
+        const char suffix[] = "TS-Chinese\\game\\";
+        size_t length = strlen(exe);
+        if (length <= strlen(suffix) || !same(exe+length-strlen(suffix),suffix)) return false;
+        strcpy_s(game,exe);
+        exe[length-strlen(suffix)] = 0;
+        strcpy_s(sun,exe);
+    }
     if (DetourTransactionBegin() != NO_ERROR) return false;
     if (DetourUpdateThread(GetCurrentThread()) != NO_ERROR ||
         DetourAttach(reinterpret_cast<PVOID*>(&openFile),reinterpret_cast<PVOID>(open)) ||
