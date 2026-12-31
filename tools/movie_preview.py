@@ -15,6 +15,8 @@ LOCAL = ROOT / "local"
 
 
 def driver_archive():
+    if not (ROOT / ".git").exists() and (ROOT / "cnc-source.zip").is_file():
+        return (ROOT / "cnc-source.zip").read_bytes()
     if not (DRIVER / ".git").exists():
         raise RuntimeError("Run git submodule update --init --recursive")
     revision = subprocess.check_output(

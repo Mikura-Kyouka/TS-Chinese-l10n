@@ -6,11 +6,10 @@ EA has not endorsed and does not support this product.
 1. 使用 ModDB 上的 EA 英文免费版 2.03，保留 SUN 目录中的原版文件。
    https://www.moddb.com/games/cc-tiberian-sun/downloads/cc-tiberian-sun-with-firestorm-free-full-game
 2. 将补丁完整解压到 SUN，确保 TS-Chinese.exe 和 Game.exe 在同一目录。
-3. 双击 TS-Chinese.exe 进入中文版。首次启动会在后台生成独立副本，请稍候。
-   以后仍用这个入口。双击原来的 Game.exe 可玩英文版。
+3. 双击 TS-Chinese.exe 玩中文版，Game.exe 玩英文版。不要直接启动子目录中的 Game.exe。
+首次启动会校验原版并生成中文资源。请始终从 SUN 根目录启动。中英文共用根目录的 SUN.INI（含分辨率）和 KEYBOARD.INI，中文存档仍在 TS-Chinese/game。
 
-需要 64 位 Windows、.NET Framework 4.8、系统代码页 936 和至少 3 GB 可用空间。
-建议在中文版游戏选项中设置 1920×1080。保留 StretchMovies=no。
-如需更新或移除，请先退出游戏，将整个 TS-Chinese 文件夹移出 SUN 备份。
-中文存档和设置在 TS-Chinese\game 内。另移除本补丁的 EXE 和两份说明即可。
-只分享原始补丁 ZIP，请勿转发生成的游戏副本。
+需要 64 位 Windows、.NET Framework 4.8 和系统代码页 936。无需 Python。补丁准备后约占 12 MiB，另留存档空间。
+建议 1920×1080，保留 StretchMovies=no。
+更新前请退出游戏，将整个 TS-Chinese 文件夹移出 SUN 备份。第二版的独立设置不会自动迁移。只分享原始玩家 ZIP，游玩无需下载 -source.zip。
+卸载时也请先备份，再移除 TS-Chinese.exe 和两份补丁说明。

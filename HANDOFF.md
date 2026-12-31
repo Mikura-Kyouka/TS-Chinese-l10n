@@ -8,6 +8,8 @@ Read AGENTS.md and check the current working tree before editing. Use DEVELOPMEN
 
 ## Current checkpoint
 
+The maintainer confirmed menus, movies and battlefield entry at 1080p on the EA redirect preview. Next localization targets are the next-mission strategic map text, mission results (efficiency, best scores, losses, funds and time), speed and volume submenus. These remain deferred.
+
 Use tools.release for the SUN-root ZIP with a windowless TS-Chinese.exe and separate English Game.exe. Verify Language.dll warnings 685 and 686 in FSGDI01. Use tools.playtest only for a private prepared folder. Keep the original English assets on the tester's machine. Check the first hosted run and the tag draft only after the maintainer pushes. Do not publish.
 
 The clean local v0.1.0-alpha build passed 67 tests. First launch from a Chinese path with spaces created the copy using English 2.03 on ACP 936. At 1920×1080 borderless, GDI1A showed Chinese prompts and all three opening sidebar names. The second launch reused the copy and displayed opening subtitles. Firestorm and other machines need a separate packaged check.

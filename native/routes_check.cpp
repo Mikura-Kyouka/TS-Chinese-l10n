@@ -1,0 +1,56 @@
+// Standalone fixture. Run only in a generated directory with synthetic resources.
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#include <ddraw.h>
+#include <cstdio>
+#include <cstring>
+
+static void require(bool ok, const char* step) {
+    if (!ok) {
+        std::fprintf(stderr, "%s failed (Windows error %lu)\n", step, GetLastError());
+        ExitProcess(1);
+    }
+}
+static bool read(const char* name, char expected) {
+    HANDLE f = CreateFileA(name,GENERIC_READ,FILE_SHARE_READ,nullptr,OPEN_EXISTING,0,nullptr);
+    if (f == INVALID_HANDLE_VALUE) return false;
+    char got = 0;
+    DWORD count = 0;
+    bool ok = ReadFile(f,&got,1,&count,nullptr) && count == 1 && got == expected;
+    CloseHandle(f);
+    return ok;
+}
+int main() {
+    // Force the same startup import as the EA executable.
+    auto volatile create = &DirectDrawCreate;
+    require(create && GetModuleHandleW(L"ddraw.dll"),"static driver import");
+    require(read("SUN.INI",'E'),"shared settings");
+    require(read(".\\MOVIES01.MIX",'E'),"movie");
+    require(read("fsnod01.map",'E'),"loose map");
+    require(read("expand99.mix",'C'),"private archive");
+    require(read("Language.dll",'C'),"private language");
+    require(!read("example.sav",'E'),"save isolation");
+    require(!read("test.dll",'E'),"DLL isolation");
+    require(GetFileAttributesA("movies01.mix") != INVALID_FILE_ATTRIBUTES,"archive attributes");
+    char full[MAX_PATH];
+    require(GetFullPathNameA("MOVIES01.MIX",MAX_PATH,full,nullptr) < MAX_PATH && read(full,'E'),"absolute");
+    WIN32_FIND_DATAA item{};
+    for (int k = 0; k < 3; ++k) {
+        HANDLE search = FindFirstFileA("expand*.mix",&item);
+        require(search != INVALID_HANDLE_VALUE,"wildcard");
+        int found = 0;
+        do {
+            if (!_stricmp(item.cFileName,"expand99.mix")) found += 1;
+            if (!_stricmp(item.cFileName,"expand01.mix")) found += 2;
+        } while (FindNextFileA(search,&item));
+        require(FindClose(search) && found == 3,"merged overlays");
+    }
+    HANDLE f = CreateFileA("SUN.INI",GENERIC_WRITE,0,nullptr,OPEN_EXISTING,0,nullptr);
+    DWORD size = 0;
+    require(f != INVALID_HANDLE_VALUE && WriteFile(f,"S",1,&size,nullptr) && size == 1,"shared write");
+    CloseHandle(f);
+    require(read("..\\..\\SUN.INI",'S'),"settings readback");
+    f = CreateFileA("MOVIES01.MIX",GENERIC_WRITE,0,nullptr,OPEN_EXISTING,0,nullptr);
+    require(f == INVALID_HANDLE_VALUE,"no shared archive writes");
+    std::puts("Runtime routing passed with synthetic English and Chinese resources");
+}

@@ -52,6 +52,10 @@ def encode(paragraphs, codes):
 def replace_frames(original, codes):
     if hashlib.sha256(original).hexdigest() != "562328e9925df80bc21b0b9f2a6acfd0ca9392c7a3e4b831734a8334536d7b66":
         raise ValueError("Unsupported FULLFNT3.SHP")
+    return write_frames(original, codes)
+
+
+def write_frames(original, codes):
     result = bytearray(original)
     for char, slot in codes.items():
         rows = glyph(char)

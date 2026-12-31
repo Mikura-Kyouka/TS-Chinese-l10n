@@ -92,6 +92,7 @@ extern "C" void ts_movie_upload(void* pixels, int pitch, int width, int height, 
 }
 
 #ifdef TS_CAMPAIGN
+#include "resource_routes.h"
 #include "cameo_live.h"
 #endif
 #include "briefing_live.h"

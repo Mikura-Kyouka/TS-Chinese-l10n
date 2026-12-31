@@ -394,14 +394,17 @@ To reproduce on Windows, use a clean checkout with the [graphics prerequisites](
 ```powershell
 py -3 -m unittest -v
 py -3 -m tools.dialogue_review
-py -3 -m tools.release v0.2.0-alpha
+py -3 -m tools.release redirect-preview
+py -3 -m tools.verify_patch GAME local/dist/TS-Chinese-redirect-preview.zip
 ```
 
-The package stages the Git index with a source allowlist. Keep the index and build inputs identical. Only share the ZIP and digest in local/dist. The package includes project source, licenses, pinned graphics source and the [CPython 3.13.12 Windows x64 embeddable distribution](https://www.python.org/downloads/release/python-31312/) with its license. The builder checks the archive hash before extraction and adds the data directory to the isolated module path. No pip or system Python is needed on the tester's PC.
+Run the last command privately on ACP 936 with the ModDB baseline. It prepares a disposable copy twice with an empty PATH and compares localized outputs with the developer builders. Keep game data out of CI.
 
-The game-free runtime build derives 57 routes from the title keys with the shared GDI5C briefing. It uses two synthetic name lookups only for native tests. The installer checks the real routes, movie identities, English 2.03 executable, supporting libraries and resources before committing a new game directory. The renderer reads ts-names.tsv from the game working directory. Keep this file private. Use the full runtime and native checks with GAME to test all 12,977 lookups. Building the ZIP replaces local/runtime test inputs with fixtures.
+Stage all build inputs before packaging. The workflow builds x86 binaries and compiles project text, glyphs, menu masks, briefing and tutorial banks into patch.dat without game files. config/campaign-prompts.json stores map selectors and action IDs. Check them against the game after map changes. Publish the matching -source.zip with the player ZIP and both checksums. The source bundle includes the indexed driver archive as cnc-source.zip.
 
-Extract the ZIP directly into a disposable copy of the EA SUN folder. TS-Chinese.exe runs without a setup window and reports errors only on failure. Use --check for package presence and --prepare-only to prepare and verify TS-Chinese/game without starting the game. Repeat to verify reuse. Verify original hashes, the version stamp, both languages and campaign warnings. Only the private developer build uses the old Playtest.exe UI. The root text guides are bilingual. Keep original files, existing saves and user settings intact. Local verification does not establish hosted workflow or release status.
+On first launch the x86 .NET helper verifies the EA files, combines the precompiled changes with local images, tables and Language.dll, then installs a small private runtime in TS-Chinese/game. Only this child receives TS_CHINESE_REDIRECT. The campaign driver routes selected game reads to SUN and merges wildcard searches. SUN.INI and KEYBOARD.INI are shared. Saves and localized overrides stay private. Always start through TS-Chinese.exe. A clean upgrade requires moving the previous TS-Chinese directory aside.
+
+The maintainer confirmed menus, movies and battlefield entry at 1920×1080 on the EA preview. The synthetic routing probe checks settings writes, resource enumeration and save isolation. Verify settings and saves separately in game.
 
 ## Guided playtest
 

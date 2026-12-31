@@ -124,8 +124,7 @@ def mask(text, size, width, height):
             for y in range(top, max(ys)+1, 3)]
 
 
-def draw(rows, label, color, back):
-    w, h = len(rows[0]), len(rows)
+def layers(w, h, label, back):
     lines = label.splitlines()
     for i, line in enumerate(lines):
         glyph = mask(line, 20 if w >= 300 else 18, w, h)
@@ -141,9 +140,13 @@ def draw(rows, label, color, back):
                     shade[key] = max(shade.get(key, 0), alpha*weight//255)
         for (x, y), a in shade.items():
             if 0 <= x < w and 0 <= y < h:
-                t = ink.get((x, y), 0)
-                rows[y][x] = tuple((v*(255-a)*(255-t)//255 + c*t)//255
-                                   for v, c in zip(rows[y][x], color))
+                yield x, y, a, ink.get((x, y), 0)
+
+
+def draw(rows, label, color, back):
+    for x, y, a, t in layers(len(rows[0]), len(rows), label, back):
+        rows[y][x] = tuple((v*(255-a)*(255-t)//255 + c*t)//255
+                           for v, c in zip(rows[y][x], color))
 
 
 def mix_id(name):

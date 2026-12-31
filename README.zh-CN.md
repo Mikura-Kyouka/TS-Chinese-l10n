@@ -8,11 +8,11 @@
 
 这是一个仍在开发中的非官方汉化项目。请自备能正常运行的英文版 2.03 及《火风暴》。目前提供本地试玩版，尚无完整补丁或安装包。
 
-## 第二版试玩补丁
+## 试玩补丁
 
-使用 [ModDB 上的 EA 英文免费版 2.03（含《火风暴》）](https://www.moddb.com/games/cc-tiberian-sun/downloads/cc-tiberian-sun-with-firestorm-free-full-game)。将补丁 ZIP 完整解压到 `SUN`，保留原版文件和 18 张《火风暴》地图。双击 **TS-Chinese.exe** 直接进入中文版，原来的 **Game.exe** 仍启动英文版。首次启动会在后台生成独立的 `TS-Chinese/game`，请稍候。
+使用 [ModDB 上的 EA 英文免费版 2.03（含《火风暴》）](https://www.moddb.com/games/cc-tiberian-sun/downloads/cc-tiberian-sun-with-firestorm-free-full-game)。将补丁 ZIP 完整解压到 `SUN`，保留原版文件和 18 张《火风暴》地图。双击 **TS-Chinese.exe** 直接进入中文版，原来的 **Game.exe** 仍启动英文版。首次启动会校验原版并生成中文资源。请始终从 SUN 根目录启动。中英文共用根目录的 SUN.INI（含分辨率）和 KEYBOARD.INI，中文存档仍在 TS-Chinese/game。
 
-需要 64 位 Windows、.NET Framework 4.8、系统代码页 936 和至少 3 GB 可用空间。更新前请退出游戏，把整个 TS-Chinese 文件夹移到别处备份。只分享原始补丁 ZIP。详见[简要说明](TS-Chinese.txt)和[试玩指南](PLAYTEST.zh-CN.md)。原先的[集中测试工具](DEVELOPMENT.md#guided-playtest)仅供开发使用。
+需要 64 位 Windows、.NET Framework 4.8 和系统代码页 936。无需 Python。补丁准备后约占 12 MiB，另留存档空间。更新前请退出游戏，将整个 TS-Chinese 文件夹移出 SUN 备份。第二版的独立设置不会自动迁移。只分享原始玩家 ZIP，游玩无需下载 -source.zip。详见[简要说明](TS-Chinese.txt)和[试玩指南](PLAYTEST.zh-CN.md)。原先的[集中测试工具](DEVELOPMENT.md#guided-playtest)仅供开发使用。
 
 本版新增离子风暴警告译文，修订《火风暴》Nod 开场议会字幕时间轴。800×600 下战役选择框可能缩到左上角。
 

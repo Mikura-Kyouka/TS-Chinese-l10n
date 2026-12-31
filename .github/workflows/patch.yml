@@ -28,7 +28,7 @@ jobs:
           python -m unittest -v
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python -m tools.dialogue_review
-      - name: Build and check the standalone archive
+      - name: Precompile localization, verify resource routing and package player and source ZIPs
         shell: pwsh
         run: |
           $version = "test-$env:GITHUB_RUN_NUMBER-$env:GITHUB_RUN_ATTEMPT"

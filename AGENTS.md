@@ -35,7 +35,7 @@ Build cnc-ddraw from the indexed third_party/cnc-ddraw submodule. Follow the [fo
 
 Use only the ModDB EA freeware SUN folder for new builds and playtests. See [game baseline](DEVELOPMENT.md#game-baseline). Keep the old companion and its address studies historical. Recheck the retimed Firestorm Nod council scene in game and check campaign selector sizing at 1080p.
 
-For the second playtest keep TS-Chinese.exe windowless in SUN and Game.exe English. Test --prepare-only twice on a disposable EA copy and verify the original files. Maintain TS-Chinese.txt and TS-Chinese.en.txt together. Reserve Playtest.exe for private developer builds.
+Keep TS-Chinese.exe windowless in SUN and Game.exe English. Share root SUN.INI and KEYBOARD.INI through runtime routing. Keep Chinese saves private. Ship no Python or original game assets. Run tools.verify_patch GAME ZIP on ACP 936 after packaging. The maintainer confirmed menu, movie and battlefield entry at 1080p. Check settings persistence and save isolation in game next. Maintain TS-Chinese.txt and TS-Chinese.en.txt together. Reserve Playtest.exe for private developer builds.
 
 For distribution use the [archive-independent build](DEVELOPMENT.md#windows-patch-build). Stage intended sources before packaging. Never upload a prepared game folder or local catalogs. Test cloud fixtures separately from real game data. Keep tag releases as drafts for the maintainer.
 

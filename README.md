@@ -6,11 +6,11 @@
 
 This unofficial project is a work in progress. The local playtest requires your own working English 2.03 game with Firestorm. There is no installer or complete patch.
 
-## Second playtest patch
+## Playtest patch
 
-Use the [English EA freeware 2.03 release with Firestorm on ModDB](https://www.moddb.com/games/cc-tiberian-sun/downloads/cc-tiberian-sun-with-firestorm-free-full-game). Extract the entire patch ZIP into `SUN`. Keep the original files and 18 loose Firestorm maps. Start **TS-Chinese.exe** for Chinese or **Game.exe** for English. Allow time on first launch to prepare a private copy in `TS-Chinese/game`.
+Use the [English EA freeware 2.03 release with Firestorm on ModDB](https://www.moddb.com/games/cc-tiberian-sun/downloads/cc-tiberian-sun-with-firestorm-free-full-game). Extract the entire patch ZIP into `SUN`. Keep the original files and 18 loose Firestorm maps. Start **TS-Chinese.exe** for Chinese or **Game.exe** for English. First launch validates the game and prepares Chinese resources. Always launch from SUN. Both languages share SUN.INI (including resolution) and KEYBOARD.INI in SUN. Chinese saves stay in TS-Chinese/game.
 
-Requires 64-bit Windows, .NET Framework 4.8, system code page 936 and 3 GB free. Before updating, exit the game and move the entire TS-Chinese folder elsewhere for backup. Share only the original patch ZIP. See the [quick start](TS-Chinese.en.txt) and [playtest guide](PLAYTEST.md). The [guided test tool](DEVELOPMENT.md#guided-playtest) is for development only.
+Requires 64-bit Windows, .NET Framework 4.8 and system code page 936. No Python required. Allow about 12 MiB after setup plus space for saves.Before updating, exit and move the whole TS-Chinese folder outside SUN for backup. Private v0.2 settings are not migrated automatically. Share only the original player ZIP. Players can skip -source.zip. See the [quick start](TS-Chinese.en.txt) and [playtest guide](PLAYTEST.md). The [guided test tool](DEVELOPMENT.md#guided-playtest) is for development only.
 
 This build translates the ion storm warnings and retimes the Firestorm Nod council subtitles. At 800×600 the campaign selector may appear small at the top left.
 

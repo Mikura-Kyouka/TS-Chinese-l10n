@@ -7,29 +7,12 @@ import shutil
 import subprocess
 import tempfile
 from pathlib import Path
-from urllib.request import urlopen
 from zipfile import ZIP_DEFLATED, ZipFile
 
-from tools import movie_preview, runtime
+from tools import movie_preview, precompile, runtime
 from tools.paths import ROOT
 
-PYTHON_URL = "https://www.python.org/ftp/python/3.13.12/python-3.13.12-embed-amd64.zip"
-PYTHON_SHA = "76f238f606250c87c6beac75dccd35ee99070a13490555936abb6cb64ecce3d0"
 LOCAL = ROOT / "local"
-
-
-def interpreter(archive, dest):
-    if not archive.exists():
-        with urlopen(PYTHON_URL, timeout=90) as response:
-            payload = response.read()
-        if hashlib.sha256(payload).hexdigest() != PYTHON_SHA:
-            raise ValueError("Unexpected Python download")
-        archive.write_bytes(payload)
-    if hashlib.sha256(archive.read_bytes()).hexdigest() != PYTHON_SHA:
-        raise ValueError("Unexpected embedded Python digest")
-    with ZipFile(archive) as z:
-        z.extractall(dest)
-    (dest / "python313._pth").write_text("python313.zip\n.\n..\n", encoding="ascii")
 
 
 def include(name):
@@ -42,34 +25,86 @@ def include(name):
                             r"|LICENSES/[^/]+\.txt|fonts/.+\.(bdf|otf|txt))", name) is not None)
 
 
-def stage(folder, driver, version):
+def route_check(driver):
+    with tempfile.TemporaryDirectory(dir=LOCAL) as test:
+        root = Path(test)
+        game = root / "TS-Chinese/game"
+        game.mkdir(parents=True)
+        for name in ("SUN.INI", "MOVIES01.MIX", "fsnod01.map", "expand01.mix", "example.sav", "test.dll"):
+            (root / name).write_bytes(b"E")
+        for name in ("Language.dll", "expand99.mix"):
+            (game / name).write_bytes(b"C")
+        shutil.copyfile(driver, game / "ddraw.dll")
+        shutil.copyfile(ROOT / "config/playtest-ddraw.ini", game / "ddraw.ini")
+        shutil.copyfile(LOCAL / "runtime/ts_l10n.dll", game / "ts_l10n.dll")
+        shutil.copyfile(LOCAL / "runtime/routes_check.exe", game / "Game.exe")
+        subprocess.run([game / "Game.exe"], cwd=game, timeout=30, check=True,
+                       env=dict(os.environ, TS_CHINESE_REDIRECT="1"))
+        if (game / "SUN.INI").exists() or (root / "SUN.INI").read_bytes() != b"S":
+            raise ValueError("Shared settings check failed")
+
+
+def stage(folder, source, driver, version):
     data = folder / "TS-Chinese/data"
     data.mkdir(parents=True)
+    source.mkdir()
     (data / "version.txt").write_text(version, encoding="ascii")
-    tracked = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT).decode().split("\0")
-    files = [f for f in tracked if include(f)]
-    subprocess.run(["git", "checkout-index", "--prefix=" + data.as_posix() + "/", "--", *files],
-                   check=True, cwd=ROOT)
+    if not (ROOT / ".git").exists() and (ROOT / "cnc-source.zip").is_file():
+        for entry in ROOT.iterdir():
+            if entry.name == "local":
+                continue
+            for path in entry.rglob("*") if entry.is_dir() else [entry]:
+                name = path.relative_to(ROOT)
+                if path.is_file() and include(name.as_posix()):
+                    (source / name).parent.mkdir(exist_ok=True, parents=True)
+                    shutil.copyfile(path, source / name)
+    else:
+        tracked = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT).decode().split("\0")
+        files = [f for f in tracked if include(f)]
+        subprocess.run(["git", "checkout-index", "--prefix=" + source.as_posix() + "/", "--", *files],
+                       check=True, cwd=ROOT)
     for name in ("TS-Chinese.txt", "TS-Chinese.en.txt"):
-        shutil.copyfile(data / name, folder / name)
-    interpreter(LOCAL / "python-embed.zip", data / "python")
-    binaries = data / "bin"
-    binaries.mkdir()
-    shutil.copyfile(driver, binaries / "ddraw.dll")
-    shutil.copyfile(LOCAL / "runtime/ts_l10n.dll", binaries / "ts_l10n.dll")
-    shutil.copyfile(data / "config/playtest-ddraw.ini", binaries / "ddraw.ini")
-    source = driver.parents[2]
-    shutil.copyfile(source / "LICENSE", binaries / "cnc-ddraw-LICENSE.txt")
-    shutil.copyfile(source / "src/detours/LICENSE.md", binaries / "Detours-LICENSE.md")
-    shutil.copyfile(source / "cnc-source.zip", data / "cnc-source.zip")
+        shutil.copyfile(source / name, folder / name)
+    notices = data / "licenses"
+    shutil.copytree(source / "LICENSES", notices)
+    shutil.copyfile(source / "LICENSE", notices / "LICENSE")
+    for path in (source / "fonts").rglob("*.txt"):
+        target = notices / path.relative_to(source)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(path, target)
+    work = driver.parents[2]
+    shutil.copyfile(work / "LICENSE", notices / "cnc-ddraw-LICENSE.txt")
+    shutil.copyfile(work / "src/detours/LICENSE.md", notices / "Detours-LICENSE.md")
+    shutil.copyfile(work / "cnc-source.zip", source / "cnc-source.zip")
+    shutil.copyfile(driver, data / "ddraw.dll")
+    shutil.copyfile(LOCAL / "runtime/ts_l10n.dll", data / "ts_l10n.dll")
+    shutil.copyfile(source / "tools/Game.exe.manifest", data / "Game.exe.manifest")
+    shutil.copyfile(source / "config/playtest-ddraw.ini", data / "ddraw.ini")
+    (data / "patch.dat").write_bytes(precompile.compile_data())
     exe = folder / "TS-Chinese.exe"
     compiler = Path(os.environ["WINDIR"]) / "Microsoft.NET/Framework/v4.0.30319/csc.exe"
+    inputs = [source / "native/StartChinese.cs", *sorted((source / "native").glob("Patch*.cs"))]
     subprocess.run([compiler, "/nologo", "/target:winexe", "/platform:x86", "/codepage:65001",
-                    "/out:" + str(exe), data / "native/StartChinese.cs"], cwd=folder, check=True)
+                    "/out:" + str(exe), *inputs], cwd=folder, check=True)
     subprocess.run([exe, "--check"], cwd=folder, check=True, timeout=30)
-    subprocess.run([data / "python/python.exe", "-B", "-X", "utf8", "-c",
-                    "from tools import install,runtime,subtitles; "
-                    "runtime.catalog(); subtitles.reviewed_tracks()"], cwd=data, check=True)
+
+
+def package(folder, target, player=False):
+    with ZipFile(target, "w", compression=ZIP_DEFLATED) as z:
+        for path in sorted(folder.rglob("*")):
+            if not path.is_file():
+                continue
+            name = path.relative_to(folder).as_posix()
+            if name.lower().endswith((".mix", ".map", ".vqa", ".sav", ".tsv", ".log", ".inc",
+                                      "game.exe", "language.dll")) or "local/" in name:
+                raise ValueError(name)
+            if player and ("python" in name.lower() or path.suffix.lower() in
+                           {".py", ".pyc", ".pyd", ".bdf", ".otf", ".cpp", ".cs", ".zip"}):
+                raise ValueError(name)
+            z.write(path, name)
+    digest = hashlib.sha256(target.read_bytes()).hexdigest()
+    target.with_suffix(".zip.sha256").write_bytes(f"{digest}  {target.name}\n".encode("ascii"))
+    print(target, digest)
 
 
 def build(version):
@@ -80,22 +115,12 @@ def build(version):
     driver = movie_preview.compile_driver(True)
     dist = LOCAL / "dist"
     dist.mkdir(exist_ok=True)
-    package = dist / f"TS-Chinese-{version}.zip"
+    route_check(driver)
     with tempfile.TemporaryDirectory(dir=LOCAL) as tmp:
-        folder = Path(tmp)
-        stage(folder, driver, version)
-        with ZipFile(package, "w", compression=ZIP_DEFLATED) as z:
-            for path in sorted(folder.rglob("*")):
-                if not path.is_file():
-                    continue
-                name = path.relative_to(folder).as_posix()
-                if name.lower().endswith((".mix", ".map", ".vqa", ".sav", ".tsv", ".log", ".inc",
-                                          "/game.exe", "/language.dll")) or "local/" in name:
-                    raise ValueError(name)
-                z.write(path, name)
-    digest = hashlib.sha256(package.read_bytes()).hexdigest()
-    package.with_suffix(".zip.sha256").write_bytes(f"{digest}  {package.name}\n".encode("ascii"))
-    print(package, digest)
+        folder, source = Path(tmp) / "player", Path(tmp) / "source"
+        stage(folder, source, driver, version)
+        package(folder, dist / f"TS-Chinese-{version}.zip", player=True)
+        package(source, dist / f"TS-Chinese-{version}-source.zip")
 
 
 if __name__ == "__main__":

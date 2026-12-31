@@ -8,6 +8,17 @@ from tools import install, map_messages, release, runtime
 
 
 class PatchTests(unittest.TestCase):
+    def test_player_excludes_build_inputs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "player"
+            folder.mkdir()
+            for name in ("python313.dll", "build.py", "font.bdf", "source.zip", "game.exe"):
+                with self.subTest(name=name):
+                    (folder / name).touch()
+                    with self.assertRaises(ValueError):
+                        release.package(folder, Path(tmp) / "player.zip", player=True)
+                    (folder / name).unlink()
+
     def test_archive_independent_catalog(self):
         labels = runtime.catalog()
         self.assertEqual(labels["GDI5C/BRIEF"], labels["GDI5B/BRIEF"])
