@@ -25,8 +25,22 @@ int main() {
     auto volatile create = &DirectDrawCreate;
     require(create && GetModuleHandleW(L"ddraw.dll"),"static driver import");
     char mode[8]{};
-    if (GetEnvironmentVariableA("TS_CHINESE_REDIRECT",mode,sizeof(mode)) == 4 &&
-        !strcmp(mode,"root")) {
+    DWORD length = GetEnvironmentVariableA("TS_CHINESE_REDIRECT",mode,sizeof(mode));
+    bool root = length == 4 && !strcmp(mode,"root");
+    if (root || !length) {
+        char expected[MAX_PATH]{}, loaded[MAX_PATH]{};
+        HMODULE library = LoadLibraryA("Language.dll");
+        require(library && GetModuleFileNameA(library,loaded,MAX_PATH) &&
+                GetFullPathNameA("Language.dll",MAX_PATH,expected,nullptr) &&
+                !_stricmp(loaded,expected),"language selection");
+        if (!root) {
+            require(!read("expand99.mix",'C') && read("example.sav",'E'),"English isolation");
+            char expectedSetting = GetFileAttributesA("TS-Chinese\\example.sav") ==
+                INVALID_FILE_ATTRIBUTES ? 'E' : 'S';
+            require(read("SUN.INI",expectedSetting),"English settings across launches");
+            std::puts("English resource selection passed");
+            return 0;
+        }
         char exe[MAX_PATH]{};
         DWORD len = GetModuleFileNameA(nullptr,exe,MAX_PATH);
         require(len && len < MAX_PATH && strrchr(exe,'\\'), "root executable");
@@ -44,7 +58,7 @@ int main() {
     require(read(".\\MOVIES01.MIX",'E'),"movie");
     require(read("fsnod01.map",'E'),"loose map");
     require(read("expand99.mix",'C'),"private archive");
-    require(read("Language.dll",'C'),"private language");
+    if (!root) require(read("Language.dll",'C'),"private language");
     require(!read("example.sav",'E'),"save isolation");
     require(!read("test.dll",'E'),"DLL isolation");
     require(GetFileAttributesA("movies01.mix") != INVALID_FILE_ATTRIBUTES,"archive attributes");
@@ -66,6 +80,13 @@ int main() {
     require(f != INVALID_HANDLE_VALUE && WriteFile(f,"S",1,&size,nullptr) && size == 1,"shared write");
     CloseHandle(f);
     require(read("SUN.INI",'S'),"settings readback");
+    if (root) {
+        f = CreateFileA("example.sav",GENERIC_WRITE,0,nullptr,CREATE_NEW,0,nullptr);
+        require(f != INVALID_HANDLE_VALUE && WriteFile(f,"C",1,&size,nullptr) && size == 1,
+                "private save creation");
+        CloseHandle(f);
+        require(read("example.sav",'C'),"private save readback");
+    }
     f = CreateFileA("MOVIES01.MIX",GENERIC_WRITE,0,nullptr,OPEN_EXISTING,0,nullptr);
     require(f == INVALID_HANDLE_VALUE,"no shared archive writes");
     std::puts("Runtime routing passed with synthetic English and Chinese resources");

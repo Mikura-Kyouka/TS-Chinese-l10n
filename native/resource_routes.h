@@ -2,7 +2,7 @@
 #include "detours/detours.h"
 
 // The private root preview uses a separate startup manifest and Chinese cwd.
-// Never route saves or DLLs.
+// Only the Chinese root launch selects a private Language.dll.
 namespace ts_files {
 static char game[MAX_PATH], sun[MAX_PATH];
 static auto openFile = CreateFileA;
@@ -11,6 +11,13 @@ static auto first = FindFirstFileA;
 static auto next = FindNextFileA;
 static auto closeSearch = FindClose;
 static auto changeDirectory = SetCurrentDirectoryA;
+static auto loadLanguage = LoadLibraryA;
+static char language[MAX_PATH];
+static bool rootLayout = false;
+
+static HMODULE WINAPI languageForGame(LPCSTR name) {
+    return loadLanguage(name && !_stricmp(name,"Language.dll") ? language : name);
+}
 
 static bool same(const char* a, const char* b) { return _stricmp(a,b) == 0; }
 static bool setting(const char* n) { return same(n,"SUN.INI") || same(n,"KEYBOARD.INI"); }
@@ -162,17 +169,25 @@ static bool mount() {
     char* file = strrchr(exe,'\\');
     if (!file || !same(file+1,"Game.exe")) return false;
     file[1] = 0;
+    char manifest[MAX_PATH];
+    if (strlen(exe)+sizeof("TS-Chinese\\TS-Chinese.manifest") <= MAX_PATH) {
+        strcpy_s(manifest,exe);
+        strcat_s(manifest,"TS-Chinese\\TS-Chinese.manifest");
+        rootLayout = attributes(manifest) != INVALID_FILE_ATTRIBUTES;
+    }
     char mode[8]{};
     DWORD size = GetEnvironmentVariableA("TS_CHINESE_REDIRECT",mode,sizeof(mode));
     if (!size || size >= sizeof(mode)) return false;
     if (same(mode,"root")) {
+        if (!rootLayout) return false;
         strcpy_s(sun,exe);
         if (!join(game,"TS-Chinese\\")) return false;
+        if (!join(language,"TS-Chinese\\Language.dll")) return false;
         char cwd[MAX_PATH];
         DWORD length = GetFullPathNameA(".\\",MAX_PATH,cwd,nullptr);
         if (!length || length >= MAX_PATH || !same(cwd,game)) return false;
     } else {
-        if (!same(mode,"1")) return false;
+        if (rootLayout || !same(mode,"1")) return false;
         const char suffix[] = "TS-Chinese\\game\\";
         size_t length = strlen(exe);
         if (length <= strlen(suffix) || !same(exe+length-strlen(suffix),suffix)) return false;
@@ -182,6 +197,8 @@ static bool mount() {
     }
     if (DetourTransactionBegin() != NO_ERROR) return false;
     if (DetourUpdateThread(GetCurrentThread()) != NO_ERROR ||
+        (rootLayout && DetourAttach(reinterpret_cast<PVOID*>(&loadLanguage),
+                                    reinterpret_cast<PVOID>(languageForGame))) ||
         (same(mode,"root") && DetourAttach(reinterpret_cast<PVOID*>(&changeDirectory),
                                            reinterpret_cast<PVOID>(selectDirectory))) ||
         DetourAttach(reinterpret_cast<PVOID*>(&openFile),reinterpret_cast<PVOID>(open)) ||

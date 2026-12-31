@@ -3,8 +3,14 @@
 #include "supported.h"
 #include "movie_surface.h"
 #include "movie_scale.h"
+#ifdef TS_CAMPAIGN
+#include "resource_routes.h"
+#endif
 
 static bool englishGame() {
+#ifdef TS_CAMPAIGN
+    if (ts_files::rootLayout && !ts_files::mounted) return false;
+#endif
     wchar_t path[MAX_PATH];
     DWORD n = GetModuleFileNameW(nullptr, path, MAX_PATH);
     if (!n || n >= MAX_PATH || GetModuleHandleW(nullptr) != reinterpret_cast<HMODULE>(0x400000))
@@ -92,7 +98,6 @@ extern "C" void ts_movie_upload(void* pixels, int pitch, int width, int height, 
 }
 
 #ifdef TS_CAMPAIGN
-#include "resource_routes.h"
 #include "cameo_live.h"
 #endif
 #include "briefing_live.h"

@@ -411,7 +411,11 @@ The first root playtest showed Chinese movie captions but English menus and garb
 
 The maintainer confirmed the main menu, submenus and battlefield prompts rendered correctly in the second EA root preview at 1920×1080. The log recorded GDI1A briefing and prompt selection. Save isolation and settings persistence remain unverified in game.
 
-Do not ship this manifest pair. Direct Game.exe starts also see the private assembly even without the routing flag. Keep the existing player launcher until English isolation works. Do not switch manifests in place around process startup.
+The dual-language experiment removes Language.dll from the assembly. Only the Chinese child with the expected working directory selects the private language library for the bare EA request. Direct starts keep root Language.dll. Both launches still load cnc-ddraw and ts_l10n.dll. The direct launch skips movie localization, scaling callbacks, campaign glyph changes and sidebar translation. It does not restore system DirectDraw. Never swap manifests around process startup.
+
+The synthetic check launches English, Chinese and English again. It checks the selected library path, shared settings readback and distinct same-name saves. On EA 2.03 at 1080p, the direct process loaded root Language.dll and the Chinese process loaded TS-Chinese/Language.dll. Both used the private driver. The root SUN.INI contained updated volume values without a second SUN.INI in the patch folder.
+
+For a manual comparison, use a fresh prepared preview and start Game.exe first, then TS-Chinese.exe, closing each before the next. Compare both menus, dialog fonts and subtitles. Change volume and check it on restart. Check save isolation with disposable saves only. Keep the previous player layout until verified.
 
 ## Windows patch build
 

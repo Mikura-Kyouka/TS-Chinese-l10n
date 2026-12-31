@@ -32,7 +32,7 @@ def manifests(sun):
     ET.SubElement(dep, "assemblyIdentity", identity)
     assembly = ET.Element("assembly", xmlns=NS, manifestVersion="1.0")
     ET.SubElement(assembly, "assemblyIdentity", identity)
-    for name in ("ddraw.dll", "ts_l10n.dll", "Language.dll"):
+    for name in ("ddraw.dll", "ts_l10n.dll"):
         ET.SubElement(assembly, "file", name=name)
     with (sun / "TS-Chinese/TS-Chinese.manifest").open("xb") as f:
         ET.ElementTree(assembly).write(f, encoding="utf-8", xml_declaration=True)
@@ -50,12 +50,20 @@ def check():
         driver_files(patch)
         for name in ("SUN.INI", "MOVIES01.MIX", "fsnod01.map", "expand01.mix", "example.sav", "test.dll"):
             (sun / name).write_bytes(b"E")
-        for name in ("Language.dll", "expand99.mix", "ecache99.mix", "MISSION.INI"):
+        for name in ("expand99.mix", "ecache99.mix", "MISSION.INI"):
             (patch / name).write_bytes(b"C")
+        for folder in (sun, patch):
+            shutil.copyfile(LOCAL / "runtime/ts_l10n.dll", folder / "Language.dll")
+        english = dict(os.environ)
+        english.pop("TS_CHINESE_REDIRECT", None)
+        subprocess.run([sun / "Game.exe"], cwd=sun, env=english, check=True, timeout=15)
         subprocess.run([sun / "Game.exe"], cwd=patch, env=dict(os.environ, TS_CHINESE_REDIRECT="root"),
                        check=True, timeout=15)
         if (patch / "SUN.INI").exists() or (sun / "SUN.INI").read_bytes() != b"S":
             raise ValueError("Shared settings check failed")
+        subprocess.run([sun / "Game.exe"], cwd=sun, env=english, check=True, timeout=15)
+        if (patch / "example.sav").read_bytes() != b"C" or (sun / "example.sav").read_bytes() != b"E":
+            raise ValueError("Same-name saves collided")
 
 
 def prepare(source):
