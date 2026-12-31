@@ -1,11 +1,13 @@
 """Compile local selector fingerprints and a deduplicated pool of Chinese pixels."""
+import json
 import re
 import struct
 
 from tools import briefing_live, intermission
 from tools.briefing_preview import wrap
-from tools.briefing_probe import mapping, verify_frames
+from tools.briefing_probe import SLOTS, mapping, verify_frames, write_frames
 from tools.missions import SOURCES
+from tools.paths import CONFIG
 from tools.ts_l10n import catalog, resources
 
 
@@ -51,8 +53,20 @@ def width(font, row):
 def write_include(game, path):
     texts = intermission.pages()
     del texts["score"]
-    original = intermission.check_assets(game)
-    base = briefing_live.header(original, [mapping(lines) for lines in texts.values()])
+    keys = json.loads((CONFIG / "region-keys.json").read_text("ascii"))
+    if set(keys) != set(texts) or any(type(k) is not int or not 0 <= k <= 0xffffffff for k in keys.values()):
+        raise ValueError("Invalid region keys")
+    if game is None:
+        # Only extended glyph descriptors are used for Chinese page checks.
+        original = bytes(71960)
+        chars = sorted({c for lines in texts.values() for c in mapping(lines)})
+        base = write_frames(original, dict(zip(chars, SLOTS)))[:len(original)]
+    else:
+        original = intermission.check_assets(game)
+        base = briefing_live.header(original, [mapping(lines) for lines in texts.values()])
+        actual = {k: fingerprint(s) for k, s in english(game) if 0 < len(s) < 1024}
+        if actual != keys:
+            raise ValueError("Region keys differ from EA 2.03")
     font, entries = intermission.pool(original, texts)
     index = {c: n for n, c in enumerate(entries)}
     pixels = font[len(base):]
@@ -63,10 +77,9 @@ def write_include(game, path):
         rows.append("{" + ",".join(map(str, pixels[offset:offset+432])) + "},")
     rows.append("};\nstatic Entry entries[] = {")
     seen = {}
-    for key, source in english(game):
-        code = fingerprint(source)
+    for key, code in keys.items():
         text = texts[key][0]
-        if not source or len(source) >= 1024 or seen.setdefault(code, text) != text:
+        if seen.setdefault(code, text) != text:
             raise ValueError(f"Ambiguous map entry {key}")
         data, codes = layout(text)
         offsets = [index[c]*432 for c in codes]

@@ -12,7 +12,7 @@ This unofficial Simplified Chinese playtest patch covers menus, campaign briefin
 2. Download the player ZIP from [Releases](https://github.com/Mikura-Kyouka/TS-Chinese-l10n/releases). Extract everything into `SUN` so that `TS-Chinese.exe` sits beside `Game.exe`. You can skip `-source.zip`.
 3. From `SUN`, launch **TS-Chinese.exe** for Chinese or **Game.exe** for English. The first Chinese launch checks the game and prepares resources.
 
-Requires 64-bit Windows, .NET Framework 4.8 and system code page 936 (Simplified Chinese). No Python installation is needed. Allow about 12 MiB after setup plus space for saves.
+Requires 64-bit Windows, .NET Framework 4.8 and system code page 936 (Simplified Chinese). No Python installation is needed. Allow about 13 MiB after setup plus space for saves.
 
 **Settings and saves** — Both languages share `SUN.INI` (including resolution) and `KEYBOARD.INI` in the root folder. Chinese saves stay in `TS-Chinese/game`. Before updating, exit the game and move the entire `TS-Chinese` folder outside `SUN` for backup. Private v0.2 settings do not migrate automatically.
 
@@ -20,7 +20,11 @@ Requires 64-bit Windows, .NET Framework 4.8 and system code page 936 (Simplified
 
 ## In-game screenshots
 
-These captures come from several playtest builds. Only the outer margins were cropped. Click an image to see its original pixels. View the gallery on GitHub if you are reading the source ZIP, which omits screenshots.
+Click a playtest capture to view the full image. The accompanying `-source.zip` omits the gallery.
+
+| Movie subtitles and battlefield messages | Sidebar icons |
+| --- | --- |
+| <img src="docs/screenshots/subtitles.png" width="660" alt="Chinese captions below the movie"><br><img src="docs/screenshots/prompt.png" width="660" alt="Instructions for deploying the construction vehicle"> | <img src="docs/screenshots/sidebar.png" width="220" alt="Chinese unit and building names on both columns of icons"> |
 
 | Firestorm campaign selection and difficulty | Keyboard categories, commands and help |
 | --- | --- |
@@ -32,15 +36,13 @@ These captures come from several playtest builds. Only the outer margins were cr
 
 During a mission, press Esc and choose 查看简报 to review the objectives. The game retains the original faction colors, progressive text reveal and buttons.
 
-### Development preview
-
-These two features passed tests in a separate copy. **They are not included in the v0.3.0-alpha playtest patch.**
+### New in v0.4.0-alpha · Region intelligence and mission results
 
 | Two target regions for GDI mission 3 | GDI mission 1 results |
 | --- | --- |
 | ![Chinese intelligence below the map for the highlighted region](docs/screenshots/regions.png) | ![Chinese labels for efficiency, losses, funds and elapsed time](docs/screenshots/score.png) |
 
-Move the pointer between regions to switch the intelligence text. Both Firestorm campaigns skip this map after missions 1–8 by design. The ten-second result comes from a developer test that triggered an early victory. The player patch preserves the original victory conditions.
+Hover over a target in the base campaign to read its description. GDI region switching and results passed in a development copy. Long Nod descriptions still need review. Both Firestorm campaigns skip this map after missions 1–8 by design. The ten-second result comes from a developer test that triggered an early victory. The player patch preserves the original victory conditions.
 
 ## Coverage and known issues
 

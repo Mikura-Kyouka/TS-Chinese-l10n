@@ -2,11 +2,7 @@
 
 EA has not endorsed and does not support this product. Use your own English EA freeware 2.03 installation with Firestorm. See [installation and screenshots](README.md). Do not forward game folders, movies or saves.
 
-Extract the patch ZIP into the EA freeware SUN directory. Open TS-Chinese.exe for Chinese or Game.exe for English. First launch validates the game and prepares Chinese resources. Always launch from SUN. Both languages share SUN.INI (including resolution) and KEYBOARD.INI in SUN. Chinese saves stay in TS-Chinese/game. See the [quick start](TS-Chinese.en.txt). Only the guided developer build uses Playtest.exe.
-
-We recommend 1920×1080. Start with 01 through 05. Press Print Screen for screenshots and note where issues occur. Check the ion storm warning on entering the first Firestorm GDI battlefield.
-
-With StretchMovies off and a game resolution of at least 1280×960, centered 640×400 full-screen movies automatically double to 1280×800 with captions below. Smaller screens keep the original movie size. Menus and small video messages stay at their original size.
+Follow the [quick start](TS-Chinese.en.txt) and launch TS-Chinese.exe from SUN. Only the guided developer build uses Playtest.exe. Use 1920×1080 with StretchMovies=no. Press Print Screen and note the mission and action.
 
 ## 01  Base game and opening
 
@@ -31,6 +27,8 @@ Optionally inspect the default mission name and empty slot in the save dialog, t
 Resume and wait for buildings to appear on the right. Move the pointer away. The power plant, refinery and barracks should keep their names at the bottom of the icons. Hover for prices, then click the power plant to check progress and readiness.
 
 The original label and tooltip options must be enabled. Some labels are abbreviated. Some names, states such as Ready and battlefield hover text remain in English.
+
+**Optional player ZIP test after victory** — Check efficiency, losses, funds and time. After base GDI mission 2, move between both targets, check for leftover text and read the next briefing. Firestorm skips selection after missions 1–8. Check the ion storm warning in the first Firestorm GDI mission.
 
 ## 05  Switch campaigns and try Firestorm
 

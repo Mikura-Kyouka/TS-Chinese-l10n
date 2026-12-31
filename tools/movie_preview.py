@@ -32,7 +32,7 @@ def compile_driver(briefings=False, scale_preview=False, *, score_game=None):
         files.extractall(work)
     mode = "Campaign" if briefings else "Movie"
     runtime = LOCAL / "runtime"
-    if score:
+    if briefings:
         from tools.score_preview import write_include
         from tools import map_hover
         write_include(work / "score.inc")
@@ -46,7 +46,7 @@ def compile_driver(briefings=False, scale_preview=False, *, score_game=None):
     script = work / "compile-movie.cmd"
     script.write_text(f'@call "{env}" || exit /b 1\n' +
                       ('@cl /DTS_CAMPAIGN /Isrc /nologo ' if briefings else '@cl /nologo ') +
-                      ('/DTS_SCORE_PREVIEW /I. ' if score else '') +
+                      ('/I. ' if briefings else '') +
                       ('/DTS_SCALE_PREVIEW ' if scale_preview else '') +
                       ' /c /std:c++17 /EHsc /W4 /WX /MT /O2 /I..\\runtime '
                       '..\\..\\native\\movie_upload.cpp || exit /b 1\n'

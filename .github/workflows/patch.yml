@@ -34,6 +34,10 @@ jobs:
           $version = "test-$env:GITHUB_RUN_NUMBER-$env:GITHUB_RUN_ATTEMPT"
           if ($env:GITHUB_REF_TYPE -eq 'tag') { $version = $env:GITHUB_REF_NAME }
           python -m tools.release $version
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and (Test-Path -LiteralPath "releases/$version.md")) {
+            Copy-Item -LiteralPath "releases/$version.md" -Destination local/dist/notes.md -ErrorAction Stop
+          }
       - uses: actions/upload-artifact@v4
         if: github.event_name != 'pull_request'
         with:
@@ -41,6 +45,7 @@ jobs:
           path: |
             local/dist/TS-Chinese-*.zip
             local/dist/TS-Chinese-*.zip.sha256
+            local/dist/notes.md
           if-no-files-found: error
           compression-level: 0
 
@@ -59,5 +64,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha256sum -c TS-Chinese-*.zip.sha256
+          flags=(--generate-notes)
+          if [[ -s notes.md ]]; then flags=(--notes-file notes.md); fi
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then flags+=(--prerelease); fi
           gh release create "$GITHUB_REF_NAME" TS-Chinese-*.zip TS-Chinese-*.zip.sha256 \
-            --repo "$GITHUB_REPOSITORY" --verify-tag --draft --generate-notes
+            --repo "$GITHUB_REPOSITORY" --verify-tag --draft "${flags[@]}"

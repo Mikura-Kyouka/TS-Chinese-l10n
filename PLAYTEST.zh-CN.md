@@ -3,11 +3,7 @@
 EA has not endorsed and does not support this product.
 本项目未经 EA 背书，也不受 EA 支持。请自备 EA 免费英文版 2.03（含《火风暴》），详见[安装说明和实机截图](README.zh-CN.md)。不要转发游戏目录、影片或存档。
 
-将补丁 ZIP 解压到 EA 免费版的 SUN 目录，双击 TS-Chinese.exe 进入中文游戏，Game.exe 保留英文版。首次启动会校验原版并生成中文资源。请始终从 SUN 根目录启动。中英文共用根目录的 SUN.INI（含分辨率）和 KEYBOARD.INI，中文存档仍在 TS-Chinese/game。请看[简要说明](TS-Chinese.txt)。仅开发者的引导测试版使用 Playtest.exe。
-
-建议 1920×1080。先试玩 01 至 05，按 Print Screen 截图，记下问题发生的位置。请复核《火风暴》GDI 第一关刚进入战场时的离子风暴警告。
-
-关闭 StretchMovies 时，游戏分辨率至少为 1280×960 的副本会将居中的 640×400 全屏影片自动放大到 1280×800，字幕显示在下方。空间不足时保留原尺寸。菜单和小窗通话不放大。
+按[简要说明](TS-Chinese.txt)安装，从 SUN 启动 TS-Chinese.exe。仅开发者的引导测试版用 Playtest.exe。建议 1920×1080，StretchMovies=no。按 Print Screen 截图，记录关卡与出现问题的操作。
 
 ## 01  本体与开场动画
 
@@ -32,6 +28,8 @@ EA has not endorsed and does not support this product.
 回到战场，等右侧出现建筑。移开鼠标，检查发电厂、精炼厂和兵营的名称是否仍在图标底部。悬停看价格，点一下发电厂观察建造进度和就绪提示。
 
 需开启游戏原有的图标文字和提示选项。图标可能使用简称。部分名称、Ready 等状态和战场上单位的悬停文字仍是英文。
+
+**玩家补丁过关测试（选测）**　检查任务效率、战损、资金和用时。原版 GDI 第二关结束后，在两个目标间移动鼠标，确认说明完整切换，选定后检查下一关简报。《火风暴》前八关直接进入后续剧情。请留意 GDI 首关的离子风暴警告。
 
 ## 05  切换战役与火风暴
 

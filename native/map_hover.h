@@ -1,5 +1,5 @@
 #pragma once
-// Preview only. A hover animation retains the text and MSFont after construction.
+// A hover animation retains the text and MSFont after construction.
 // Keep their storage stable even when another region starts a second animation.
 namespace map_hover {
 struct Entry {

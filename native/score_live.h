@@ -2,7 +2,7 @@
 #include <intrin.h>
 #include "map_hover.h"
 
-// Private root preview only. The small score font uses the non-owning cache
+// The small score font uses the non-owning cache
 // path. Its private copy outlives the score objects, including delayed labels.
 namespace score_live {
 struct Label { DWORD caller, id; unsigned char bytes[32]; };

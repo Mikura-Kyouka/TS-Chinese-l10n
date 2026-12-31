@@ -86,9 +86,7 @@ extern "C" void ts_briefing_tick() noexcept {
         static const bool supportedGame = englishGame();
 #ifdef TS_CAMPAIGN
         if (supportedGame) cameo_live::install();
-#ifdef TS_SCORE_PREVIEW
-        if (supportedGame && ts_files::mounted && ts_files::rootLayout) score_live::install();
-#endif
+        if (supportedGame && ts_files::mounted) score_live::install();
 #endif
         if (supportedGame) briefing_live::select();
     } catch (...) {}

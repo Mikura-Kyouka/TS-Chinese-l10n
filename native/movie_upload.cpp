@@ -100,8 +100,6 @@ extern "C" void ts_movie_upload(void* pixels, int pitch, int width, int height, 
 
 #ifdef TS_CAMPAIGN
 #include "cameo_live.h"
-#ifdef TS_SCORE_PREVIEW
 #include "score_live.h"
-#endif
 #endif
 #include "briefing_live.h"

@@ -1,9 +1,19 @@
+import tempfile
 import unittest
+from pathlib import Path
 
 from tools import intermission, map_hover
 
 
 class HoverTests(unittest.TestCase):
+    def test_archive_free_pages(self):
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder) / "hover.inc"
+            map_hover.write_include(None, target)
+            rows = [r for r in target.read_text("ascii").splitlines() if r.startswith("{0x")]
+            self.assertEqual(len(rows), 54)
+            self.assertEqual(len({r.split(",")[0] for r in rows}), 53)
+
     def test_wrapped_regions(self):
         texts = intermission.pages()
         del texts["score"]

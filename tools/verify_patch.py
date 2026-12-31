@@ -9,7 +9,7 @@ import subprocess
 import tempfile
 from zipfile import ZipFile
 
-from tools import briefing_live, map_messages, menu, runtime, units
+from tools import briefing_live, map_hover, map_messages, menu, runtime, score_preview, units
 from tools.paths import ROOT
 
 
@@ -25,6 +25,13 @@ def verify(game, archive):
     selectors = json.loads((ROOT / "config/campaign-prompts.json").read_text("utf8"))
     if selectors != map_messages.index_maps(game):
         raise ValueError("Campaign prompt selectors differ")
+    score_preview.verify(game)
+    with tempfile.TemporaryDirectory() as out:
+        local, cloud = Path(out) / "ea.inc", Path(out) / "cloud.inc"
+        map_hover.write_include(game, local)
+        map_hover.write_include(None, cloud)
+        if digest(local) != digest(cloud):
+            raise ValueError("Region pages differ from EA build")
     menu.build(game)
     with tempfile.TemporaryDirectory(dir=ROOT / "local") as tmp:
         sun = Path(tmp) / "测试 SUN"
