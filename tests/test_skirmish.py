@@ -1,6 +1,6 @@
 import unittest
 
-from tools.skirmish import BLANK, SLOTS, load_labels, map_labels, unpack, windows_bytes
+from tools.skirmish import BLANK, NATIVE, SLOTS, load_labels, map_labels, unpack, windows_bytes
 
 
 class DialogTests(unittest.TestCase):
@@ -9,8 +9,8 @@ class DialogTests(unittest.TestCase):
         slots, encoded = map_labels(labels, labels.keys())
         reverse = {v: k for k, v in slots.items()}
         for key, value in encoded.items():
-            if key == "string.166":
-                self.assertEqual(value, "空位")
+            if key in NATIVE:
+                self.assertEqual(value, labels[key])
                 continue
             decoded = "".join(reverse[b] for b in value.encode("gbk"))
             self.assertEqual(decoded.rstrip(), labels[key])
@@ -38,8 +38,8 @@ class DialogTests(unittest.TestCase):
     def test_options_controls(self):
         labels = load_labels()
         slots, encoded = map_labels(labels, labels)
-        self.assertEqual(len(labels), 130)
-        self.assertEqual(len(slots) - 1, 141)
+        self.assertEqual(len(labels), 246)
+        self.assertEqual(len(slots) - 1, 144)
         self.assertEqual(len(set(slots.values())), len(slots))
         self.assertTrue(all(n >= 33 for n in slots.values()))
         self.assertFalse(any(n < 128 and chr(n).isalnum() for n in slots.values()))
@@ -48,6 +48,15 @@ class DialogTests(unittest.TestCase):
         self.assertEqual(labels["dialog.214.5.65535"], "语音音量")
         for key, value in encoded.items():
             self.assertEqual(windows_bytes(value), value.encode("gbk"), key)
+
+    def test_keyboard_controls(self):
+        labels = load_labels()
+        self.assertEqual(labels["string.166"], "空位")
+        self.assertEqual(labels["dialog.163.11.4294967295"], "快捷键设置")
+        self.assertNotIn("dialog.163.7.1229", labels)
+        for index in range(31, 39):
+            self.assertEqual(labels[f"string.{index}"].count("%"), 1)
+            self.assertIn("%2d" if index % 2 else "%d", labels[f"string.{index}"])
 
     def test_all_gbk_pairs(self):
         values = (*SLOTS, BLANK)

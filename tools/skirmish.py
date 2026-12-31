@@ -30,6 +30,8 @@ def load_labels(profile=PROFILE):
             if isinstance(dialog, int):
                 prefix = f"dialog.{dialog}."
                 subset = {k: v for k, v in source.items() if k.startswith(prefix)}
+            elif dialog == "all":
+                subset = source
             elif dialog.startswith("string.") and dialog in source:
                 subset = {dialog: source[dialog]}
             else:
@@ -41,7 +43,8 @@ def load_labels(profile=PROFILE):
 
 
 # List rows are decoded by the game as CP936, unlike bitmap controls.
-NATIVE = {"string.166"}
+NATIVE = {"string.166"} | {f"string.{i}" for i in (
+    *range(27, 47), *range(91, 127), *range(133, 137), 140, 141, *range(342, 382), 997, 998)}
 
 
 def map_labels(labels, allowed=None):
@@ -52,7 +55,7 @@ def map_labels(labels, allowed=None):
     # The game silently skips control bytes even when the PCX contains ink.
     runs = json.loads(EXTRA.read_text(encoding="utf8"))
     reserved = {ch: int(start)+i for start, run in runs.items() for i, ch in enumerate(run)}
-    usable = {34, 35, 42, 59, 60, 61, 62, 64, 91, 93, 94, 96, *range(123, 127),
+    usable = {34, 35, 36, 42, 59, 60, 61, 62, 64, *range(91, 97), *range(123, 127),
               *range(129, 255)} - {BLANK}
     if (len(reserved) != sum(map(len, runs.values())) or len(set(reserved.values())) != len(reserved)
             or not usable.issuperset(reserved.values())):
@@ -77,7 +80,7 @@ def map_labels(labels, allowed=None):
         raw = bytes(slots[ch] for ch in label)
         if len(raw) % 2:
             raw += bytes([BLANK])
-        if any((a < 128) != (b < 128) for a, b in zip(raw[::2], raw[1::2])):
+        if any(a < 128 <= b for a, b in zip(raw[::2], raw[1::2])):
             raise ValueError(f"Mixed dialog byte pair in {key}")
         encoded[key] = raw.decode("gbk")
         if encoded[key].encode("gbk") != raw:
