@@ -29,7 +29,7 @@ Use open fonts with verified redistribution rights for menu images, glyph atlase
 
 ## Current checkpoint
 
-Keep the released launcher layout for now. Run `py -3 -m tools.loader_probe` for the synthetic [loader study](DEVELOPMENT.md#loader-study). Changing the working directory alone failed. Verify actual language resolution and the private renderer separately before changing the launcher.
+Keep the released launcher layout for now. Run `py -3 -m tools.loader_probe --renderer` after the campaign driver build for the synthetic [loader study](DEVELOPMENT.md#loader-study). Target a single root Game.exe without links. Verify actual renderer use, language resources and Blowfish activation before changing the launcher. Keep hard links confined to disposable comparisons.
 
 Prefer scripted offline checks. Leave interactive comparisons to the maintainer unless requested. The maintainer selected 2× for full-screen movies only after the [1080p scale preview](DEVELOPMENT.md#1080p-scale-preview). Keep menus, mouse mapping and child windows unchanged. The maintainer confirmed automatic playback.
 

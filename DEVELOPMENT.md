@@ -393,7 +393,11 @@ On the hash-verified ModDB EA 2.03 executable, MSVC dumpbin /imports lists DDRAW
 
 Run `py -3 -m tools.loader_probe` with VS x86 tools. The disposable console fixture uses marker DLLs and never opens a game window. Both working directories selected system DirectDraw and the host directory language marker by bare and dot-relative name. An absolute path selected the private marker even with the other module loaded. These are synthetic Windows observations only.
 
-Next verify which language file is actually loaded, whether the private movie renderer can initialize independently of the default DirectDraw import, and how to preserve the existing Blowfish COM manifest. Test startup, archive discovery, shared settings and isolated saves before retiring the private copy. Keep campaign selection optional and separate from localization. Reuse the existing map index and direct-start experiment for standalone missions only. Do not change campaign progression or infer carryover.
+Static inspection of the verified EA image identified two calls to LoadLibraryA with the bare Language.dll name. Their runtime order remains unknown. After tools.release, run `py -3 -m tools.loader_probe --renderer`. The root fixture loaded both system and private DirectDraw with distinct factory addresses. Explicit loading alone leaves the original static import in place. The private COM class mapping appeared only during scoped manifest activation on the calling thread. This checks lookup only, without creating a COM object or drawing a frame.
+
+For comparison only, --linked selected the expected driver, language marker and external manifest through two paths to one synthetic host. The private developer command `py -3 -m tools.linked_preview GAME ZIP` prepared a disposable EA copy twice with two internal hard links and five optional DLLs set aside. No gameplay check was performed. Never link to the installation. Writes through either name affect the same file. Exclude this approach from distribution.
+
+Next verify actual rendering, language selection and Blowfish activation from one root executable without links. Test startup, archive discovery, shared settings and isolated saves before retiring the private copy. Keep campaign selection optional and separate from localization. Reuse the existing map index and direct-start experiment for standalone missions only. Do not change campaign progression or infer carryover.
 
 ## Windows patch build
 
