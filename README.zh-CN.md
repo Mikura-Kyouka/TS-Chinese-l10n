@@ -24,9 +24,9 @@
 
 以下截图来自不同阶段的实机测试，仅裁去画面外围，保留原始像素。点击图片可查看原尺寸。源码压缩包不含截图，请在 GitHub 查看。
 
-| 本体战役选择与难度设置 | 快捷键分组、命令与说明 |
+| 《火风暴》战役选择与难度设置 | 快捷键分组、命令与说明 |
 | --- | --- |
-| ![本体战役选择框和难度滑块](docs/screenshots/campaign.png) | ![设置书签 2 的说明和当前快捷键 Ctrl+F10](docs/screenshots/hotkeys.png) |
+| ![《火风暴》战役“孤注一掷”和“浴火重生”及难度滑块](docs/screenshots/campaign.png) | ![设置书签 2 的说明和当前快捷键 Ctrl+F10](docs/screenshots/hotkeys.png) |
 
 | 《泰伯利亚之日》GDI 首关 | 《火风暴》Nod 首关 |
 | --- | --- |

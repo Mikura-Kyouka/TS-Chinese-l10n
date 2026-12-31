@@ -94,7 +94,7 @@ With cnc-ddraw 7.1.0.0 (541b5de), the requested 640x400 RGB565 surfaces returned
 
 ## README screenshots
 
-The six PNGs in docs/screenshots/ are lossless 640×400 crops of the maintainer’s in-game captures. They show the campaign picker, native key bindings, GDI and Firestorm Nod briefings, GDI region switching and the quick-win results. The last two illustrate the private score preview. Keep both README galleries in sync and distinguish development features from player builds. The game artwork remains the property of its owners. Keep the original captures private. The release file list excludes the gallery.
+The six PNGs in docs/screenshots/ are lossless 640×400 crops of the maintainer’s in-game captures. They show the Firestorm campaign picker, native key bindings, GDI and Firestorm Nod briefings, GDI region switching and the quick-win results. The last two illustrate the private score preview. Keep both README galleries in sync and distinguish development features from player builds. The game artwork remains the property of its owners. Keep the original captures private. The release file list excludes the gallery.
 
 ## Repository layout
 

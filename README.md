@@ -22,9 +22,9 @@ Requires 64-bit Windows, .NET Framework 4.8 and system code page 936 (Simplified
 
 These captures come from several playtest builds. Only the outer margins were cropped. Click an image to see its original pixels. View the gallery on GitHub if you are reading the source ZIP, which omits screenshots.
 
-| Base campaign selection and difficulty | Keyboard categories, commands and help |
+| Firestorm campaign selection and difficulty | Keyboard categories, commands and help |
 | --- | --- |
-| ![Campaign picker and difficulty slider](docs/screenshots/campaign.png) | ![Bookmark 2 with Chinese help and its Ctrl+F10 binding](docs/screenshots/hotkeys.png) |
+| ![Firestorm GDI and Nod campaigns with difficulty slider](docs/screenshots/campaign.png) | ![Bookmark 2 with Chinese help and its Ctrl+F10 binding](docs/screenshots/hotkeys.png) |
 
 | Tiberian Sun, first GDI mission | Firestorm, first Nod mission |
 | --- | --- |
