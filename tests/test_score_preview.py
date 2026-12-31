@@ -31,3 +31,33 @@ class ScorePreviewTests(unittest.TestCase):
             self.assertEqual((sun / "GDI1A.MAP").read_bytes(), b"062EE710=1,13,0,8\r\n" + action)
             with self.assertRaises(FileExistsError):
                 score.quick_win(None, sun)
+
+    def test_campaign_wins_validate_before_writing(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder).resolve()
+            sun = root / "root-test" / "SUN"
+            sun.mkdir(parents=True)
+            game = root / "original"
+            game.mkdir()
+            rules = {
+                "GDI1A": ["A", "old", "win"],
+                "FSNOD01": ["B", "old", "win"],
+            }
+            data = b"B=old\r\nB=win\r\n"
+            maps = {"GDI1A": data.replace(b"B", b"A"), "FSNOD01": data}
+            source = game / "FSNOD01.MAP"
+            target = sun / source.name
+            source.write_bytes(data + b"[Digest]")
+            target.write_bytes(b"changed")
+            with patch.object(score.root_preview, "LOCAL", root), patch.object(
+                    score, "campaign_maps", return_value=maps), patch.object(
+                    score.json, "loads", return_value=rules):
+                with self.assertRaisesRegex(ValueError, "disposable"):
+                    score.quick_win(game, game, campaigns=True)
+                with self.assertRaisesRegex(ValueError, "Modified"):
+                    score.quick_win(game, sun, campaigns=True)
+                self.assertFalse((sun / "GDI1A.MAP").exists())
+                target.write_bytes(source.read_bytes())
+                score.quick_win(game, sun, campaigns=True)
+            self.assertEqual(target.read_bytes(), b"B=1,13,0,8\r\nB=win\r\n")
+            self.assertEqual(source.read_bytes(), data + b"[Digest]")

@@ -1,5 +1,6 @@
 """Private English 2.03 score screen test using the native small font."""
 import argparse
+import json
 import struct
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -7,6 +8,7 @@ from tempfile import TemporaryDirectory
 from tools import briefing_live, intermission, map_hover, movie_preview, root_preview
 from tools.briefing_probe import mapping, verify_frames, write_frames
 from tools.map_messages import campaign_maps
+from tools.paths import CONFIG
 
 # Return addresses after the eight resource calls in the single-player score screen.
 CALLERS = {17: 0x5E4A36, 18: 0x5E37DC, 19: 0x5E3CF9, 20: 0x5E3A39,
@@ -34,14 +36,42 @@ def write_include(path):
     path.write_text("\n".join(rows) + "\n};\n", encoding="ascii")
 
 
-def quick_win(game, sun):
-    """Use the original win action after a short delay in a fresh test copy."""
-    data = campaign_maps(game)["GDI1A"]
-    event = b"062EE710=3,19,0,1,19,0,3,11,0,1\r\n"
-    if data.count(event) != 1 or b"062EE710=1,1,0,0,0,0,0,0,A\r\n" not in data:
-        raise ValueError("Unexpected GDI1A victory trigger")
-    with (sun / "GDI1A.MAP").open("xb") as f:
-        f.write(data.replace(event, b"062EE710=1,13,0,8\r\n"))
+def quick_win(game, sun, *, campaigns=False):
+    """Change only the event condition in a disposable preview."""
+    rules = json.loads((CONFIG / "quick-win.json").read_text("utf8"))
+    if campaigns:
+        if (sun.resolve().parent.parent != root_preview.LOCAL or
+                not sun.parent.name.startswith("root-") or sun.name != "SUN" or
+                sun.resolve() == game.resolve()):
+            raise ValueError("Expected a disposable root preview")
+    else:
+        rules = {"GDI1A": rules["GDI1A"]}
+    maps = campaign_maps(game)
+    pending = []
+    for name, (key, condition, action) in rules.items():
+        data = maps[name]
+        event = f"{key}={condition}\r\n".encode()
+        win = f"{key}={action}\r\n".encode()
+        if data.count(event) != 1 or data.count(win) != 1:
+            raise ValueError(f"Unexpected {name} victory trigger")
+        target = sun / (name + ".MAP")
+        loose = name.startswith("FS")
+        if loose:
+            original = (game / target.name).read_bytes()
+            if not original.startswith(data) or target.read_bytes() != original:
+                raise ValueError(f"Modified loose map {name}")
+        elif target.exists():
+            raise FileExistsError(target)
+        pending.append((target, loose, data.replace(event, f"{key}=1,13,0,8\r\n".encode())))
+    for target, loose, data in pending:
+        if loose:
+            temp = target.with_suffix(".quick")
+            with temp.open("xb") as f:
+                f.write(data)
+            temp.replace(target)
+        else:
+            with target.open("xb") as f:
+                f.write(data)
 
 
 def verify(game):
@@ -68,9 +98,10 @@ if __name__ == "__main__":
     parser.add_argument("game", type=Path)
     parser.add_argument("--prepared", type=Path)
     parser.add_argument("--quick-win", action="store_true")
+    parser.add_argument("--campaign-wins", action="store_true")
     args = parser.parse_args()
-    if args.quick_win and not args.prepared:
-        parser.error("--quick-win requires --prepared")
+    if (args.quick_win or args.campaign_wins) and not args.prepared:
+        parser.error("Quick victory requires --prepared")
     verify(args.game)
     if not args.prepared:
         with TemporaryDirectory() as folder:
@@ -79,5 +110,5 @@ if __name__ == "__main__":
         driver = movie_preview.compile_driver(True, score_game=args.game)
         sun = root_preview.prepare(args.prepared, driver=driver)
         briefing_live.build(args.game, sun / "TS-Chinese")
-        if args.quick_win:
-            quick_win(args.game, sun)
+        if args.quick_win or args.campaign_wins:
+            quick_win(args.game, sun, campaigns=args.campaign_wins)
