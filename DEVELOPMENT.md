@@ -10,7 +10,13 @@ The score screen reads strings 18, 20, 19, 21, 23, 263, 22 and 17 in that order 
 
 The prototype appends three Fusion Pixel frames per unique glyph and swaps 72 bytes of frame metadata per active slot. It verifies all three colors, byte round trips and restoration of the original file prefix after every page. The 55 selector and score pages need 757 glyphs (116 of 118 slots at peak). Including 56 briefings needs 942 glyphs and 406944 additional pixel bytes (118 slots at peak). This expands the shared repertoire only. The existing live bank has a different layout.
 
-No live result yet. Trace map hover selection and font ownership separately. Bind pages before measurement, retain them through the final draw and restore them before other screens reuse the font. Start with the score page, then test rapid hover changes, both factions and progression into briefings at 1080p. Check for truncation or byte conversion during resource loading.
+### Score preview
+
+After building the runtime and preparing a disposable player SUN, run `py -3 -m tools.score_preview GAME --prepared SUN --quick-win`. Only the new copy receives a loose GDI1A.MAP with a short elapsed-time condition on the original victory action. This affects both entries in that copy. Use TS-Chinese.exe, base GDI, first mission. Omit --quick-win for normal play. Without --prepared the command only checks the original executable, catalogs and generated glyphs.
+
+The separate score-driver build selects a private copy of the tagged small font only on the non-owning lookup returning to 0x5E6E10. The shared font and large numbers stay untouched. Match each resource by both ID and score caller. The private page remains valid for delayed drawing. No hooks are enabled in player builds. At 1080p on ModDB EA 2.03 the quick win reached the GDI results screen. A native screenshot showed seven translated labels with intact numbers and faction names. String 17 was not observed. Check Nod, Firestorm and normal progression separately.
+
+The hover path at 0x5543F7 passes the description from [ebx+0x10] and MSFont from [esi+0xB4] to 0x56C6F0 before measurement. Test rapid hover changes and progression into briefings. Check for truncation or byte conversion during resource loading.
 
 ## In-process localization
 

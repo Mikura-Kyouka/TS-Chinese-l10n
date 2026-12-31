@@ -1,0 +1,33 @@
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from tools import score_preview as score
+from tools.briefing_live import BANK
+from tools.intermission import SCORE, pages
+
+
+class ScorePreviewTests(unittest.TestCase):
+    def test_private_labels(self):
+        labels, pixels = score.payload()
+        self.assertEqual(set(labels), set(SCORE))
+        self.assertEqual(len(set(score.CALLERS.values())), len(SCORE))
+        self.assertLessEqual(len(pixels), BANK)
+        chars = sorted(set("".join(pages()["score"])))
+        self.assertEqual(len(pixels), len(chars) * 12 * 12 * 3)
+        for key, line in zip(SCORE, pages()["score"], strict=True):
+            self.assertLess(len(labels[key]), 32)
+            self.assertEqual(len(labels[key]), len(line))
+            self.assertNotIn(0, labels[key])
+
+    def test_quick_win_only_in_new_file(self):
+        event = b"062EE710=3,19,0,1,19,0,3,11,0,1\r\n"
+        action = b"062EE710=1,1,0,0,0,0,0,0,A\r\n"
+        with tempfile.TemporaryDirectory() as folder, patch.object(
+                score, "campaign_maps", return_value={"GDI1A": event + action}):
+            sun = Path(folder)
+            score.quick_win(None, sun)
+            self.assertEqual((sun / "GDI1A.MAP").read_bytes(), b"062EE710=1,13,0,8\r\n" + action)
+            with self.assertRaises(FileExistsError):
+                score.quick_win(None, sun)

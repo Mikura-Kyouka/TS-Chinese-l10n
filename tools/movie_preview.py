@@ -24,13 +24,16 @@ def driver_archive():
     return subprocess.check_output(["git", "archive", "--format=zip", revision], cwd=DRIVER)
 
 
-def compile_driver(briefings=False, scale_preview=False):
+def compile_driver(briefings=False, scale_preview=False, *, score=False):
     archive = driver_archive()
-    work = LOCAL / "movie-driver"
+    work = LOCAL / ("score-driver" if score else "movie-driver")
     with zipfile.ZipFile(io.BytesIO(archive)) as files:
         files.extractall(work)
     mode = "Campaign" if briefings else "Movie"
     runtime = LOCAL / "runtime"
+    if score:
+        from tools.score_preview import write_include
+        write_include(work / "score.inc")
     shutil.copyfile(runtime / "ts_l10n.lib", work / "ts_l10n.lib")
     where = Path(os.environ["ProgramFiles(x86)"]) / "Microsoft Visual Studio/Installer/vswhere.exe"
     vs = subprocess.check_output([where, "-latest", "-products", "*", "-requires",
@@ -40,6 +43,7 @@ def compile_driver(briefings=False, scale_preview=False):
     script = work / "compile-movie.cmd"
     script.write_text(f'@call "{env}" || exit /b 1\n' +
                       ('@cl /DTS_CAMPAIGN /Isrc /nologo ' if briefings else '@cl /nologo ') +
+                      ('/DTS_SCORE_PREVIEW /I. ' if score else '') +
                       ('/DTS_SCALE_PREVIEW ' if scale_preview else '') +
                       ' /c /std:c++17 /EHsc /W4 /WX /MT /O2 /I..\\runtime '
                       '..\\..\\native\\movie_upload.cpp || exit /b 1\n'

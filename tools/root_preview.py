@@ -16,8 +16,8 @@ LOCAL = ROOT / "local"
 NS = "urn:schemas-microsoft-com:asm.v1"
 
 
-def driver_files(patch):
-    shutil.copyfile(LOCAL / "movie-driver/bin/Release/ddraw.dll", patch / "ddraw.dll")
+def driver_files(patch, driver=None):
+    shutil.copyfile(driver or LOCAL / "movie-driver/bin/Release/ddraw.dll", patch / "ddraw.dll")
     shutil.copyfile(LOCAL / "runtime/ts_l10n.dll", patch / "ts_l10n.dll")
     ini = (ROOT / "config/playtest-ddraw.ini").read_bytes()
     (patch / "ddraw.ini").write_bytes(ini.replace(b"checkfile=.\\blowfish.dll",
@@ -66,7 +66,7 @@ def check():
             raise ValueError("Same-name saves collided")
 
 
-def prepare(source):
+def prepare(source, *, driver=None):
     source = source.resolve()
     if (source in LOCAL.parents or source == LOCAL or
             hashlib.sha256((source / "Game.exe").read_bytes()).hexdigest() != install.GAME_HASH):
@@ -82,7 +82,7 @@ def prepare(source):
              "MISSION.INI MISSION1.INI BATTLE.INI BATTLEFS.INI TUTORIAL.INI")
     for name in names.split():
         shutil.copyfile(source / "TS-Chinese/game" / name, patch / name)
-    driver_files(patch)
+    driver_files(patch, driver)
     manifests(sun)
     ini = sun / "SUN.INI"
     data = ini.read_bytes()
@@ -94,6 +94,7 @@ def prepare(source):
     subprocess.run([compiler, "/nologo", "/target:winexe", "/platform:x86",
                     "/out:" + str(launcher), ROOT / "native/RootPreview.cs"], check=True)
     print(launcher)
+    return sun
 
 
 if __name__ == "__main__":
