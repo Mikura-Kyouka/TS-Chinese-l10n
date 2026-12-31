@@ -61,14 +61,19 @@ static void checkScale() {
     }
 }
 
-int main() {
+int wmain(int argc, wchar_t** argv) {
     checkScale();
-    auto module = LoadLibraryW(L".\\ddraw.dll");
+    auto module = argc == 2 ? LoadLibraryExW(argv[1], nullptr, LOAD_WITH_ALTERED_SEARCH_PATH)
+                            : LoadLibraryW(L".\\ddraw.dll");
     if (!module) return 2;
     auto proc = GetProcAddress(module, "DirectDrawCreate");
     if (!proc) return 3;
     decltype(&DirectDrawCreate) create;
     std::memcpy(&create, &proc, sizeof(create));
+#ifdef TS_DUAL_DRIVER
+    auto volatile systemFactory = &DirectDrawCreate;
+    if (argc != 2 || systemFactory == create) return 5;
+#endif
     IDirectDraw* dd = nullptr;
     check(create(nullptr, &dd, nullptr), "DirectDrawCreate");
     HWND window = CreateWindowW(L"STATIC", L"TS surface test", WS_POPUP, 0, 0, 640, 400,

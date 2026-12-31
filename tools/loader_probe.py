@@ -16,7 +16,7 @@ def run(host, cwd, *args):
     return dict(line.split("=", 1) for line in result.splitlines())
 
 
-def probe(linked=False, renderer=False):
+def probe(linked=False, renderer=False, prepared=None):
     locator = Path(os.environ["ProgramFiles(x86)"]) / "Microsoft Visual Studio/Installer/vswhere.exe"
     vs = subprocess.check_output([locator, "-latest", "-products", "*", "-requires",
                                   "Microsoft.VisualStudio.Component.VC.Tools.x86.x64",
@@ -29,14 +29,22 @@ def probe(linked=False, renderer=False):
         patch = sun / "TS-Chinese"
         patch.mkdir()
         shutil.copyfile(ROOT / "native/loader_probe.cpp", sun / "host.cpp")
+        shutil.copyfile(ROOT / "tools/Game.exe.manifest", sun / "private.xml")
+        (sun / "private.rc").write_text('2 24 "private.xml"\n', encoding="ascii")
         (sun / "build.cmd").write_text(
             '@call "%VS_SETUP%" >nul || exit /b 1\n'
+            '@rc /nologo private.rc || exit /b 1\n'
             '@cl /nologo /W4 /WX /MT host.cpp ddraw.lib /Fe:host.exe /link /manifest:no || exit /b 1\n'
-            '@cl /nologo /c marker.c || exit /b 1\n'
+            '@link /nologo /dll /noentry /machine:x86 /out:launcher.dll private.res || exit /b 1\n'
+            + ('@cl /nologo /EHsc /std:c++17 /O2 /MT /W4 /WX /DTS_DUAL_DRIVER /I"%RUNTIME%" '
+               '"%NATIVE%\\ddraw_check.cpp" "%RUNTIME%\\ts_l10n.lib" user32.lib ddraw.lib '
+               '/Fe:surface.exe || exit /b 1\n' if renderer else '')
+            + '@cl /nologo /c marker.c || exit /b 1\n'
             '@link /nologo /dll /noentry /machine:x86 /out:marker.dll marker.obj\n', encoding="ascii")
         (sun / "marker.c").write_text("int marker;\n", encoding="ascii")
         subprocess.run(["cmd.exe", "/d", "/c", "build.cmd"], cwd=sun,
-                       env=dict(os.environ, VS_SETUP=str(setup)), check=True)
+                       env=dict(os.environ, VS_SETUP=str(setup), RUNTIME=str(local / "runtime"),
+                                NATIVE=str(ROOT / "native")), check=True)
         # Inert entry-point-free DLLs. The private ddraw marker cannot satisfy DirectDrawCreate.
         for folder in (sun, patch):
             shutil.copyfile(sun / "marker.dll", folder / "Language.dll")
@@ -53,12 +61,21 @@ def probe(linked=False, renderer=False):
         shutil.copyfile(local / "runtime/ts_l10n.dll", patch / "ts_l10n.dll")
         shutil.copyfile(ROOT / "config/playtest-ddraw.ini", patch / "ddraw.ini")
         if renderer:
-            shutil.copyfile(ROOT / "tools/Game.exe.manifest", patch / "local.manifest")
-            paths = run(host, patch, patch / "ddraw.dll", patch / "local.manifest")
+            if prepared:
+                shutil.copyfile(prepared / "Language.dll", sun / "Language.dll")
+                shutil.copyfile(prepared / "TS-Chinese/game/Language.dll", patch / "Language.dll")
+                shutil.copyfile(prepared / "blowfish.dll", sun / "blowfish.dll")
+            paths = run(host, patch, patch / "ddraw.dll", sun / "launcher.dll",
+                        *(["--resources"] if prepared else []))
             if (Path(paths["private"]).parent != patch or Path(paths["static"]).parent == patch
                     or paths["distinct"] != "1" or paths["scoped"] != "1"
                     or Path(paths["absolute"]).parent != patch):
                 raise ValueError("Explicit renderer selection failed")
+            if prepared and (paths.get("resources") != "1" or Path(paths["com"]).parent != sun):
+                raise ValueError("Private language or COM check failed")
+            shutil.copyfile(local / "runtime/ts_l10n.dll", sun / "ts_l10n.dll")
+            subprocess.run([sun / "surface.exe", patch / "ddraw.dll"], cwd=patch,
+                           timeout=60, check=True)
         if not linked:
             return
         private = patch / "host.exe"
@@ -82,5 +99,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--linked", action="store_true")
     parser.add_argument("--renderer", action="store_true")
+    parser.add_argument("--prepared", type=Path, help="Trusted locally prepared EA SUN folder")
     args = parser.parse_args()
-    probe(args.linked, args.renderer)
+    probe(args.linked, args.renderer or bool(args.prepared), args.prepared)
