@@ -20,6 +20,8 @@
 
 [安装与卸载](TS-Chinese.txt) · [试玩与反馈](PLAYTEST.zh-CN.md) · [开发与构建（英文）](DEVELOPMENT.md#windows-patch-build) · [开发者引导测试](DEVELOPMENT.md#guided-playtest)
 
+**实验性战役选关**　在独立测试副本的 SUN 目录运行 `TS-Chinese.exe --mission GDI3B --difficulty normal`。任务编号见[任务列表](translations/mission-titles.zh-CN.json)，可省略 .MAP。难度可选 easy、normal（默认）、hard。参数仅用于本次启动。实机流程尚待验证，中途开局不还原前置关卡的选择。正常双击仍使用原菜单。
+
 ## 游戏实拍
 
 截图来自实机测试，点击可查看原图。配套的 `-source.zip` 不含图库。

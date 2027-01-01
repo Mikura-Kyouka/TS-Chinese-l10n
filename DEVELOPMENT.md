@@ -32,6 +32,16 @@ Use the EA freeware English 2.03 SUN folder linked in [README.md](README.md). Ga
 
 The EA copy has two movie archives and 18 loose Firestorm maps. Validate the ordered map set before copying it privately. All 57 parsed campaign maps matched the previous build and all 57 subtitled movies passed identity checks. Never package maps. Use tools.playtest or the patch launcher for new tests.
 
+## Direct mission launch
+
+In a disposable ModDB EA 2.03 preview, try `TS-Chinese.exe --mission GDI3B --difficulty normal` and `TS-Chinese.exe --mission FSNOD03 --difficulty easy`. Accept the 57 IDs in config/campaign-prompts.json, with an optional .MAP suffix. Difficulty defaults to normal and also accepts easy and hard. Add --check for argument validation without launching the game. A plain launch removes any inherited mission request from the child environment.
+
+The command line supplies a single child environment value. The mounted driver checks the game before installing optional selectors on the first surface unlock. For the supported executable, 0x580285 runs the version and side menus. The caller above six saved stack words distinguishes the three menu paths. Return 100 or 101 for the version and 1 for New Campaign. At 0x4E20C3 find the campaign by its first map at +0x64 and addon at +0x2E8. Pass the real index to 0x4E2189. Difficulty is the original slider position 0–2 at 0x7E4724. At 0x5DB170 substitute the requested filename once for the call from 0x4E2D49. Keep the intro flag and campaign index. No persistent mission selector or campaign file edits are needed.
+
+The design was checked against the [CnCNet client](https://github.com/CnCNet/xna-cncnet-client/blob/HEAD/DXMainClient/DXGUI/Campaign/CampaignSelector.cs), [TS spawner](https://github.com/CnCNet/ts-patches/blob/HEAD/src/spawner/spawner.asm) and [YR spawner](https://github.com/CnCNet/yrpp-spawner/blob/HEAD/src/Spawner/Spawner.cpp). No spawner code or binary is bundled.
+
+Campaign builds test 171 synthetic requests, including mismatched campaigns and repeated consumption. Release checks exercise valid and malformed CLI options. These checks do not run the menu. At 1920×1080 borderless verify version, movie, briefing, actual map, difficulty, restart and progression separately. Check movie-upload.log for mission-menu, mission-campaign and the requested filename. An early menu before the first unlock may require manual selection. Earlier mission flags are not reconstructed. Retest the normal picker in the same process and a fresh launch.
+
 ## Windows patch build
 
 The Windows Actions workflow runs tests on pushes, pull requests and manual runs. Pushes and manual runs upload the ZIP and SHA-256. For each v-prefixed tag, prepare bilingual releases/<tag>.md before tagging. A tag push creates a draft using that file or generated notes if absent. Hyphenated versions are marked as prereleases. Inspect the artifact and test an extracted copy before publishing manually. The workflow needs read access for builds and contents write access only for the draft job.

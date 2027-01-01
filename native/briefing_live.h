@@ -1,6 +1,7 @@
 #pragma once
 #ifdef TS_CAMPAIGN
 #include "dialog_pages.h"
+#include "mission_start.h"
 #endif
 #ifdef TS_SPEECH_PROBE
 #include "speech_probe.h"
@@ -93,6 +94,8 @@ extern "C" void ts_briefing_tick() noexcept {
 #ifdef TS_CAMPAIGN
         if (supportedGame) cameo_live::install();
         if (supportedGame && ts_files::mounted) {
+            static const bool missionInstalled = mission_start::install();
+            (void)missionInstalled;
             score_live::install();
             cameo_live::installStatus();
             dialog_pages::install();

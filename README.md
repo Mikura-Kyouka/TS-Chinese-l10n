@@ -18,6 +18,8 @@ Requires 64-bit Windows, .NET Framework 4.8 and system code page 936 (Simplified
 
 [Install and uninstall](TS-Chinese.en.txt) · [Playtest and feedback](PLAYTEST.md) · [Development and builds](DEVELOPMENT.md#windows-patch-build) · [Guided developer test](DEVELOPMENT.md#guided-playtest)
 
+**Experimental mission selection**  In a disposable SUN copy run `TS-Chinese.exe --mission GDI3B --difficulty normal`. Use a [mission ID](translations/mission-titles.zh-CN.json) with or without .MAP. Choose easy, normal (default) or hard. The request applies to one launch. In-game behavior is pending verification and previous branch choices are not reconstructed. A normal double-click keeps the original menu.
+
 ## In-game screenshots
 
 Click a playtest capture to view the full image. The accompanying `-source.zip` omits the gallery.

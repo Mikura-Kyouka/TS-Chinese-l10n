@@ -2,12 +2,14 @@
 import argparse
 from contextlib import redirect_stdout
 import io
+import json
+import re
 import os
 import shutil
 import subprocess
 import zipfile
 from pathlib import Path
-from tools.paths import ROOT
+from tools.paths import CONFIG, ROOT
 from tools import preview
 
 DRIVER = ROOT / "third_party/cnc-ddraw"
@@ -25,7 +27,6 @@ def driver_archive():
 
 
 def sidebar_rows():
-    import json
     from tools.paths import TRANSLATIONS
     from tools.runtime import cameo_glyph
     entries = json.loads((TRANSLATIONS / "sidebar-status.zh-CN.json").read_text("utf8"))
@@ -58,6 +59,10 @@ def compile_driver(briefings=False, scale_preview=False, *, score_game=None, wid
     runtime = LOCAL / "runtime"
     if briefings:
         from tools.dialog_pages import combo_page
+        ids = json.loads((CONFIG / "campaign-prompts.json").read_text("utf8"))
+        if len(ids) != 57 or not all(re.fullmatch(r"(?:FS)?(?:GDI|NOD)[0-9]{1,2}[A-D]?", i) for i in ids):
+            raise ValueError("Invalid campaign mission list")
+        (work / "mission_ids.inc").write_text("".join(f'"{i}.MAP",\n' for i in ids), "ascii")
         (work / "combo_page.inc").write_text(combo_page()[2], "ascii")
         if dialog_source:
             (work / "dialog_pages.inc").write_text(dialog_source, "ascii")
@@ -77,6 +82,9 @@ def compile_driver(briefings=False, scale_preview=False, *, score_game=None, wid
     env = Path(vs) / "VC/Auxiliary/Build/vcvars32.bat"
     script = work / "compile-movie.cmd"
     script.write_text(f'@call "{env}" || exit /b 1\n' +
+                      ('@cl /nologo /std:c++17 /EHsc /W4 /WX /MT /O2 /I. '
+                       '..\\..\\native\\mission_request_check.cpp || exit /b 1\n'
+                       '@mission_request_check.exe || exit /b 1\n' if briefings else '') +
                       ('@cl /nologo /std:c++17 /EHsc /W4 /WX /MT /O2 /I. '
                        '..\\..\\native\\briefing_pages_check.cpp || exit /b 1\n'
                        '@briefing_pages_check.exe || exit /b 1\n' if wide else '') +

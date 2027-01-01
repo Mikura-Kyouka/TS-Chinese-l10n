@@ -87,6 +87,17 @@ def stage(folder, source, driver, version):
     subprocess.run([compiler, "/nologo", "/target:winexe", "/platform:x86", "/codepage:65001",
                     "/out:" + str(exe), *inputs], cwd=folder, check=True)
     subprocess.run([exe, "--check"], cwd=folder, check=True, timeout=30)
+    for args in (["--mission", "GDI3B"], ["--mission", "nod10a.map", "--difficulty", "hard"],
+                 ["--difficulty", "normal", "--mission", "FSGDI09"],
+                 ["--mission", "FSNOD03", "--difficulty", "easy"]):
+        subprocess.run([exe, "--check", *args], cwd=folder, check=True, timeout=30)
+    for args in (["--mission"], ["--mission", "GDI99A"], ["--mission", "../GDI1A.MAP"],
+                 ["--difficulty", "easy"], ["--mission", "GDI1A", "--difficulty", "extreme"],
+                 ["--mission", "NOD1A", "--mission", "GDI1A"]):
+        result = subprocess.run([exe, "--check", *args], cwd=folder, timeout=30,
+                                stderr=subprocess.PIPE)
+        if result.returncode != 1:
+            raise ValueError(f"Expected invalid campaign arguments: {args}")
 
 
 def package(folder, target, player=False):

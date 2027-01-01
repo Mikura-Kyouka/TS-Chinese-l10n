@@ -1,0 +1,94 @@
+#pragma once
+#include <intrin.h>
+#include "mission_request.h"
+
+// A one-shot request. Leave the campaign table and the scenario's next-map logic intact.
+namespace mission_start {
+static Request request;
+using Run = int (__thiscall*)(void*);
+using Start = bool (__fastcall*)(const char*, bool, int);
+static auto run = reinterpret_cast<Run>(0x4b7780);
+static auto start = reinterpret_cast<Start>(0x5db170);
+static void* picker = reinterpret_cast<void*>(0x4e20c3);
+static void* accepted = reinterpret_cast<void*>(0x4e2189);
+
+static int __fastcall menu(void* self, void*) {
+    if ((request.stage == Stage::version || request.stage == Stage::menu) &&
+        _ReturnAddress() == reinterpret_cast<void*>(0x58028a)) {
+        // 5801B0 still constructs and frees its menu. Its caller is above six saved words.
+        DWORD caller = 0;
+        if (sample(reinterpret_cast<DWORD>(_AddressOfReturnAddress()) + 28, caller)) {
+            int result = request.choose(caller);
+            record("mission-menu", caller, result, request.level);
+            if (result >= 0) return result;
+        }
+    }
+    return run(self);
+}
+
+static int __cdecl selectCampaign() {
+    if (request.stage != Stage::campaign) return -1;
+    DWORD count = 0, table = 0;
+    if (!sample(0x7e2240, count) || count > 4 || !sample(0x7e2234, table)) {
+        request.stage = Stage::idle;
+        return -1;
+    }
+    for (DWORD i = 0; i < count; ++i) {
+        DWORD entry = 0, addon = 0;
+        char first[16]{};
+        if (!sample(table + 4*i, entry) || !sample(entry + 0x64, first) ||
+            !sample(entry + 0x2e8, addon) ||
+            !std::memchr(first, 0, sizeof(first)) ||
+            !request.match(first, addon, static_cast<int>(i))) continue;
+        *reinterpret_cast<int*>(0x7e4724) = request.level;
+        record("mission-campaign", i, request.expansion, request.level);
+        return request.index;
+    }
+    request.stage = Stage::idle;
+    record("mission-no-campaign", count, 0, 0);
+    return -1;
+}
+
+// At 4E20C3 the game has already initialized the dialog result. Resume at the
+// normal acceptance branch with its array index in EAX, or run the real picker.
+__declspec(naked) static void pick() {
+    __asm {
+        pushfd
+        pushad
+        call selectCampaign
+        test eax, eax
+        js fallback
+        mov [esp + 28], eax
+        popad
+        popfd
+        jmp dword ptr [accepted]
+    fallback:
+        popad
+        popfd
+        jmp dword ptr [picker]
+    }
+}
+
+static bool __fastcall scenario(const char* map, bool intro, int index) {
+    if (request.consume(reinterpret_cast<DWORD>(_ReturnAddress()), map, index)) {
+        map = request.map;
+        record(map, unsigned(index), request.level, intro);
+    }
+    return start(map, intro, index);
+}
+
+static bool install() {
+    char value[32]{};
+    DWORD n = GetEnvironmentVariableA("TS_CHINESE_MISSION", value, sizeof(value));
+    if (!n || n >= sizeof(value) || !request.parse(value)) return false;
+    if (DetourTransactionBegin() != NO_ERROR) return false;
+    if (DetourUpdateThread(GetCurrentThread()) ||
+        DetourAttach(reinterpret_cast<PVOID*>(&run), reinterpret_cast<PVOID>(menu)) ||
+        DetourAttach(&picker, reinterpret_cast<PVOID>(pick)) ||
+        DetourAttach(reinterpret_cast<PVOID*>(&start), reinterpret_cast<PVOID>(scenario))) {
+        DetourTransactionAbort();
+        return false;
+    }
+    return DetourTransactionCommit() == NO_ERROR;
+}
+}

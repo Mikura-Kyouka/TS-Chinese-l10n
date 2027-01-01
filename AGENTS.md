@@ -39,6 +39,8 @@ Use open fonts with verified redistribution rights for menu images, glyph atlase
 
 - Keep the [multi-page briefing](DEVELOPMENT.md#multi-page-briefing) private. Use --transition only in a new disposable preview. Repeated GDI1A reveal and the accelerated transition to GDI2A passed at 1080p. Check live repaint separately before broadening support. Do not put raw GBK in the native byte stream.
 
+For direct mission tests use a disposable EA 2.03 copy. Keep requests optional, single-use and limited to the 57 catalog entries. Verify actual mission identity, difficulty, normal re-entry and branch flags separately from the synthetic checks. Never rewrite campaign tables to select a mission.
+
 ## Localization constraints
 
 - Keep captions scoped to campaign dialogue and mission events. Do not add routine EVA, CABAL or repeating system alerts. Preserve the original 246 dialog encodings when extending multiplayer labels. Control 1290 passed expanded and collapsed checks. Check map selection next. Capture the game window directly on the maintainer PC because Print Screen opens Snipping Tool.
