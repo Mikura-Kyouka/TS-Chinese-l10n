@@ -12,7 +12,7 @@ At 1920×1080 on ModDB EA 2.03 with cnc-ddraw and ACP 936 the maintainer confirm
 
 Run [the multi-page briefing test](DEVELOPMENT.md#multi-page-briefing) separately from the player ZIP. The GDI1A stress fixture intentionally combines the opening paragraphs of three missions. Check both banks, line endings, repeat viewing and the next normal briefing.
 
-The 1080p GDI1A experiment selected both pages during reveal and the native capture showed the three paragraphs. Redraw remains unconfirmed. Compare [mixed-script alignment](DEVELOPMENT.md#mixed-script-alignment) on the normal FSNOD01 prompt and briefing.
+The 1080p GDI1A experiment selected both pages during reveal and the native capture showed the three paragraphs. Redraw remains unconfirmed. The maintainer confirmed [mixed-script alignment](DEVELOPMENT.md#mixed-script-alignment) in the normal FSNOD01 prompt and briefing at 1080p.
 
 ## Next checks
 

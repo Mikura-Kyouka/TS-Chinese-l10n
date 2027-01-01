@@ -98,7 +98,7 @@ After preparing the movie texture preview toolchain, run `py -3 -m tools.movie_p
 
 At 1920×1080 on the ModDB EA 2.03 borderless preview, the GDI1A screenshot showed native capitals ending two rows above the Chinese baseline. Set the extended FULLFNT3 top to 2 in all three phases. The original ASCII frames and 20-pixel line pitch stay intact. The NOD1A and FSNOD03 native frame checks cover all seven and fourteen rows respectively.
 
-In the FSNOD01 prompt, CABAL ink occupied rows 1–7 while Chinese occupied 1–11. Rotate only the empty first CJK row to the bottom, including both storm warnings. Increase printable ASCII top offsets by one in the campaign GRAD6FNT. The two ink centers now coincide at row 5. Preserve the 12-pixel cell, widths, pixel data and descenders. Apply the same relative offset on the player machine because the CI template lacks the original metrics. Verify with tools.verify_patch and compare mixed text plus English-only controls in game.
+In the FSNOD01 prompt, CABAL ink occupied rows 1–7 while Chinese occupied 1–11. Rotate only the empty first CJK row to the bottom, including both storm warnings. Increase printable ASCII top offsets by one in the campaign GRAD6FNT. The two ink centers now coincide at row 5. Preserve the 12-pixel cell, widths, pixel data and descenders. Apply the same relative offset on the player machine because the CI template lacks the original metrics. The maintainer confirmed the corrected prompt and briefing in the normal FSNOD01 preview on ModDB EA 2.03 with cnc-ddraw at 1920x1080. The packaged resources matched tools.verify_patch. English-only controls and multi-page repaint still need separate checks.
 
 ### Multi-page briefing
 
