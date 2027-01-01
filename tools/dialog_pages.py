@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import re
 from pathlib import Path
 
 from tools import skirmish
@@ -46,7 +47,7 @@ def sheets(archive, name, slots):
 def combo_page():
     base = skirmish.load_labels()
     _, encoded = skirmish.map_labels(base, base)
-    keys = [f"string.{i}" for i in skirmish.COMBOS] + list(skirmish.TERRAIN)
+    keys = [f"string.{i}" for i in skirmish.COMBOS] + list(skirmish.PAGE_LABELS)
     (slots, lines), = pages({k: base[k] for k in keys})
     seen = {v.encode("gbk") for k, v in encoded.items() if k not in keys}
     name = "zdc0000"
@@ -80,6 +81,27 @@ def check_pool(archive):
     print(f"Pool check: {len(chars)} glyphs on {len(groups)} paired pages")
 
 
+def map_titles(data, count, titles, expansion=False):
+    """Read the verified English catalog for private draw-time matching only."""
+    block = data.split(b"[MultiMaps]\r\n", 1)[1][:8192].decode("latin1")
+    index = block.split("\r\n\r\n", 1)[0].splitlines()
+    if len(index) != count:
+        raise ValueError("Unexpected multiplayer map count")
+    result = {}
+    for number, line in enumerate(index, 1):
+        key = line.partition("=")[2]
+        if line != f"{number}={key}" or key not in titles or key in result:
+            raise ValueError(line)
+        pattern = (rf"^\[{re.escape(key)}\]\r\nDescription=([^\r\n]+)\r\n"
+                   r"CD=[0-9,]+\r\nMinPlayers=(\d)\r\nMaxPlayers=(\d)\r?$")
+        (original, low, high), = re.findall(pattern, block, re.M)
+        suffix = f" ({low})" if low == high else f" ({low}-{high})"
+        if not original.endswith(suffix) or original.startswith("FS ") != expansion:
+            raise ValueError(key)
+        result[key] = original, ("火风暴 " if expansion else "") + titles[key] + suffix
+    return result
+
+
 def compile_pages(game):
     exe = (game / "Game.exe").read_bytes()
     if hashlib.sha256(exe).hexdigest() != GAME_HASH:
@@ -96,6 +118,17 @@ def compile_pages(game):
     base = skirmish.load_labels()
     main, encoded = skirmish.map_labels(base, base)
     texts = json.loads((TRANSLATIONS / "dialog-pages.zh-CN.json").read_text("utf8"))
+    from tools.missions import SOURCES
+    expansion = (game / SOURCES[1][0]).read_bytes()
+    if hashlib.sha256(expansion).hexdigest() != SOURCES[1][1]:
+        raise ValueError("Unexpected Firestorm archive")
+    titles = json.loads((TRANSLATIONS / "map-titles.zh-CN.json").read_text("utf8"))
+    maps = map_titles(archive, 25, titles) | map_titles(expansion, 14, titles, True)
+    if len(maps) != 39 or maps.keys() != titles.keys():
+        raise ValueError("Map title inventory mismatch")
+    for key, (original, translated) in maps.items():
+        originals["map." + key] = original
+        texts["map." + key] = translated
     files, rows, seen = {}, [], set()
     for number, (slots, labels) in enumerate(pages(texts)):
         name = f"zdf{number:04d}"

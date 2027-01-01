@@ -2,6 +2,8 @@
 
 The [dialog page prototype](DEVELOPMENT.md#private-dialog-page-experiment) displayed the skirmish nickname and terrain labels. The color list exposed a separate bitmap path. The combo page passed all eight colored rows and the collapsed sky blue selection in the private preview. Random map defaults and the expanded time list also rendered correctly. The 16 terrain labels now use the standard page with CP936 resource text. Check them again outside the private preview with the expanded environment and size lists.
 
+Check dialogs 199 and 217 for clipped labels and automatic display restoration. The private dialog preview matches 39 English map descriptions at draw time. Verify actual list matches before enabling them in a player build.
+
 Prioritize remaining interface gaps over system speech. Check map selection buttons and the abort prompt alongside the next campaign test. See the [dialog audit](DEVELOPMENT.md#dialog-glyph-budget).
 
 Keep routine alerts without subtitles. The first 24 experimental campaign captions are selected independently of the historical review groups. Keep any remaining 139 draft IDs inactive pending evidence.
