@@ -1,5 +1,7 @@
 # Developer handoff
 
+The first 24 experimental speech captions are selected independently of the historical review groups. Check NOD1A speech 201 first. Keep any remaining 139 draft IDs inactive pending evidence.
+
 Use tools.speech_review with a local XCC Mixer catalog to prioritize the 116 outstanding IDs. Check FSNOD08 speech 477 and resolve the competing claims for 528 before changing any candidate spans.
 
 See the [trigger and status audit](DEVELOPMENT.md#campaign-trigger-and-sidebar-audit). Batch the five sidebar states with the next live check. Compare private probe observations with actual playback. Prioritize FSGDI07 speech 483 and check whether it names two Disruptors. The 52 draft matches have no listening confirmation.
@@ -20,7 +22,7 @@ The 1080p GDI1A experiment selected both pages during reveal and the native capt
 
 ## Battlefield prompt research
 
-The [offline audit](DEVELOPMENT.md#per-message-font-experiment) verified all 414 drafts with independent font pages. The player still translates 246. The game copies and requeues wrapped lines. Before any live changes, verify how to retain the ID across queue insertion, redraw and expiry. The simulated queue supplies that ID explicitly. Do not infer trigger assignments from matching numbers in unrelated actions.
+The [offline audit](DEVELOPMENT.md#per-message-font-experiment) verified all 414 drafts with independent font pages. The native table translates 246. Another 29 drafts supply separate speech captions. The game copies and requeues wrapped lines. Before any live changes, verify how to retain the ID across queue insertion, redraw and expiry. The simulated queue supplies that ID explicitly. Do not infer trigger assignments from matching numbers in unrelated actions.
 
 ## Next checks
 

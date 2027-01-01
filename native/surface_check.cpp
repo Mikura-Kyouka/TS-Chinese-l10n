@@ -1,5 +1,6 @@
 #include "renderer.h"
 #include "movie_surface.h"
+#include "speech_surface.h"
 #include <cassert>
 #include <fstream>
 #include <iostream>
@@ -66,7 +67,35 @@ static void checkTooltips() {
     std::cout << std::size(rows) << " tooltip masks verified\n";
 }
 
+static void checkSpeech() {
+    speech::Player player;
+    for (unsigned height : {400u, 600u, 1080u}) {
+        const unsigned width = height == 400 ? 640 : height == 600 ? 800 : 1920;
+        const unsigned pitch = width*2+14;
+        std::vector<unsigned char> pixels(pitch*height, 0x55);
+        TextSurface dst{pixels.data(), pitch*height, width, height, pitch, 2};
+        assert(!player.draw(dst, "GDI1A.MAP", 201, 1));
+        assert(!player.draw(dst, "NOD1A.MAP", 202, 2));
+        for (const auto& cue : speech::captions) {
+            player.reset();
+            assert(player.draw(dst, cue.map, cue.index, 10));
+            assert(!player.draw(dst, cue.map, cue.index, 8010));
+            const unsigned s = height == 1080 ? 2 : 1;
+            const unsigned x = (width-160-cue.width*s)/2, y = height-32*s;
+            for (unsigned j = 0; j < 12*s; ++j) {
+                auto row = pixels.data()+(y+j)*pitch;
+                for (unsigned i = 0; i < cue.width*s; ++i) {
+                    const int ink = cue.mask[(j/s)*cue.width+i/s] ? 255 : 0;
+                    assert(row[(x+i)*2] == ink && row[(x+i)*2+1] == ink);
+                }
+                assert(row[(width-160)*2] == 0x55 && row[width*2] == 0x55);
+            }
+        }
+    }
+}
+
 int main() {
+    checkSpeech();
     checkTooltips();
     MovieCaptions player;
     unsigned ticks = 0;

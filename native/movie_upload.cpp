@@ -6,6 +6,7 @@
 #ifdef TS_CAMPAIGN
 #include "keyboard_help.h"
 #include "resource_routes.h"
+#include "speech_surface.h"
 #endif
 
 static bool englishGame() {
@@ -36,6 +37,29 @@ template<class T> static bool sample(DWORD address, T& value) {
         ReadProcessMemory(GetCurrentProcess(), reinterpret_cast<const void*>(address),
                           &value, sizeof(value), nullptr);
 }
+
+#ifdef TS_CAMPAIGN
+// Only observe speech handed to the mixer. Ignore queued requests and the
+// interval during which the previous index survives without an active channel.
+static bool activeSpeech(int& index, char (&map)[16]) {
+    int cached = -1, confirm = -1;
+    DWORD buffer = 0, scenario = 0;
+    if (!sample(0x712614, index) || index < 0 || index >= 575 ||
+        !sample(0x80fc88, cached) || cached != index ||
+        !sample(0x80fc9c, buffer) || !buffer ||
+        !sample(0x7e2438, scenario) || !scenario || scenario > 0x7ffff000 ||
+        !sample(scenario+0x800, map) || !std::memchr(map, 0, sizeof(map))) return false;
+    for (int i = 0; i < 5; ++i) {
+        const DWORD base = 0x7a2448 + 0xa8*i;
+        DWORD pointer = 0;
+        WORD flags = 0;
+        if (sample(base+0x24, pointer) && pointer == buffer &&
+            sample(base+0x1c, flags) && flags)
+            return sample(0x712614, confirm) && confirm == index;
+    }
+    return false;
+}
+#endif
 
 // Called on the cnc-ddraw render thread after copying the primary to the locked texture.
 extern "C" void ts_movie_upload(void* pixels, int pitch, int width, int height, int bits) noexcept {
@@ -68,6 +92,18 @@ extern "C" void ts_movie_upload(void* pixels, int pitch, int width, int height, 
         struct Player { DWORD decoder, pad[12]; int x, y, w, h; } movie{};
         struct Clock { unsigned frame, frames; } clock{};
         DWORD player = 0, current = 0;
+#ifdef TS_CAMPAIGN
+        static speech::Player dialogue;
+        if (ts_files::mounted && sample(0x806e1c, player) && !player) {
+            int index;
+            char map[16]{};
+            if (activeSpeech(index, map)) dialogue.draw(view, map, index, GetTickCount());
+            else dialogue.reset();
+            last = nullptr;
+            return;
+        }
+        dialogue.reset();
+#endif
         if (!sample(0x806e1c, player) || !player || !sample(player, movie) ||
             !movie.decoder || movie.decoder > 0x7ffff000 ||
             !sample(movie.decoder+0x4f8, clock) || !sample(0x806e1c, current) || current != player ||

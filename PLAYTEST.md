@@ -14,7 +14,7 @@ Some short clips and small videos need review. Exit may briefly appear in Englis
 
 Choose 开始战役 and the first GDI mission. Check the campaign name and difficulty choices. After the camera moves, watch the upper left for the connection message and first objective. Report missing, incorrect or garbled characters.
 
-The preview covers 246 messages. Another 168 remain in English. Record the map and triggering action.
+The preview covers 246 map messages and uses 29 more drafts for 24 experimental battlefield captions. Another 139 drafts remain inactive. In the first Nod mission, watch for the laser turret warning near the bottom of the battlefield with Direct3D 9. Report missing, late or lingering captions with the map and triggering action.
 
 ## 03  Briefing and pause menu
 

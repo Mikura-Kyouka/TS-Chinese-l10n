@@ -7,7 +7,7 @@ import struct
 
 from tools.briefing_probe import screen_lines, source
 from tools.missions import parse
-from tools.paths import ROOT, TRANSLATIONS
+from tools.paths import CONFIG, ROOT, TRANSLATIONS
 from tools.pixel_font import FONT, glyph, pixel_mask
 from tools import subtitles, units
 
@@ -95,6 +95,27 @@ def write_names(out, rows):
             target.write(f"{key}\t{name}\tUNIT/{ident}\n".encode("cp1252"))
 
 
+def speech_rows(entries, game=None):
+    selectors = json.loads((CONFIG / "speech-captions.json").read_text("utf8"))
+    if game is not None:
+        from tools.prompt_trace import campaign_trace
+        paths = {(r["map"], r["speech"]) for r in campaign_trace(game) if "speech" in r}
+    for name, group in selectors.items():
+        if name + "/TITLE" not in entries:
+            raise ValueError(name)
+        for index, span in group.items():
+            if not 0 <= int(index) < 575 or (game is not None and (name, int(index)) not in paths):
+                raise ValueError((name, index))
+            if not span or span != list(range(span[0], span[-1]+1)):
+                raise ValueError(span)
+            text = "".join(entries[f"MSG/{i}"] for i in span)
+            width, height, mask = reference(text)
+            if not 0 < width <= 480 or height != 12 or not any(mask):
+                raise ValueError(span)
+            yield '{"%s.MAP",%d,%d,{%s}},' % (
+                name, int(index), width, ",".join(str(int(bool(x))) for x in mask))
+
+
 def build(game=None):
     entries = catalog(game)
     cues = []
@@ -110,6 +131,7 @@ def build(game=None):
     ids["\n"] = 0
     out = ROOT / "local" / "runtime"
     out.mkdir(parents=True, exist_ok=True)
+    (out / "speech.inc").write_text("\n".join(speech_rows(entries, game)), encoding="ascii")
     (out / "cameos.inc").write_text("\n".join(cameo_rows(entries)), encoding="ascii")
     maps = [key.split("/")[0] for key in entries if key.endswith("/TITLE")]
     # CI fixtures exercise lookup only. Neither file is part of a release ZIP.
