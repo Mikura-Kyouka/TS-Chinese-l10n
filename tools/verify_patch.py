@@ -9,7 +9,7 @@ import subprocess
 import tempfile
 from zipfile import ZipFile
 
-from tools import briefing_live, map_hover, map_messages, menu, runtime, score_preview, units
+from tools import briefing_live, map_hover, map_messages, menu, movie_preview, runtime, score_preview, units
 from tools.paths import ROOT
 
 
@@ -22,6 +22,7 @@ def digest(path):
 
 
 def verify(game, archive):
+    movie_preview.mission_movies(map_messages.campaign_maps(game))
     selectors = json.loads((ROOT / "config/campaign-prompts.json").read_text("utf8"))
     if selectors != map_messages.index_maps(game):
         raise ValueError("Campaign prompt selectors differ")

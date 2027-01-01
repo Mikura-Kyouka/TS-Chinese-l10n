@@ -42,6 +42,30 @@ def sidebar_rows():
         yield '{"%s",%d,{%s}},' % (english, len(rows[0]), ",".join(f"{v}ULL" for v in bits))
 
 
+def mission_movies(maps=None):
+    """Use the preceding map's PreMapSelect only when launching a mission directly."""
+    groups = json.loads((CONFIG / "mission-movies.json").read_text("utf8"))
+    ids = json.loads((CONFIG / "campaign-prompts.json").read_text("utf8"))
+    # The openers keep the native campaign/Intro path. These three use Action.
+    movies = dict.fromkeys(("GDI1A", "NOD1A", "FSGDI01", "FSNOD01",
+                            "GDI9B", "GDI9C", "GDI9D"), "")
+    for source, group in groups.items():
+        clip = group["movie"]
+        if source not in ids or not re.fullmatch(r"[A-Z0-9_]{1,8}", clip):
+            raise ValueError(source)
+        if maps is not None:
+            basic = maps[source].split(b"[Basic]\r\n", 1)[1].split(b"\r\n[", 1)[0]
+            if b"PreMapSelect=" + clip.encode("ascii") not in basic.splitlines():
+                raise ValueError(f"Unexpected transition movie for {source}")
+        for target in group["targets"]:
+            if target in movies or target not in ids:
+                raise ValueError(target)
+            movies[target] = clip + ".VQA"
+    if movies.keys() != ids.keys():
+        raise ValueError("Missing mission movie assignments")
+    return movies
+
+
 def compile_driver(briefings=False, scale_preview=False, *, score_game=None, wide=False,
                    speech_probe=False, dialog_source=None):
     if dialog_source and (not briefings or score_game is None):
@@ -63,6 +87,8 @@ def compile_driver(briefings=False, scale_preview=False, *, score_game=None, wid
         if len(ids) != 57 or not all(re.fullmatch(r"(?:FS)?(?:GDI|NOD)[0-9]{1,2}[A-D]?", i) for i in ids):
             raise ValueError("Invalid campaign mission list")
         (work / "mission_ids.inc").write_text("".join(f'"{i}.MAP",\n' for i in ids), "ascii")
+        movies = mission_movies()
+        (work / "mission_movies.inc").write_text("".join(f'"{movies[i]}",\n' for i in ids), "ascii")
         (work / "combo_page.inc").write_text(combo_page()[2], "ascii")
         if dialog_source:
             (work / "dialog_pages.inc").write_text(dialog_source, "ascii")

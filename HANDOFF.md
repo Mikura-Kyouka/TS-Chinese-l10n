@@ -1,6 +1,6 @@
 # Developer handoff
 
-[Direct mission launch](DEVELOPMENT.md#direct-mission-launch) is experimental. The first build reached GDI3B and FSNOD03. Retest both from TS-Missions.exe for logo and title skipping, mission movie playback and return to the console after abort. Retest a plain launch separately. Check whether previous mission flags are required. Do not assume a mid-campaign start reproduces an existing playthrough.
+[Direct mission launch](DEVELOPMENT.md#direct-mission-launch) is experimental. The first build reached GDI3B and FSNOD03. The next logs confirmed startup skips and native quit for GDI3B, GDI1A and GDI10B but all played the same 2716-frame opener. Check the new GDI3B (581 frames) and GDI10B (1077 frames) movie overrides against GDI1A (2716 frames). Retest both from TS-Missions.exe for logo and title skipping, mission movie playback and return to the console after abort. Retest a plain launch separately. Check whether previous mission flags are required. Do not assume a mid-campaign start reproduces an existing playthrough.
 
 The [dialog page prototype](DEVELOPMENT.md#private-dialog-page-experiment) displayed the skirmish nickname and terrain labels. The color list exposed a separate bitmap path. The combo page passed all eight colored rows and the collapsed sky blue selection in the private preview. Random map defaults and the expanded time list also rendered correctly. The 16 terrain labels now use the standard page with CP936 resource text. Check them again outside the private preview with the expanded environment and size lists.
 

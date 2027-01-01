@@ -20,7 +20,9 @@ static void __fastcall movie(const char* name, int id, DWORD a, DWORD b, DWORD c
         record("mission-skip", caller, request.expansion, 0);
         return;
     }
-    play(name, id, a, b, c);
+    const char* clip = request.opening(caller, name);
+    if (clip != name) record(clip ? clip : "mission-action", caller, request.index, 0);
+    if (clip) play(clip, id, a, b, c);
 }
 
 static int __fastcall menu(void* self, void*) {
@@ -88,7 +90,7 @@ static bool __fastcall scenario(const char* map, bool intro, int index) {
         record(map, unsigned(index), request.level, intro);
     }
     bool loaded = start(map, intro, index);
-    if (selected && loaded) request.stage = Stage::playing;
+    if (selected) request.stage = loaded ? Stage::playing : Stage::idle;
     return loaded;
 }
 

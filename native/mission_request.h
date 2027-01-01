@@ -3,11 +3,12 @@
 #include <cstring>
 
 namespace mission_start {
-enum class Stage { idle, version, menu, campaign, scenario, playing };
+enum class Stage { idle, version, menu, campaign, scenario, loading, playing };
 struct Request {
     Stage stage = Stage::idle;
     const char* map = nullptr;
     const char* first = nullptr;
+    const char* transition = nullptr;
     int level = 1;
     bool expansion = false;
     int index = -1;
@@ -16,11 +17,17 @@ struct Request {
         static const char* const names[] = {
 #include "mission_ids.inc"
         };
+        static const char* const clips[] = {
+#include "mission_movies.inc"
+        };
+        static_assert(sizeof(names) == sizeof(clips));
         if (value[0] < '0' || value[0] > '2' || value[1] != ':') return false;
-        for (auto name : names) {
+        for (size_t i = 0; i < sizeof(names)/sizeof(names[0]); ++i) {
+            auto name = names[i];
             if (std::strcmp(value + 2, name)) continue;
             level = value[0] - '0';
             map = name;
+            transition = clips[i];
             expansion = name[0] == 'F';
             const bool nod = name[expansion ? 2 : 0] == 'N';
             first = expansion ? (nod ? "FSNOD01.MAP" : "FSGDI01.MAP")
@@ -29,6 +36,13 @@ struct Request {
             return true;
         }
         return false;
+    }
+
+    const char* opening(DWORD caller, const char* original) const {
+        if (stage != Stage::loading || caller != 0x5db31f || !std::strcmp(map, first))
+            return original;
+        // An empty transition leaves the map's own Action movie to the game.
+        return *transition ? transition : nullptr;
     }
 
     bool skipMovie(DWORD caller) const {
@@ -68,7 +82,10 @@ struct Request {
     bool consume(DWORD caller, const char* initial, int candidate) {
         if (stage != Stage::scenario) return false;
         stage = Stage::idle;
-        return caller == 0x4e2d4e && candidate == index && initial && !_stricmp(initial, first);
+        if (caller != 0x4e2d4e || candidate != index || !initial || _stricmp(initial, first))
+            return false;
+        stage = Stage::loading;
+        return true;
     }
 };
 }

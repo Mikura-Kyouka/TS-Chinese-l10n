@@ -26,10 +26,19 @@ int main() {
                 !r.match(first, fs, 3)) return 1;
             Request wrong = r;
             if (wrong.consume(0x4e2d4e, first, 2) || wrong.consume(0x4e2d4e, first, 3) ||
-                !r.consume(0x4e2d4e, first, 3) || r.consume(0x4e2d4e, first, 3) ||
-                r.choose(0x57fdca) != -1) return 2;
+                !r.consume(0x4e2d4e, first, 3) || r.consume(0x4e2d4e, first, 3)) return 2;
+            const char* opener = "CAMPAIGN.VQA";
+            const char* clip = r.opening(0x5db31f, opener);
+            if ((clip == opener) != !std::strcmp(map, first) ||
+                r.opening(0x563a21, opener) != opener) return 6;
+            if (!std::strcmp(map, "GDI3B.MAP") && (!clip || std::strcmp(clip, "GDI_M03.VQA"))) return 7;
+            if ((!std::strcmp(map, "GDI10A.MAP") || !std::strcmp(map, "GDI10B.MAP")) &&
+                (!clip || std::strcmp(clip, "GDI_M10A.VQA"))) return 8;
+            if (!std::strcmp(map, "FSNOD03.MAP") && (!clip || std::strcmp(clip, "FSNODM03.VQA"))) return 9;
+            if (!std::strcmp(map, "GDI9D.MAP") && clip) return 10;
             r.stage = Stage::playing;
-            if (r.skipMovie(0x4e07d1) || r.skipMovie(0x5db31f) ||
+            if (r.opening(0x5db31f, opener) != opener ||
+                r.skipMovie(0x4e07d1) || r.skipMovie(0x5db31f) ||
                 r.choose(0x123456) != -1 || r.consume(0x4e2d4e, first, 3) ||
                 r.choose(fs ? 0x57ffd3 : 0x58009c) != 0 || r.choose(0x57fdca) != -1) return 5;
             ++checked;
