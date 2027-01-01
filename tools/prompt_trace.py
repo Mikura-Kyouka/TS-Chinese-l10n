@@ -106,6 +106,8 @@ def campaign_trace(game):
     table = speech_table(game)
     drafts = json.loads((TRANSLATIONS / "tutorial.zh-CN.json").read_text("utf8"))
     candidates = json.loads((CONFIG / "speech-candidates.json").read_text("utf8"))
+    scenes = json.loads((CONFIG / "speech-scenes.json").read_text("utf8"))
+    unseen = {(name, index) for name, group in scenes.items() for index in group}
     linked = []
     entries = []
     for name, data in campaign_maps(game).items():
@@ -117,16 +119,41 @@ def campaign_trace(game):
                 ids = group.pop(key[2])
                 entry.update(candidate_ids=ids, unverified_text=[drafts[str(i)] for i in ids])
                 linked.append(entry)
+            if key[2] in scenes.get(name, {}):
+                if "candidate_ids" in entry:
+                    raise ValueError("Conflicting scene and dialogue pair")
+                unseen.discard((name, key[2]))
+                ids = scenes[name][key[2]]
+                entry.update(scene_ids=ids, unverified_text=[drafts[str(i)] for i in ids])
             entries.append(entry)
+    if unseen:
+        raise ValueError("Unknown speech scene")
+    used = {r["tutorial"] for r in entries if "tutorial" in r}
+    if any(used.intersection(r.get("candidate_ids", r.get("scene_ids", []))) for r in entries):
+        raise ValueError("Speech draft already has a tutorial action")
     if any(group for triggers in candidates.values() for group in triggers.values()):
         raise ValueError("Unmatched dialogue candidate")
     validate_pairs(linked)
     yield from entries
 
 
+def transitions(lines, table):
+    """Decode observations without treating channel flags as an audio clock."""
+    for line in lines:
+        ms, pending, current, flags = map(int, line.split())
+        if (ms < 0 or not 0 <= flags < 1024 or (current == -1 and flags)
+                or not all(-1 <= i < len(table) for i in (pending, current))):
+            raise ValueError("Invalid speech observation")
+        yield dict(ms=ms, pending=pending, current=current, flags=flags,
+                   audio=table[current] if current >= 0 else None)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("game", type=Path)
+    parser.add_argument("--observations", type=Path)
     args = parser.parse_args()
-    for row in campaign_trace(args.game):
+    rows = (transitions(args.observations.read_text("ascii").splitlines(), speech_table(args.game))
+            if args.observations else campaign_trace(args.game))
+    for row in rows:
         print(json.dumps(row))

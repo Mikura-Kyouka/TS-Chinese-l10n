@@ -1,10 +1,18 @@
 import unittest
 
 from tools.movie_preview import sidebar_rows
-from tools.prompt_trace import speech, trace, validate_pairs
+from tools.prompt_trace import speech, trace, transitions, validate_pairs
 
 
 class PromptTraceTests(unittest.TestCase):
+    def test_observations_are_not_captions(self):
+        lines = ["0 1 -1 0", "25 -1 0 1", "81 -1 0 0", "120 -1 -1 0"]
+        rows = list(transitions(lines, ["a", "b"]))
+        self.assertEqual([r["audio"] for r in rows], [None, "a", "a", None])
+        for bad in ("0 -1 -1 1", "0 2 0 0", "0 -1 0 1024"):
+            with self.assertRaises(ValueError):
+                list(transitions([bad], ["a", "b"]))
+
     def test_separate_namespaces(self):
         rows = list(trace(b"""[Triggers]
 T=GDI,<none>,Village,0

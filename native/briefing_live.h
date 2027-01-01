@@ -1,4 +1,7 @@
 #pragma once
+#ifdef TS_SPEECH_PROBE
+#include "speech_probe.h"
+#endif
 // English 2.03 MIX cache. Only the pixel banks of the two private tagged assets are mutable.
 namespace briefing_live {
 constexpr unsigned maps = 57;
@@ -89,6 +92,9 @@ extern "C" void ts_briefing_tick() noexcept {
         if (supportedGame && ts_files::mounted) {
             score_live::install();
             cameo_live::installStatus();
+#ifdef TS_SPEECH_PROBE
+            if (ts_files::rootLayout) speech_probe::tick();
+#endif
         }
 #endif
         if (supportedGame) briefing_live::select();

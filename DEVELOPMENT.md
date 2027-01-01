@@ -2,6 +2,10 @@
 
 ## Campaign trigger and sidebar audit
 
+The linked dialogues cover 23 drafts. A further 29 drafts in `config/speech-scenes.json` have weaker map and speech associations in FSGDI05, FSGDI07 and FSNOD08. Local XCC Mixer filename descriptions helped identify scenes. No third-party catalog or audio is included. FSGDI07 requests 56-N006 for the second village reply. The more specific 55-N024 has no match in this scan. Check drafts 350–353 against playback.
+
+For a disposable preview run `py -3 -m tools.score_preview GAME --prepared PREPARED --speech-probe` with the prepared source used by tools.root_preview. The mounted driver samples queue changes on surface ticks and appends monotonic milliseconds, pending ID, current ID and channel flags to speech-probe.tsv. Decode with `py -3 -m tools.prompt_trace GAME --observations LOG`. Bits 0–4 and 5–9 mirror channel bytes +0x1C and +0x1D for records matching the cached pointer. Polling may miss short transitions. The game also queries DirectSound at 0x4886D5. The probe neither waits on the audio lock nor captures sound. Build and synthetic decoding are checked, live timing is pending.
+
 On ModDB EA English 2.03, action 21 (0x619F20) and team script command 24 (0x622E75) call 0x665800. The zero-based table at 0x711D14 contains 575 slots. Keep the numeric key even when filenames match. Slots 116 and 202 share a stem. The trace resolves 534 requests across 46 maps to 273 distinct AUD names. This covers only the paths listed below.
 
 The offline pairs in `config/speech-candidates.json` require a map, trigger and speech ID. Command 39 sets the local flag used by the timed reply. All eight FSGDI07 candidates pass this check. Text remains inferred until listening. The engine filters requests and can discard duplicates. Pending slot 0x712610 moves to 0x712614 after the playback call at 0x665ACE. The latter can persist during a delay after audio ends. Verify audible start and end independently before using these values for subtitle timing.

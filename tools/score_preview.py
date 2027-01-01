@@ -101,7 +101,10 @@ if __name__ == "__main__":
     parser.add_argument("--prepared", type=Path)
     parser.add_argument("--quick-win", action="store_true")
     parser.add_argument("--campaign-wins", action="store_true")
+    parser.add_argument("--speech-probe", action="store_true")
     args = parser.parse_args()
+    if args.speech_probe and not args.prepared:
+        parser.error("Speech tracing requires --prepared")
     if (args.quick_win or args.campaign_wins) and not args.prepared:
         parser.error("Quick victory requires --prepared")
     verify(args.game)
@@ -109,7 +112,8 @@ if __name__ == "__main__":
         with TemporaryDirectory() as folder:
             map_hover.write_include(args.game, Path(folder) / "hover.inc")
     if args.prepared:
-        driver = movie_preview.compile_driver(True, score_game=args.game)
+        driver = movie_preview.compile_driver(True, score_game=args.game,
+                                              speech_probe=args.speech_probe)
         sun = root_preview.prepare(args.prepared, driver=driver)
         briefing_live.build(args.game, sun / "TS-Chinese")
         if args.quick_win or args.campaign_wins:

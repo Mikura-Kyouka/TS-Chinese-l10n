@@ -41,7 +41,10 @@ def sidebar_rows():
         yield '{"%s",%d,{%s}},' % (english, len(rows[0]), ",".join(f"{v}ULL" for v in bits))
 
 
-def compile_driver(briefings=False, scale_preview=False, *, score_game=None, wide=False):
+def compile_driver(briefings=False, scale_preview=False, *, score_game=None, wide=False,
+                   speech_probe=False):
+    if speech_probe and (not briefings or score_game is None):
+        raise ValueError("Speech tracing requires a private campaign preview")
     if wide and (not briefings or score_game is None):
         raise ValueError("Requires a private campaign preview")
     score = score_game is not None
@@ -74,6 +77,7 @@ def compile_driver(briefings=False, scale_preview=False, *, score_game=None, wid
                       ('@cl /DTS_CAMPAIGN /Isrc /nologo ' if briefings else '@cl /nologo ') +
                       ('/I. ' if briefings else '') +
                       ('/DTS_WIDE_PREVIEW ' if wide else '') +
+                      ('/DTS_SPEECH_PROBE ' if speech_probe else '') +
                       ('/DTS_SCALE_PREVIEW ' if scale_preview else '') +
                       ' /c /std:c++17 /EHsc /W4 /WX /MT /O2 /I..\\runtime '
                       '..\\..\\native\\movie_upload.cpp || exit /b 1\n'
