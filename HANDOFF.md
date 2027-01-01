@@ -8,6 +8,10 @@ The standard Chinese entry now includes campaign region descriptions and score l
 
 At 1920×1080 on ModDB EA 2.03 with cnc-ddraw and ACP 936 the maintainer confirmed GDI results, Phoenix and repeated changes between both GDI third-mission regions. Firestorm Nod went directly from results to a movie as expected. These checks used the accelerated preview. See the [evidence and test commands](DEVELOPMENT.md#score-preview).
 
+## Private font experiment
+
+Run [the multi-page briefing test](DEVELOPMENT.md#multi-page-briefing) separately from the player ZIP. The GDI1A stress fixture intentionally combines the opening paragraphs of three missions. Check both banks, line endings, repeat viewing and the next normal briefing.
+
 ## Next checks
 
 1. Use a fresh player ZIP on a disposable copy. Check normal progression, both language entries, shared settings, Chinese save isolation and reloading. Never use a quick-win copy for this check.

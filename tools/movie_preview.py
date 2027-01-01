@@ -24,7 +24,9 @@ def driver_archive():
     return subprocess.check_output(["git", "archive", "--format=zip", revision], cwd=DRIVER)
 
 
-def compile_driver(briefings=False, scale_preview=False, *, score_game=None):
+def compile_driver(briefings=False, scale_preview=False, *, score_game=None, wide=False):
+    if wide and (not briefings or score_game is None):
+        raise ValueError("Requires a private campaign preview")
     score = score_game is not None
     archive = driver_archive()
     work = LOCAL / ("score-driver" if score else "movie-driver")
@@ -37,6 +39,9 @@ def compile_driver(briefings=False, scale_preview=False, *, score_game=None):
         from tools import map_hover
         write_include(work / "score.inc")
         map_hover.write_include(score_game, work / "hover.inc")
+        if wide:
+            from tools import briefing_pages
+            briefing_pages.write_include(work / "wide.inc")
     shutil.copyfile(runtime / "ts_l10n.lib", work / "ts_l10n.lib")
     where = Path(os.environ["ProgramFiles(x86)"]) / "Microsoft Visual Studio/Installer/vswhere.exe"
     vs = subprocess.check_output([where, "-latest", "-products", "*", "-requires",
@@ -47,6 +52,7 @@ def compile_driver(briefings=False, scale_preview=False, *, score_game=None):
     script.write_text(f'@call "{env}" || exit /b 1\n' +
                       ('@cl /DTS_CAMPAIGN /Isrc /nologo ' if briefings else '@cl /nologo ') +
                       ('/I. ' if briefings else '') +
+                      ('/DTS_WIDE_PREVIEW ' if wide else '') +
                       ('/DTS_SCALE_PREVIEW ' if scale_preview else '') +
                       ' /c /std:c++17 /EHsc /W4 /WX /MT /O2 /I..\\runtime '
                       '..\\..\\native\\movie_upload.cpp || exit /b 1\n'

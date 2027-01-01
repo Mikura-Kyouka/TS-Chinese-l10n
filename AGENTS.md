@@ -35,6 +35,8 @@ Use open fonts with verified redistribution rights for menu images, glyph atlase
 - Keep 2× scaling limited to full-screen movies. Leave menu geometry, child windows and mouse mapping unchanged. Repeat the [staging check](DEVELOPMENT.md#directdraw-staging-check) after compositor changes. Keep the seven guided test pages aligned and run Playtest.exe --check only in the private guided build.
 - Run [local checks](DEVELOPMENT.md#local-checks) for affected content. Never distribute game copies, test maps or generated probes. Confine --campaign-wins to fresh previews. Preserve normal progression and the Firestorm SkipMapSelect flags. Do not change real key bindings or delete saves.
 
+- Keep the [multi-page briefing](DEVELOPMENT.md#multi-page-briefing) private. Check both reveal and redraw against visible text before broadening support. Do not put raw GBK in the native byte stream.
+
 ## Localization constraints
 
 - Use 火风暴, 弥赛亚 for Messiah, 救世主 for savior, 赛博格特种兵 for CYC2 and 升级中心 for GAPLUG in NOD10A and NOD12B. Keep protected terms intact across line breaks. Preserve blank JEEP and per-map name overrides. Keep 10px labels on the icons and retain SidebarCameoText and ToolTips.

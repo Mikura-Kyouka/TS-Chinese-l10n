@@ -94,6 +94,14 @@ After native/build.cmd, create a fresh ignored directory under local/ and copy d
 
 After preparing the movie texture preview toolchain, run `py -3 -m tools.movie_preview GAME --briefings --name campaigns-zh`. Launch Game.exe directly. The optional cnc-ddraw surface unlock callback selects the current map in the verified English 2.03 process. It updates only the reserved 50,976 bytes of glyph pixels in the generated tagged FULLFNT3 resource in the MIX cache. The original 71,960 bytes include the updated extension frame descriptors. ASCII remains intact. A 57-entry directory maps scenario names to 56 banks of 118 three-phase tiles. The game handles measurement, drawing and timing. The same build includes the shared tutorial table and a separate tagged GRAD6FNT resource.
 
+### Multi-page briefing
+
+Run `py -3 -m tools.briefing_pages GAME` for read-only checks. On EA 2.03 the text, slot assignment and three-phase glyphs for all 56 briefings match the current layout. A synthetic 12-row screen exercises 252 distinct characters across three pages. These checks do not run the game.
+
+For a private live build append `--prepared SUN`, where SUN is an already initialized disposable player copy. Run the printed TS-Chinese.exe at 1920×1080, enter base GDI mission 1 and choose View Briefing. The test replaces only the new copy's GDI1A briefing with three paragraphs selected in config/briefing-pages.json. It uses 156 distinct glyphs over 14 rows. Check wide-select, wide-reveal and wide-redraw in movie-upload.log. Compare the first line and last sentence visually. This test does not change normal patch builds.
+
+The EA constructor call at 0x5C0622 installs the derived animation table at 0x6D47BC. The width calculation at 0x572432 masks to eight bits. Decode GBK before recognizing separators and keep a byte per character plus a page index. Each page preserves ASCII and uses the same 12px extended glyph metrics. Match the full nonspacing byte sequence after native wrapping and associate the page indices with the actual text. Only a tagged private copy of MSFont gets a custom draw entry. At return address 0x56D0DD the current glyph is EDI minus one. At 0x56D324 the repaint index is EBP. The prototype forwards to the original 0x5724D0 with a selected private font. It assumes one active test briefing. It does not implement a general GBK renderer.
+
 ### Native battlefield prompts
 
 tools/tutorial_live.py assigns shared message characters first so all maps using an ID agree on its bytes. The remaining 118-slot budget is filled per map. The 14,796-byte font prefix retains ASCII. Each bank stores 16,992 bytes of 12×12 pixels. Keep the 57-entry prompt directory independent of the 56 briefing banks. The selected prompt and briefing indices can differ.
