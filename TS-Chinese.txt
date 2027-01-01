@@ -7,9 +7,12 @@ EA has not endorsed and does not support this product.
    https://www.moddb.com/games/cc-tiberian-sun/downloads/cc-tiberian-sun-with-firestorm-free-full-game
 2. 将补丁完整解压到 SUN，确保 TS-Chinese.exe 和 Game.exe 在同一目录。
 3. 双击 TS-Chinese.exe 玩中文版，Game.exe 玩英文版。不要直接启动子目录中的 Game.exe。
+选关（实验）　双击 TS-Missions.exe，按序号选择战役和任务，或直接输入 GDI3B 等任务编号。
+难度默认普通，回车确认后再按回车启动。0 返回，Q 退出。退出游戏可继续选关。
+请用测试副本。实机流程待验证，中途开局不还原之前的分支选择。
 首次启动会校验原版并生成中文资源。请始终从 SUN 根目录启动。中英文共用根目录的 SUN.INI（含分辨率）和 KEYBOARD.INI，中文存档仍在 TS-Chinese/game。
 
 需要 64 位 Windows、.NET Framework 4.8 和系统代码页 936。无需 Python。补丁准备后约占 13 MiB，另留存档空间。
 建议 1920×1080，保留 StretchMovies=no。
 更新前请退出游戏，将整个 TS-Chinese 文件夹移出 SUN 备份。第二版的独立设置不会自动迁移。只分享原始玩家 ZIP，游玩无需下载 -source.zip。
-卸载时也请先备份，再移除 TS-Chinese.exe 和两份补丁说明。
+卸载时也请先备份，再移除 TS-Chinese.exe、TS-Missions.exe 和两份补丁说明。

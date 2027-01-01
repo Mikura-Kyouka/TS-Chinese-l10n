@@ -26,7 +26,7 @@ class PatchTests(unittest.TestCase):
 
     def test_public_inputs(self):
         for path in ("tools/install.py", "tools/Game.exe.manifest", "native/renderer.cpp",
-                     "native/StartChinese.cs", "TS-Chinese.txt", "TS-Chinese.en.txt",
+                     "native/StartChinese.cs", "native/Missions.cs", "TS-Chinese.txt", "TS-Chinese.en.txt",
                      "translations/subtitles/test.zh-CN.json", "fonts/LICENSE.txt"):
             self.assertTrue(release.include(path), path)
         for path in ("local/ts-names.tsv", "native/game.exe", "tools/archive.mix", "tools/FSNOD01.MAP",

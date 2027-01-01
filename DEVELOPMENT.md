@@ -34,6 +34,8 @@ The EA copy has two movie archives and 18 loose Firestorm maps. Validate the ord
 
 ## Direct mission launch
 
+The optional TS-Missions.exe console reads IDs and CP936 titles from patch.dat in catalog order. It passes only catalog IDs and fixed difficulty values to the adjacent TS-Chinese.exe. It waits for the child before showing the list again. Use TS-Missions.exe --check for an interactive dry run. The release build pipes a sample session through both executables with --check, covering all four campaigns, invalid input, cancellation, direct entry and default difficulty without starting a game.
+
 In a disposable ModDB EA 2.03 preview, try `TS-Chinese.exe --mission GDI3B --difficulty normal` and `TS-Chinese.exe --mission FSNOD03 --difficulty easy`. Accept the 57 IDs in config/campaign-prompts.json, with an optional .MAP suffix. Difficulty defaults to normal and also accepts easy and hard. Add --check for argument validation without launching the game. A plain launch removes any inherited mission request from the child environment.
 
 The command line supplies a single child environment value. The mounted driver checks the game before installing optional selectors on the first surface unlock. For the supported executable, 0x580285 runs the version and side menus. The caller above six saved stack words distinguishes the three menu paths. Return 100 or 101 for the version and 1 for New Campaign. At 0x4E20C3 find the campaign by its first map at +0x64 and addon at +0x2E8. Pass the real index to 0x4E2189. Difficulty is the original slider position 0–2 at 0x7E4724. At 0x5DB170 substitute the requested filename once for the call from 0x4E2D49. Keep the intro flag and campaign index. No persistent mission selector or campaign file edits are needed.

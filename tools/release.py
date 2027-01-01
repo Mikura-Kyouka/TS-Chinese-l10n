@@ -83,10 +83,14 @@ def stage(folder, source, driver, version):
     (data / "patch.dat").write_bytes(precompile.compile_data())
     exe = folder / "TS-Chinese.exe"
     compiler = Path(os.environ["WINDIR"]) / "Microsoft.NET/Framework/v4.0.30319/csc.exe"
-    inputs = [source / "native/StartChinese.cs", *sorted((source / "native").glob("Patch*.cs"))]
+    inputs = sorted((source / "native").glob("Patch*.cs"))
     subprocess.run([compiler, "/nologo", "/target:winexe", "/platform:x86", "/codepage:65001",
-                    "/out:" + str(exe), *inputs], cwd=folder, check=True)
+                    "/out:" + str(exe), source / "native/StartChinese.cs", *inputs], cwd=folder, check=True)
+    selector = folder / "TS-Missions.exe"
+    subprocess.run([compiler, "/nologo", "/target:exe", "/platform:x86", "/codepage:65001",
+                    "/out:" + str(selector), source / "native/Missions.cs", *inputs], cwd=folder, check=True)
     subprocess.run([exe, "--check"], cwd=folder, check=True, timeout=30)
+    check_selector(selector)
     for args in (["--mission", "GDI3B"], ["--mission", "nod10a.map", "--difficulty", "hard"],
                  ["--difficulty", "normal", "--mission", "FSGDI09"],
                  ["--mission", "FSNOD03", "--difficulty", "easy"]):
@@ -98,6 +102,20 @@ def stage(folder, source, driver, version):
                                 stderr=subprocess.PIPE)
         if result.returncode != 1:
             raise ValueError(f"Expected invalid campaign arguments: {args}")
+
+
+def check_selector(selector):
+    # Use the real entry's validation path without starting the game.
+    keys = ("1\n4\n\n\n0\n2\nnod10a\n3\n\n0\n3\n9\n1\n\n0\n4\n3\n0\n0\n"
+            "fsnod03\n1\n\n0\nbad\n\nGDI1A\n2\n0\nq\n")
+    output = subprocess.run([selector, "--check"], input=keys.encode("ascii"),
+                            stdout=subprocess.PIPE, check=True, timeout=30).stdout.decode("utf8")
+    launches = re.findall(r"TS-Chinese\.exe --mission (\w+) --difficulty (\w+)", output)
+    if launches != [("GDI3B", "normal"), ("NOD10A", "hard"), ("FSGDI09", "easy"),
+                    ("FSNOD03", "easy")]:
+        raise ValueError(f"Unexpected mission selection: {launches}")
+    if not all(title in output for title in ("占领火车站", "特拉托斯的谢幕", "未找到任务")):
+        raise ValueError("Missing Chinese selector text")
 
 
 def package(folder, target, player=False):
