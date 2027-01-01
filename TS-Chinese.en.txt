@@ -7,7 +7,7 @@ Tiberian Sun and Firestorm · Simplified Chinese playtest
 2. Extract the entire patch into SUN. TS-Chinese.exe should be beside Game.exe.
 3. Use TS-Chinese.exe for Chinese or Game.exe for English. Never run the internal Game.exe directly.
 Experimental mission selector. Open TS-Missions.exe and choose a campaign and mission by number, or enter a mission ID such as GDI3B.
-Press Enter for normal difficulty and Enter again to start. Use 0 to return or Q to quit. The selector returns when the game exits.
+Press Enter for normal difficulty and Enter again to start. Use 0 to return or Q to quit. Selected missions should skip the logo and title, keep mission movies and return to the selector after a confirmed abort.
 Use a test copy. Live behavior is unverified and previous branch choices are not reconstructed.
 First launch validates the game and prepares Chinese resources. Always launch from SUN. Both languages share SUN.INI (including resolution) and KEYBOARD.INI in SUN. Chinese saves stay in TS-Chinese/game.
 

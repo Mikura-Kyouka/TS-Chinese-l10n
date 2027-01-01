@@ -1,6 +1,8 @@
 #pragma once
 #include "detours/detours.h"
 
+namespace mission_start { static void prepare() noexcept; }
+
 // The private root preview uses a separate startup manifest and Chinese cwd.
 // Only the Chinese root launch selects a private Language.dll.
 namespace ts_files {
@@ -51,6 +53,10 @@ static bool join(char (&result)[MAX_PATH], const char* name) {
 static LPCSTR route(LPCSTR path, char (&result)[MAX_PATH], bool writing) {
     char full[MAX_PATH];
     const char* name = localName(path,full);
+    // The first surface unlock can occur inside the logo movie. The engine
+    // opens the base archive and campaign catalog before starting playback.
+    if (!writing && name && (same(name,"TIBSUN.MIX") || same(name,"BATTLE.INI")))
+        mission_start::prepare();
     if (!name || !shared(name) || !join(result,name)) return path;
     if (setting(name)) return result;
     if (writing || attributes(path) != INVALID_FILE_ATTRIBUTES) return path;

@@ -16,8 +16,11 @@ int main() {
             char value[32];
             sprintf_s(value, "%d:%s", i, map);
             Request r;
-            if (!r.parse(value) || r.level != i || std::strcmp(r.map, map) ||
+            if (r.skipMovie(0x4e07d1) || !r.parse(value) || r.level != i || std::strcmp(r.map, map) ||
+                !r.skipMovie(0x4e07d1) || r.skipMovie(0x5db31f) ||
                 r.choose(0x57fdca) != (fs ? 101 : 100) ||
+                !r.skipMovie(fs ? 0x57fedf : 0x57ff44) ||
+                r.skipMovie(fs ? 0x57ff44 : 0x57fedf) || r.skipMovie(0x5db31f) ||
                 r.choose(fs ? 0x57ffd3 : 0x58009c) != 1 ||
                 r.match(first, !fs, 1) || r.match("OTHER.MAP", fs, 1) ||
                 !r.match(first, fs, 3)) return 1;
@@ -25,6 +28,10 @@ int main() {
             if (wrong.consume(0x4e2d4e, first, 2) || wrong.consume(0x4e2d4e, first, 3) ||
                 !r.consume(0x4e2d4e, first, 3) || r.consume(0x4e2d4e, first, 3) ||
                 r.choose(0x57fdca) != -1) return 2;
+            r.stage = Stage::playing;
+            if (r.skipMovie(0x4e07d1) || r.skipMovie(0x5db31f) ||
+                r.choose(0x123456) != -1 || r.consume(0x4e2d4e, first, 3) ||
+                r.choose(fs ? 0x57ffd3 : 0x58009c) != 0 || r.choose(0x57fdca) != -1) return 5;
             ++checked;
         }
     }

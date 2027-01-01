@@ -39,7 +39,7 @@ Use open fonts with verified redistribution rights for menu images, glyph atlase
 
 - Keep the [multi-page briefing](DEVELOPMENT.md#multi-page-briefing) private. Use --transition only in a new disposable preview. Repeated GDI1A reveal and the accelerated transition to GDI2A passed at 1080p. Check live repaint separately before broadening support. Do not put raw GBK in the native byte stream.
 
-For direct mission tests use a disposable EA 2.03 copy. Test the separate TS-Missions.exe console with --check and keep TS-Chinese.exe windowless. Keep requests optional, single-use and limited to the 57 catalog entries. Verify actual mission identity, difficulty, normal re-entry and branch flags separately from the synthetic checks. Never rewrite campaign tables to select a mission.
+For direct mission tests use a disposable EA 2.03 copy. Test the separate TS-Missions.exe console with --check and keep TS-Chinese.exe windowless. Keep requests optional, single-use and limited to the 57 catalog entries. Verify mission playback, difficulty, restart, abort to the selector, ordinary launch and branch flags separately from synthetic checks. Skip startup movies only for explicit mission requests. Never rewrite campaign tables to select a mission.
 
 ## Localization constraints
 

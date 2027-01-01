@@ -18,7 +18,7 @@ Requires 64-bit Windows, .NET Framework 4.8 and system code page 936 (Simplified
 
 [Install and uninstall](TS-Chinese.en.txt) · [Playtest and feedback](PLAYTEST.md) · [Development and builds](DEVELOPMENT.md#windows-patch-build) · [Guided developer test](DEVELOPMENT.md#guided-playtest)
 
-**Experimental mission selection**  In a disposable copy, open **TS-Missions.exe**. Choose a campaign and a mission by number, or type a mission ID directly. Press Enter for normal difficulty and Enter again to launch. Type 0 to go back or Q to quit. The list returns after the game exits.
+**Experimental mission selection**  In a disposable copy, open **TS-Missions.exe**. Choose a campaign and a mission by number, or type a mission ID directly. Press Enter for normal difficulty and Enter again to launch. Type 0 to go back or Q to quit. Selected missions should skip the logo and title but keep mission movies. Confirming an abort should exit the game and return to the list.
 
 Alternatively, from SUN run `TS-Chinese.exe --mission GDI3B --difficulty normal`. Use a [mission ID](translations/mission-titles.zh-CN.json) with or without .MAP. Choose easy, normal (default) or hard. The request applies to one launch. In-game behavior is pending verification and previous branch choices are not reconstructed. A normal double-click keeps the original menu.
 

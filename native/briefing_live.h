@@ -94,8 +94,7 @@ extern "C" void ts_briefing_tick() noexcept {
 #ifdef TS_CAMPAIGN
         if (supportedGame) cameo_live::install();
         if (supportedGame && ts_files::mounted) {
-            static const bool missionInstalled = mission_start::install();
-            (void)missionInstalled;
+            mission_start::prepare();
             score_live::install();
             cameo_live::installStatus();
             dialog_pages::install();

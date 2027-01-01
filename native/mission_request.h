@@ -3,7 +3,7 @@
 #include <cstring>
 
 namespace mission_start {
-enum class Stage { idle, version, menu, campaign, scenario };
+enum class Stage { idle, version, menu, campaign, scenario, playing };
 struct Request {
     Stage stage = Stage::idle;
     const char* map = nullptr;
@@ -31,7 +31,19 @@ struct Request {
         return false;
     }
 
+    bool skipMovie(DWORD caller) const {
+        // Only the startup logo and the edition title. Mission movies share the player.
+        return (stage == Stage::version && caller == 0x4e07d1) ||
+               (stage == Stage::menu && caller == (expansion ? 0x57fedfu : 0x57ff44u));
+    }
+
     int choose(DWORD caller) {
+        if (stage == Stage::playing) {
+            if (caller != 0x57fdca && caller != 0x57ffd3 && caller != 0x58009c) return -1;
+            // Menu action 0 maps to the game's shutdown branch (4E88BF -> 4E2DEE).
+            stage = Stage::idle;
+            return 0;
+        }
         if (stage == Stage::version && caller == 0x57fdca) {
             stage = Stage::menu;
             return expansion ? 101 : 100;

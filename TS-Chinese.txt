@@ -8,7 +8,7 @@ EA has not endorsed and does not support this product.
 2. 将补丁完整解压到 SUN，确保 TS-Chinese.exe 和 Game.exe 在同一目录。
 3. 双击 TS-Chinese.exe 玩中文版，Game.exe 玩英文版。不要直接启动子目录中的 Game.exe。
 选关（实验）　双击 TS-Missions.exe，按序号选择战役和任务，或直接输入 GDI3B 等任务编号。
-难度默认普通，回车确认后再按回车启动。0 返回，Q 退出。退出游戏可继续选关。
+难度默认普通，回车确认后再按回车启动。0 返回，Q 退出。选关时应跳过徽标和版本片头，保留任务影片。确认放弃任务后应返回选关器。
 请用测试副本。实机流程待验证，中途开局不还原之前的分支选择。
 首次启动会校验原版并生成中文资源。请始终从 SUN 根目录启动。中英文共用根目录的 SUN.INI（含分辨率）和 KEYBOARD.INI，中文存档仍在 TS-Chinese/game。
 

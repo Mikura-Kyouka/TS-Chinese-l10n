@@ -20,7 +20,7 @@
 
 [安装与卸载](TS-Chinese.txt) · [试玩与反馈](PLAYTEST.zh-CN.md) · [开发与构建（英文）](DEVELOPMENT.md#windows-patch-build) · [开发者引导测试](DEVELOPMENT.md#guided-playtest)
 
-**实验性战役选关**　在独立测试副本双击 **TS-Missions.exe**。输入战役序号和任务序号，或直接输入任务编号。难度按回车选普通，再按回车启动。输入 0 返回，Q 退出。退出游戏后可继续选关。
+**实验性战役选关**　在独立测试副本双击 **TS-Missions.exe**。输入战役序号和任务序号，或直接输入任务编号。难度按回车选普通，再按回车启动。输入 0 返回，Q 退出。选关启动时应跳过徽标和版本片头，保留任务影片。确认放弃任务后应退出游戏并回到选关列表。
 
 也可在 SUN 目录运行 `TS-Chinese.exe --mission GDI3B --difficulty normal`。任务编号见[任务列表](translations/mission-titles.zh-CN.json)，可省略 .MAP。难度可选 easy、normal（默认）、hard。参数仅用于本次启动。实机流程尚待验证，中途开局不还原前置关卡的选择。正常双击仍使用原菜单。
 

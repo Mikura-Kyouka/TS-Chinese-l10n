@@ -7,13 +7,25 @@ namespace mission_start {
 static Request request;
 using Run = int (__thiscall*)(void*);
 using Start = bool (__fastcall*)(const char*, bool, int);
+using Play = void (__fastcall*)(const char*, int, DWORD, DWORD, DWORD);
+static auto play = reinterpret_cast<Play>(0x563670);
 static auto run = reinterpret_cast<Run>(0x4b7780);
 static auto start = reinterpret_cast<Start>(0x5db170);
 static void* picker = reinterpret_cast<void*>(0x4e20c3);
 static void* accepted = reinterpret_cast<void*>(0x4e2189);
 
+static void __fastcall movie(const char* name, int id, DWORD a, DWORD b, DWORD c) {
+    DWORD caller = reinterpret_cast<DWORD>(_ReturnAddress());
+    if (request.skipMovie(caller)) {
+        record("mission-skip", caller, request.expansion, 0);
+        return;
+    }
+    play(name, id, a, b, c);
+}
+
 static int __fastcall menu(void* self, void*) {
-    if ((request.stage == Stage::version || request.stage == Stage::menu) &&
+    if ((request.stage == Stage::version || request.stage == Stage::menu ||
+         request.stage == Stage::playing) &&
         _ReturnAddress() == reinterpret_cast<void*>(0x58028a)) {
         // 5801B0 still constructs and frees its menu. Its caller is above six saved words.
         DWORD caller = 0;
@@ -70,11 +82,14 @@ __declspec(naked) static void pick() {
 }
 
 static bool __fastcall scenario(const char* map, bool intro, int index) {
-    if (request.consume(reinterpret_cast<DWORD>(_ReturnAddress()), map, index)) {
+    const bool selected = request.consume(reinterpret_cast<DWORD>(_ReturnAddress()), map, index);
+    if (selected) {
         map = request.map;
         record(map, unsigned(index), request.level, intro);
     }
-    return start(map, intro, index);
+    bool loaded = start(map, intro, index);
+    if (selected && loaded) request.stage = Stage::playing;
+    return loaded;
 }
 
 static bool install() {
@@ -83,6 +98,7 @@ static bool install() {
     if (!n || n >= sizeof(value) || !request.parse(value)) return false;
     if (DetourTransactionBegin() != NO_ERROR) return false;
     if (DetourUpdateThread(GetCurrentThread()) ||
+        DetourAttach(reinterpret_cast<PVOID*>(&play), reinterpret_cast<PVOID>(movie)) ||
         DetourAttach(reinterpret_cast<PVOID*>(&run), reinterpret_cast<PVOID>(menu)) ||
         DetourAttach(&picker, reinterpret_cast<PVOID>(pick)) ||
         DetourAttach(reinterpret_cast<PVOID*>(&start), reinterpret_cast<PVOID>(scenario))) {
@@ -90,5 +106,14 @@ static bool install() {
         return false;
     }
     return DetourTransactionCommit() == NO_ERROR;
+}
+
+static void prepare() noexcept {
+    if (!ts_files::mounted) return;
+    try {
+        static const bool active = GetEnvironmentVariableA("TS_CHINESE_MISSION", nullptr, 0) &&
+                                   englishGame() && install();
+        (void)active;
+    } catch (...) {}
 }
 }
