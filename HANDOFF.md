@@ -1,6 +1,6 @@
 # Developer handoff
 
-See the [trigger and status audit](DEVELOPMENT.md#campaign-trigger-and-sidebar-audit). Batch the five sidebar states with the next live check. Resolve FSGDI07 script audio before considering new captions.
+See the [trigger and status audit](DEVELOPMENT.md#campaign-trigger-and-sidebar-audit). Batch the five sidebar states with the next live check. FSGDI07 now has eight resolved AUD names for drafts 343–365. Listen for changes in wording and verify playback timing before enabling captions.
 
 Read [repository rules](AGENTS.md) and [release checks](DEVELOPMENT.md#windows-patch-build). Work from the indexed driver revision. Do not include unrelated changes from the working tree.
 

@@ -1,9 +1,46 @@
 """Trace campaign text and dialogue candidates without equating their IDs."""
 import argparse
+import hashlib
 import json
+import re
+import struct
 from pathlib import Path
 
+from tools.install import GAME_HASH
 from tools.map_messages import campaign_maps
+from tools.paths import CONFIG, TRANSLATIONS
+
+
+def speech_table(game):
+    exe = (game / "Game.exe").read_bytes()
+    if hashlib.sha256(exe).hexdigest() != GAME_HASH:
+        raise ValueError("Expected ModDB EA English 2.03")
+    # Action 21 is one-based, team script 24 is zero-based.
+    for slot, handler, call in ((0x21A9D4 + 20*4, 0x619F1B, 0x219F20),
+                                (0x223284 + 24*4, 0x622E73, 0x222E75)):
+        if (struct.unpack_from("<I", exe, slot)[0] != handler or exe[call] != 0xE8
+                or call + 5 + struct.unpack_from("<i", exe, call+1)[0] != 0x265800):
+            raise ValueError("Unexpected speech dispatch")
+    table = []
+    for address in struct.unpack_from("<575I", exe, 0x311D14):
+        start = address - 0x400000
+        stem = exe[start:start+8]
+        if not re.fullmatch(rb"\d\d-\w\d{3}\x00", stem):
+            raise ValueError("Invalid speech name")
+        table.append(stem[:-1].decode("ascii") + ".AUD")
+    return table
+
+
+def speech(row, table):
+    if row["action"] == 21:
+        index = int(row["arg"])
+    elif row["action"] == 4 and row.get("command", "").startswith("24,"):
+        index = int(row["command"][3:])
+    else:
+        return {}
+    if not 0 <= index < len(table):
+        raise ValueError("Invalid speech index")
+    return dict(speech=index, audio=table[index])
 
 
 def trace(data):
@@ -34,14 +71,62 @@ def trace(data):
                 script = sections.get(team.get("Script"), {})
                 for step, command in script.items():
                     if step.isdigit() and command.startswith("24,"):
+                        following = script.get(str(int(step)+1), "")
+                        extra = {}
+                        if following.startswith("39,"):
+                            flag = following[3:]
+                            extra = dict(sets_local=flag, variable=sections.get(
+                                "VariableNames", {}).get(flag, "").partition(",")[0])
                         yield dict(row, team=team.get("Name"), script=script.get("Name"),
-                                   step=step, command=command)
+                                   step=step, command=command, **extra)
+
+
+def validate_pairs(rows):
+    """Require an immediate local flag write and a matching timed reply."""
+    seen = set()
+    for row in rows:
+        ids = row["candidate_ids"]
+        if not ids or seen.intersection(ids) or ids != list(range(ids[0], ids[-1]+1)):
+            raise ValueError("Invalid candidate span")
+        seen.update(ids)
+        if "sets_local" in row:
+            prefix = "2,36,0," + row["sets_local"] + ",13,0,"
+            if row["variable"] and any(other["map"] == row["map"] and
+                                       other["candidate_ids"][0] == ids[-1]+1 and
+                                       (other["events"] or "").startswith(prefix)
+                                       for other in rows):
+                continue
+        elif any(other["map"] == row["map"] and "sets_local" in other and
+                 other["candidate_ids"][-1] == ids[0]-1 for other in rows):
+            continue
+        raise ValueError("Missing dialogue link for " + row["trigger"])
+
+
+def campaign_trace(game):
+    table = speech_table(game)
+    drafts = json.loads((TRANSLATIONS / "tutorial.zh-CN.json").read_text("utf8"))
+    candidates = json.loads((CONFIG / "speech-candidates.json").read_text("utf8"))
+    linked = []
+    entries = []
+    for name, data in campaign_maps(game).items():
+        for row in trace(data):
+            entry = dict(row, map=name, **speech(row, table))
+            key = (name, row["trigger"], str(entry.get("speech")))
+            group = candidates.get(key[0], {}).get(key[1], {})
+            if key[2] in group:
+                ids = group.pop(key[2])
+                entry.update(candidate_ids=ids, unverified_text=[drafts[str(i)] for i in ids])
+                linked.append(entry)
+            entries.append(entry)
+    if any(group for triggers in candidates.values() for group in triggers.values()):
+        raise ValueError("Unmatched dialogue candidate")
+    validate_pairs(linked)
+    yield from entries
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("game", type=Path)
     args = parser.parse_args()
-    for name, data in campaign_maps(args.game).items():
-        for row in trace(data):
-            print(json.dumps(dict(map=name, **row)))
+    for row in campaign_trace(args.game):
+        print(json.dumps(row))

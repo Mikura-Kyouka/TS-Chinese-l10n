@@ -2,6 +2,10 @@
 
 ## Campaign trigger and sidebar audit
 
+On ModDB EA English 2.03, action 21 (0x619F20) and team script command 24 (0x622E75) call 0x665800. The zero-based table at 0x711D14 contains 575 slots. Keep the numeric key even when filenames match. Slots 116 and 202 share a stem. The trace resolves 534 requests across 46 maps to 273 distinct AUD names. This covers only the paths listed below.
+
+The offline pairs in `config/speech-candidates.json` require a map, trigger and speech ID. Command 39 sets the local flag used by the timed reply. All eight FSGDI07 candidates pass this check. Text remains inferred until listening. The engine filters requests and can discard duplicates. Pending slot 0x712610 moves to 0x712614 after the playback call at 0x665ACE. The latter can persist during a delay after audio ends. Verify audible start and end independently before using these values for subtitle timing.
+
 Run `py -3 -m tools.prompt_trace GAME > local/trigger-trace.jsonl` from the repository root. On ModDB EA English 2.03 the 57 campaign maps contain 361 direct action 11 occurrences covering 246 tutorial IDs. The report also lists 432 action 21 and 83 action 32 occurrences and 102 paths from action 4 through a team to script command 24. These are static references, including potentially disabled triggers. Event tuples remain raw. Only action 11 populates the tutorial field.
 
 FSGDI07 has no direct tutorial action. Its two villages, mutants and mayor correspond by scene to drafts 343–346, 347–353, 354–358 and 359–365. The approach and reply scripts use command 24 with pairs 517/468, 518/483, 519/499 and 525/470. The replies test local variables 1–4 with event 13 values 15, 20, 20 and 30 respectively. Verify actual audio and timing before adding captions. Never trigger these drafts by matching numeric values.

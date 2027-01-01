@@ -39,7 +39,7 @@ Use open fonts with verified redistribution rights for menu images, glyph atlase
 
 ## Localization constraints
 
-- Keep tutorial references separate from team scripts and speech indices in tools.prompt_trace. Limit status masks to the two verified sidebar call sites. Check queue digits and special weapon states at the next live test.
+- Keep tutorial references separate from team scripts and speech indices in tools.prompt_trace. Keep config/speech-candidates.json offline until dialogue and timing are verified. Limit status masks to the two verified sidebar call sites. Check queue digits and special weapon states at the next live test.
 
 - Use 火风暴, 弥赛亚 for Messiah, 救世主 for savior, 赛博格特种兵 for CYC2 and 升级中心 for GAPLUG in NOD10A and NOD12B. Keep protected terms intact across line breaks. Preserve blank JEEP and per-map name overrides. Keep 10px labels on the icons and retain SidebarCameoText and ToolTips.
 - Keep paired .en.json and .zh-CN.json tracks and JSON line breaks. Validate timing against local movies. Preserve the Nod finale chant and GDI finale callbacks. Use current cues.inc identifiers. Keep all recordings private.
