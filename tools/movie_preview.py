@@ -42,6 +42,30 @@ def sidebar_rows():
         yield '{"%s",%d,{%s}},' % (english, len(rows[0]), ",".join(f"{v}ULL" for v in bits))
 
 
+def mission_stages(ids, game=None):
+    stages = json.loads((CONFIG / "mission-stages.json").read_text("utf8"))
+    if stages.keys() != {k for k in ids if not k.startswith("FS")} or any(
+            type(i) is not int or not 0 <= i < (30 if k.startswith("GDI") else 32)
+            for k, i in stages.items()):
+        raise ValueError("Invalid base campaign stages")
+    if game is not None:
+        from tools.units import sections
+        data = (game / "TIBSUN.MIX").read_bytes()
+        start = data.index(b"; GDI Progression Stages")
+        ini = sections(data[start:start+26000], encoding="latin1")
+        expected = {}
+        for side, count in (("GDI", 30), ("NOD", 32)):
+            table = dict(ini[side])
+            for index in range(count):
+                section = table[str(index+1)].upper()
+                name = dict(ini[section])["SCENARIO"].upper().removesuffix(".MAP")
+                # A direct launch has no preceding branch. Prefer the first matching route.
+                expected.setdefault(name, index)
+        if stages != expected:
+            raise ValueError("Direct launch stages differ from MAPSEL.INI")
+    return stages
+
+
 def mission_movies(maps=None):
     """Use the preceding map's PreMapSelect only when launching a mission directly."""
     groups = json.loads((CONFIG / "mission-movies.json").read_text("utf8"))
@@ -88,6 +112,8 @@ def compile_driver(briefings=False, scale_preview=False, *, score_game=None, wid
             raise ValueError("Invalid campaign mission list")
         (work / "mission_ids.inc").write_text("".join(f'"{i}.MAP",\n' for i in ids), "ascii")
         movies = mission_movies()
+        stages = mission_stages(ids)
+        (work / "mission_stages.inc").write_text("".join(f"{stages.get(i, -1)},\n" for i in ids), "ascii")
         (work / "mission_movies.inc").write_text("".join(f'"{movies[i]}",\n' for i in ids), "ascii")
         (work / "combo_page.inc").write_text(combo_page()[2], "ascii")
         if dialog_source:

@@ -83,6 +83,25 @@ __declspec(naked) static void pick() {
     }
 }
 
+static void initializeRegion() {
+    // MAPSEL indexes the faction's ordered section list, not the mission number.
+    // The normal restart path restores the stage from the campaign snapshot.
+    if (request.expansion || request.region <= 0) return;
+    DWORD current = 0;
+    char filename[16]{};
+    WORD stage = 0, saved = 0;
+    if (!sample(0x7e2438, current) || !current || current > 0x7fffd000 ||
+        !sample(current + 0x800, filename) || !std::memchr(filename, 0, sizeof(filename)) ||
+        _stricmp(filename, request.map) || !sample(current + 0x1e48, stage) ||
+        !sample(0x7a2ed0 + 0x40, saved)) {
+        record("mission-region-mismatch", unsigned(request.region), 0, 0);
+        return;
+    }
+    *reinterpret_cast<WORD*>(current + 0x1e48) = static_cast<WORD>(request.region);
+    *reinterpret_cast<WORD*>(0x7a2ed0 + 0x40) = static_cast<WORD>(request.region);
+    record("mission-region", unsigned(request.region), stage, saved);
+}
+
 static bool __fastcall scenario(const char* map, bool intro, int index) {
     const bool selected = request.consume(reinterpret_cast<DWORD>(_ReturnAddress()), map, index);
     if (selected) {
@@ -90,6 +109,7 @@ static bool __fastcall scenario(const char* map, bool intro, int index) {
         record(map, unsigned(index), request.level, intro);
     }
     bool loaded = start(map, intro, index);
+    if (selected && loaded) initializeRegion();
     if (selected) request.stage = loaded ? Stage::playing : Stage::idle;
     return loaded;
 }

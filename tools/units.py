@@ -8,7 +8,7 @@ from tools.map_messages import campaign_maps
 from tools.missions import SOURCES
 from tools.paths import ROOT, TRANSLATIONS
 
-TYPES = ("InfantryTypes", "VehicleTypes", "AircraftTypes", "BuildingTypes")
+TYPES = ("InfantryTypes", "VehicleTypes", "AircraftTypes", "BuildingTypes", "SuperWeaponTypes")
 
 
 def sections(data, *, encoding="cp1252"):
@@ -115,7 +115,7 @@ def mission_review(maps, catalogs, translations):
 
 def reviewed_catalogs(game):
     base, second, expansion = read_catalogs(game)
-    if base != second or (len(base), len(expansion)) != (237, 265):
+    if base != second or (len(base), len(expansion)) != (243, 272):
         raise ValueError("Unexpected rules catalogs")
     translations = json.loads((TRANSLATIONS / "units.zh-CN.json").read_text("utf8"))
     result = review(base, expansion, translations)

@@ -6,5 +6,5 @@
   "keyboard.zh-CN.json": ["all"],
   "multiplayer.zh-CN.json": ["all"],
   "terrain.zh-CN.json": [107],
-  "rules-display.zh-CN.json": [199, 217]
+  "rules-display.zh-CN.json": ["all"]
 }

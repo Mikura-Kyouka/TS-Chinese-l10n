@@ -13,7 +13,7 @@ class DialogPageTests(unittest.TestCase):
         self.assertEqual(len(COMBOS), 20)
         self.assertEqual(len(TERRAIN), 16)
         keys = [f"string.{i}" for i in COMBOS] + list(PAGE_LABELS)
-        self.assertEqual(len(keys), 41)
+        self.assertEqual(len(keys), 45)
         for key, row in zip(keys, source.splitlines(), strict=True):
             self.assertIn(name + "i.pcx", row)
             raw, codes = [bytes(int(n, 8) for n in re.findall(r"\\([0-7]{3})", part))

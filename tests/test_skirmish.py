@@ -41,7 +41,7 @@ class DialogTests(unittest.TestCase):
     def test_options_controls(self):
         labels = load_labels()
         slots, encoded = map_labels(labels, labels)
-        self.assertEqual(len(labels), 486)
+        self.assertEqual(len(labels), 490)
         self.assertEqual(len(slots) - 1, 144)
         self.assertEqual(len(set(slots.values())), len(slots))
         self.assertTrue(all(n >= 33 for n in slots.values()))
@@ -87,6 +87,14 @@ class DialogTests(unittest.TestCase):
                          (slots, {k: encoded[k] for k in previous}))
         self.assertIn("超时", labels["dialog.217.2.1499"])
         self.assertNotIn("dialog.199.5.1446", labels)
+
+    def test_save_feedback(self):
+        labels = load_labels()
+        self.assertEqual([labels[f"string.{i}"] for i in (10, 293, 328)],
+                         ["确定", "任务已保存", "正在保存任务，请稍候…"])
+        old = {k: v for k, v in labels.items() if k not in {"string.10", "string.164", "string.293", "string.328"}}
+        slots, encoded = map_labels(labels, labels)
+        self.assertEqual(map_labels(old, old), (slots, {k: encoded[k] for k in old}))
 
     def test_keyboard_controls(self):
         labels = load_labels()

@@ -51,6 +51,14 @@ class UnitTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             review(base, expansion, {**labels, "names": {"A": "甲"}})
 
+    def test_special_icons(self):
+        from tools.runtime import cameo_rows, catalog as runtime_catalog
+        names = runtime_catalog()
+        self.assertEqual(names["UNIT/EMPULSESPECIAL"], "电磁脉冲")
+        self.assertEqual(names["UNIT/FIRESTORMSPECIAL"], "火风暴防御")
+        rows = [line for line in cameo_rows(names) if 'SPECIAL"' in line]
+        self.assertEqual(len(rows), 7)
+
     def test_preferred_names(self):
         names = json.loads((TRANSLATIONS / "units.zh-CN.json").read_text("utf8"))["names"]
         terms = json.loads((TRANSLATIONS / "terminology.zh-CN.json").read_text("utf8"))

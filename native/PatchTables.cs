@@ -66,7 +66,7 @@ static partial class Patch {
     }
 
     static void Units(string data, List<string> ids, Dictionary<string,string> names) {
-        var categories = new[]{"INFANTRYTYPES","VEHICLETYPES","AIRCRAFTTYPES","BUILDINGTYPES"};
+        var categories = new[]{"INFANTRYTYPES","VEHICLETYPES","AIRCRAFTTYPES","BUILDINGTYPES","SUPERWEAPONTYPES"};
         string section = "";
         foreach (var raw in data.Split('\n')) {
             string line = raw.Split(';')[0].Trim();
@@ -123,7 +123,7 @@ static partial class Patch {
             result.Add(map,rows.ToString());
             index++;
         }
-        if (total != 12977 || index != 57) throw new InvalidDataException("Sidebar routes: "+total);
+        if (total != 13319 || index != 57) throw new InvalidDataException("Sidebar routes: "+total);
         File.WriteAllBytes(Path.Combine(dest,"ts-names.tsv"),Raw.GetBytes(String.Concat(result.Values)));
     }
 }

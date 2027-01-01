@@ -263,7 +263,14 @@
     "AAOB": "黑暗方尖碑",
     "CORE": "CABAL 核心",
     "CROB": "CABAL 方尖碑",
-    "INORNGLAMP": "隐形橙色路灯"
+    "INORNGLAMP": "隐形橙色路灯",
+    "MULTISPECIAL": "多弹头导弹",
+    "EMPULSESPECIAL": "电磁脉冲",
+    "FIRESTORMSPECIAL": "火风暴防御",
+    "IONCANNONSPECIAL": "离子炮",
+    "HUNTSEEKSPECIAL": "猎杀者",
+    "CHEMICALSPECIAL": "化学导弹",
+    "DROPPODSPECIAL": "空降舱"
   },
   "firestorm": {
     "CA0016": "迪氏狗屋"

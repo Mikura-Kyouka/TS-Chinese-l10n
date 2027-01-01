@@ -23,7 +23,7 @@ Build a Simplified Chinese localization for Tiberian Sun and Firestorm. Keep the
 
 ## Fonts
 
-Keep TS_DIALOG_PAGES in disposable root previews only. The standard mounted page zdc0000 serves the 20 combo entries, 16 terrain labels and five rule and display labels. Keep multiplayer map names in English. Park the private title drafts until the maintainer resumes this work. Use the A–E checklist in PLAYTEST.md for grouped standard patch checks. Preserve map keys, ordering and player counts. Never treat color control 1290 as a plain native list. Run tools.dialog_pages against the supported game after page changes. Preserve the default atlas and check glyphs separately from native cache selection.
+Keep TS_DIALOG_PAGES in disposable root previews only. The standard mounted page zdc0000 serves the 20 combo entries, 16 terrain labels and nine rule, display and save labels. Keep multiplayer map names in English. Park the private title drafts until the maintainer resumes this work. Use the A–E checklist in PLAYTEST.md for grouped standard patch checks. Preserve map keys, ordering and player counts. Never treat color control 1290 as a plain native list. Run tools.dialog_pages against the supported game after page changes. Preserve the default atlas and check glyphs separately from native cache selection.
 
 Keep the native Fusion Pixel BDF for offline briefing layouts and Source Han Sans for menu images. Check NOD1A and FSNOD03 at native resolution after spacing changes.
 
@@ -39,7 +39,7 @@ Use open fonts with verified redistribution rights for menu images, glyph atlase
 
 - Keep the [multi-page briefing](DEVELOPMENT.md#multi-page-briefing) private. Use --transition only in a new disposable preview. Repeated GDI1A reveal and the accelerated transition to GDI2A passed at 1080p. Check live repaint separately before broadening support. Do not put raw GBK in the native byte stream.
 
-For direct mission tests use a disposable EA 2.03 copy. Test the separate TS-Missions.exe console with --check and keep TS-Chinese.exe windowless. Keep requests optional, single-use and limited to the 57 catalog entries. Verify mission playback, difficulty, restart, abort to the selector, ordinary launch and branch flags separately from synthetic checks. Skip startup movies only for explicit mission requests. Check config/mission-movies.json against EA PreMapSelect entries and preserve native Intro and Action clips. Never rewrite campaign tables to select a mission.
+For direct mission tests use a disposable EA 2.03 copy. Test the separate TS-Missions.exe console with --check and keep TS-Chinese.exe windowless. Keep requests optional, single-use and limited to the 57 catalog entries. Verify mission playback, difficulty, restart, abort to the selector, ordinary launch and branch flags separately from synthetic checks. Skip startup movies only for explicit mission requests. Check config/mission-movies.json against EA PreMapSelect entries and preserve native Intro and Action clips. Verify config/mission-stages.json against the EA MAPSEL lists before tagging. Use the first matching branch for direct base starts only. Never rewrite campaign tables to select a mission.
 
 ## Localization constraints
 

@@ -46,7 +46,7 @@ Campaign builds test 171 synthetic requests, including mismatched campaigns and 
 
 For selected missions only, check two mission-skip entries. The player at 0x563670 bypasses the logo from 0x4E07CC and the matching edition title from 0x57FEDA or 0x57FF3F. The call at 0x5DB31A plays the campaign opener before reading the selected map. After a successful load, return menu action 0 at the next top-level menu only. The game maps it to action 6 and shuts down via 0x4E2DEE. Verify cancel, restart, confirmed abort back to the console, and a fresh ordinary launch with the original movies and menus. The 1080p logs confirmed both startup skips and the quit action. Direct starts of GDI3B, GDI1A and GDI10B all showed the 2716-frame INTR0 video.
 
-Only during the first selected load, route that campaign call to the incoming PreMapSelect movie listed in config/mission-movies.json. Keys are predecessor maps, not targets. The 50 direct transitions cover shared branches. Preserve all four openers and let GDI9B, GDI9C and GDI9D play their own Action without the campaign opener. No progression counter or mission flags are rewritten. Verify_patch checks the source fields on EA 2.03. Check GDI_M03.VQA (581 frames) for GDI3B and GDI_M10A.VQA (1077 frames) for either GDI10 variant. Branch assignments still need live confirmation.
+Only during the first selected load, route that campaign call to the incoming PreMapSelect movie listed in config/mission-movies.json. Keys are predecessor maps, not targets. The 50 direct transitions cover shared branches. Preserve all four openers and let GDI9B, GDI9C and GDI9D play their own Action without the campaign opener. For direct base starts, config/mission-stages.json supplies the zero-based MAPSEL stage. After a successful matching load, initialize the scenario word at +0x1E48 and restart snapshot at 0x7A2ED0+0x40. The mission counter at +0x7F8 is separate. For repeated maps use the first listed route, leaving previous flags unset. The original failure was GDI11A returning to GDI2A. Both GDI28 and GDI29 lead to GDI30 (GDI12A). Verify a fresh GDI11A start and restart, not an old save. Firestorm keeps its own progression. Verify_patch checks the source fields on EA 2.03. Check GDI_M03.VQA (581 frames) for GDI3B and GDI_M10A.VQA (1077 frames) for either GDI10 variant. Branch assignments still need live confirmation.
 
 ## Windows patch build
 
@@ -57,8 +57,8 @@ To reproduce on Windows, use a clean checkout with the [graphics prerequisites](
 ```powershell
 py -3 -m unittest -v
 py -3 -m tools.dialogue_review
-py -3 -m tools.release v0.4.0-alpha
-py -3 -m tools.verify_patch GAME local/dist/TS-Chinese-v0.4.0-alpha.zip
+py -3 -m tools.release v0.5.0-alpha
+py -3 -m tools.verify_patch GAME local/dist/TS-Chinese-v0.5.0-alpha.zip
 ```
 
 Run the last command privately on ACP 936 with the ModDB baseline. It prepares a disposable copy twice with an empty PATH and compares localized outputs with the developer builders. Keep game data out of CI.
@@ -209,7 +209,7 @@ Run the [release checks](#windows-patch-build) on a clean tree. For standalone n
 
 ## Unit and building names
 
-Run `py -3 -m tools.units GAME` to compare the four type lists in the pinned archives and write a private bilingual review index to `local/units.json`. List numbers can repeat. Use object IDs as keys. The two base catalogs agree on 237 IDs. The Firestorm layer adds 28 and changes two existing names. ABAN02 has a spelling change with the same Chinese rendering. CA0016 has a separate translation in the firestorm object. JEEP has no Name field in either catalog.
+Run `py -3 -m tools.units GAME` to compare the five type lists including SuperWeaponTypes in the pinned archives and write a private bilingual review index to `local/units.json`. List numbers can repeat. Use object IDs as keys. The two base catalogs agree on 243 IDs. The Firestorm layer adds 29 and changes two existing names. ABAN02 has a spelling change with the same Chinese rendering. CA0016 has a separate translation in the firestorm object. JEEP has no Name field in either catalog.
 
 The missions object contains 59 different Name assignments across 28 maps relative to their base or Firestorm defaults. Apply translations/mission-units.zh-CN.json only for the matching map and object ID. For example, SLAV represents Hassan in NOD3A and a priest in FSGDI05. The scanner splits the pinned archives at each Digest section because overrides can precede Basic. Map IDs still rely on inferred catalog order. All 57 action lists matched the previous scan. These checks cover the catalog and GBK encoding only. Runtime precedence and rendering remain unverified.
 
@@ -261,9 +261,9 @@ The stress check packs 772 distinct Han characters into seven pairs and verifies
 
 ### Standard profile
 
-The ModDB EA 2.03 profile loads 486 labels plus two separate storm strings. The multiplayer file adds 199 control labels across 24 templates, eight colors and twelve terrain, time and size items. The terrain file adds 16 fixed labels to dialog 107. Four rule labels in dialog 199 and the timed confirmation in 217 share that page. The previous 481 encodings and 144 glyph assignments remain identical. The combo at 0x5F7843 inserts strings 856, 694, 696, 699, 857, 858, 695 and 859 into control 1290.
+The ModDB EA 2.03 profile loads 490 labels plus two separate storm strings. The multiplayer file adds 199 control labels across 24 templates, eight colors and twelve terrain, time and size items. The terrain file adds 16 fixed labels to dialog 107. Four rule labels in dialog 199 and the timed confirmation in 217 share that page. Strings 10, 164, 293 and 328 cover confirmation and save feedback. The previous 486 encodings and 144 glyph assignments remain identical. The combo at 0x5F7843 inserts strings 856, 694, 696, 699, 857, 858, 695 and 859 into control 1290.
 
-In the 1080p private preview the player nickname and terrain labels rendered correctly. Both states of the color combo interpreted every CP936 byte as an atlas slot, reproducing all eight incorrect strings. Keep CP936 at the DLL boundary. The mounted campaign driver switches the 41 matching strings to zdc0000 before measurement. Keep its tile set separate from dlgsys during patch assembly. TS_DIALOG_PAGES adds the separate zdf preview and logging only. The keyboard and campaign lists still use their original CP936 route.
+In the 1080p private preview the player nickname and terrain labels rendered correctly. Both states of the color combo interpreted every CP936 byte as an atlas slot, reproducing all eight incorrect strings. Keep CP936 at the DLL boundary. The mounted campaign driver switches the 45 matching strings to zdc0000 before measurement. Keep its tile set separate from dlgsys during patch assembly. TS_DIALOG_PAGES adds the separate zdf preview and logging only. The keyboard and campaign lists still use their original CP936 route.
 
 In the EA 2.03 private preview at 1920×1080 borderless, all eight rows kept their colors and the closed field showed 天蓝色 after selection. Random map controls showed 冻原, 下午 and 小型 for both dimensions. All four times rendered correctly. Next inspect map selection dialogs 112 and 205, the 16 terrain labels on the standard page, expanded environment and size lists and the abort prompt. Keep runtime placeholders such as Msg and Button 3 unchanged. Check the widths of the rule labels and the confirmation prompt in game. English multiplayer map names are intentional. The table below describes earlier capacity experiments.
 

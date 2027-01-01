@@ -24,6 +24,7 @@ def digest(path):
 def verify(game, archive):
     movie_preview.mission_movies(map_messages.campaign_maps(game))
     selectors = json.loads((ROOT / "config/campaign-prompts.json").read_text("utf8"))
+    movie_preview.mission_stages(selectors, game)
     if selectors != map_messages.index_maps(game):
         raise ValueError("Campaign prompt selectors differ")
     score_preview.verify(game)

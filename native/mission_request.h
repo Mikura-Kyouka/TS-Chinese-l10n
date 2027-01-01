@@ -12,6 +12,7 @@ struct Request {
     int level = 1;
     bool expansion = false;
     int index = -1;
+    int region = -1;
 
     bool parse(const char* value) {
         static const char* const names[] = {
@@ -21,6 +22,10 @@ struct Request {
 #include "mission_movies.inc"
         };
         static_assert(sizeof(names) == sizeof(clips));
+        static const int stages[] = {
+#include "mission_stages.inc"
+        };
+        static_assert(sizeof(names)/sizeof(names[0]) == sizeof(stages)/sizeof(stages[0]));
         if (value[0] < '0' || value[0] > '2' || value[1] != ':') return false;
         for (size_t i = 0; i < sizeof(names)/sizeof(names[0]); ++i) {
             auto name = names[i];
@@ -28,6 +33,7 @@ struct Request {
             level = value[0] - '0';
             map = name;
             transition = clips[i];
+            region = stages[i];
             expansion = name[0] == 'F';
             const bool nod = name[expansion ? 2 : 0] == 'N';
             first = expansion ? (nod ? "FSNOD01.MAP" : "FSGDI01.MAP")

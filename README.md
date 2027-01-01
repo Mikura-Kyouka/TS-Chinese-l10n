@@ -20,7 +20,7 @@ Requires 64-bit Windows, .NET Framework 4.8 and system code page 936 (Simplified
 
 **Experimental mission selection**  In a disposable copy, open **TS-Missions.exe**. Choose a campaign and a mission by number, or type a mission ID directly. Press Enter for normal difficulty and Enter again to launch. Type 0 to go back or Q to quit. Selected missions should skip the logo and title and play the selected mission’s story video. Some branches share a video. Confirming an abort should exit the game and return to the list.
 
-Alternatively, from SUN run `TS-Chinese.exe --mission GDI3B --difficulty normal`. Use a [mission ID](translations/mission-titles.zh-CN.json) with or without .MAP. Choose easy, normal (default) or hard. The request applies to one launch. In-game behavior is pending verification and previous branch choices are not reconstructed. A normal double-click keeps the original menu.
+Alternatively, from SUN run `TS-Chinese.exe --mission GDI3B --difficulty normal`. Use a [mission ID](translations/mission-titles.zh-CN.json) with or without .MAP. Choose easy, normal (default) or hard. The request applies to one launch. Direct starts do not reconstruct earlier mission flags. Repeated maps use the first listed route. Existing saves retain their original progress. A normal double-click keeps the original menu.
 
 ## In-game screenshots
 
@@ -54,7 +54,7 @@ Hover over a target in the base campaign to read its description. GDI region swi
 - **Campaigns and saves** — Drafts cover 57 map titles, 56 briefings and 126 objectives. Chinese briefings were checked in all four opening missions. Default save names received spot checks. Full save, reload and campaign progression tests remain open.
 - **Battlefield messages** — All 414 nonblank messages have drafts. Map triggers identify 246 of them. Messages triggered on unexpected maps may display incorrect characters. Ion storm warnings have separate translations.
 - **Battlefield speech captions (experimental)** — Another 29 drafts supply captions for 24 voice lines across seven maps. They appear near the bottom of the battlefield in Direct3D 9. Matches rely on scripts and speech descriptions. Listening and live timing checks are pending. The remaining 139 drafts are inactive.
-- **Sidebar icons** — Drafts cover 264 unit and building names plus 59 overrides across 28 maps. With icon text enabled, names appear on the icons and hovering still shows prices. Unmatched names and those that do not fit stay in English.
+- **Sidebar icons** — Drafts cover 264 unit and building names, seven support powers and 59 overrides across 28 maps. With icon text enabled, names appear on the icons and hovering still shows prices. Unmatched names and those that do not fit stay in English.
 - **Production and special weapons** — Five Chinese status labels await in-game checks, including Ready and On Hold. Queue counts retain their original formatting.
 - **Movie subtitles** — 1,177 draft cues cover 37 base-game clips and 20 Firestorm clips. Both GDI openings received spot checks. The Firestorm Nod council scene has revised timing. Five small video messages and exclusive fullscreen still need testing. The installation montage has offline subtitles only. The [paired English listening drafts and Chinese subtitles](translations/subtitles/) may contain transcription errors.
 
