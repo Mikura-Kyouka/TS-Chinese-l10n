@@ -44,7 +44,8 @@ def load_labels(profile=PROFILE):
 
 # Combo items are stored as CP936 but use a named bitmap page at draw time.
 COMBOS = (856, 694, 696, 699, 857, 858, 695, 859, *range(835, 847))
-NATIVE = {"string.166", "dialog.163.5.4294967295"} | {f"string.{i}" for i in (
+TERRAIN = tuple(json.loads((TRANSLATIONS / "terrain.zh-CN.json").read_text("utf8")))
+NATIVE = set(TERRAIN) | {"string.166", "dialog.163.5.4294967295"} | {f"string.{i}" for i in (
     *range(31, 47), *range(91, 127), *range(133, 137), 140, 141, *range(342, 382),
     *COMBOS, 997, 998)}
 

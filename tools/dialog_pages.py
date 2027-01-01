@@ -46,7 +46,7 @@ def sheets(archive, name, slots):
 def combo_page():
     base = skirmish.load_labels()
     _, encoded = skirmish.map_labels(base, base)
-    keys = [f"string.{i}" for i in skirmish.COMBOS]
+    keys = [f"string.{i}" for i in skirmish.COMBOS] + list(skirmish.TERRAIN)
     (slots, lines), = pages({k: base[k] for k in keys})
     seen = {v.encode("gbk") for k, v in encoded.items() if k not in keys}
     name = "zdc0000"

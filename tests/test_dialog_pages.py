@@ -2,7 +2,7 @@ import re
 import unittest
 
 from tools.dialog_pages import combo_page, pages
-from tools.skirmish import COMBOS, load_labels, windows_bytes
+from tools.skirmish import COMBOS, TERRAIN, load_labels, windows_bytes
 
 
 class DialogPageTests(unittest.TestCase):
@@ -11,11 +11,13 @@ class DialogPageTests(unittest.TestCase):
         decode = {v: c for c, v in slots.items()}
         labels = load_labels()
         self.assertEqual(len(COMBOS), 20)
-        for ident, row in zip(COMBOS, source.splitlines(), strict=True):
+        self.assertEqual(len(TERRAIN), 16)
+        keys = [f"string.{i}" for i in COMBOS] + list(TERRAIN)
+        for key, row in zip(keys, source.splitlines(), strict=True):
             self.assertIn(name + "i.pcx", row)
             raw, codes = [bytes(int(n, 8) for n in re.findall(r"\\([0-7]{3})", part))
                           for part in row.split('"')[7:10:2]]
-            expected = labels[f"string.{ident}"]
+            expected = labels[key]
             self.assertEqual(raw, windows_bytes(expected))
             self.assertEqual("".join(decode[b] for b in codes), expected)
             self.assertEqual(len(raw), 2*len(codes))

@@ -1,6 +1,6 @@
 # Developer handoff
 
-The [dialog page prototype](DEVELOPMENT.md#private-dialog-page-experiment) displayed the skirmish nickname and terrain labels. The color list exposed a separate bitmap path. The combo page passed all eight colored rows and the collapsed sky blue selection in the private preview. Random map defaults and the expanded time list also rendered correctly.
+The [dialog page prototype](DEVELOPMENT.md#private-dialog-page-experiment) displayed the skirmish nickname and terrain labels. The color list exposed a separate bitmap path. The combo page passed all eight colored rows and the collapsed sky blue selection in the private preview. Random map defaults and the expanded time list also rendered correctly. The 16 terrain labels now use the standard page with CP936 resource text. Check them again outside the private preview with the expanded environment and size lists.
 
 Prioritize remaining interface gaps over system speech. Check map selection buttons and the abort prompt alongside the next campaign test. See the [dialog audit](DEVELOPMENT.md#dialog-glyph-budget).
 

@@ -23,7 +23,7 @@ Build a Simplified Chinese localization for Tiberian Sun and Firestorm. Keep the
 
 ## Fonts
 
-Keep TS_DIALOG_PAGES in disposable root previews only. The standard mounted combo page uses zdc0000. Never treat color control 1290 as a plain native list. Run tools.dialog_pages against the supported game after page changes. Preserve the default atlas and check glyphs separately from native cache selection.
+Keep TS_DIALOG_PAGES in disposable root previews only. The standard mounted page zdc0000 serves the 20 combo entries and 16 terrain labels in dialog 107. Never treat color control 1290 as a plain native list. Run tools.dialog_pages against the supported game after page changes. Preserve the default atlas and check glyphs separately from native cache selection.
 
 Keep the native Fusion Pixel BDF for offline briefing layouts and Source Han Sans for menu images. Check NOD1A and FSNOD03 at native resolution after spacing changes.
 
