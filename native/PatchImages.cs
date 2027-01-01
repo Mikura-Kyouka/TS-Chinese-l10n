@@ -121,6 +121,16 @@ static partial class Patch {
             Buffer.BlockCopy(archive, (int)font.Attribute("start"), data, 0, length);
             foreach (var edit in font.Elements("write"))
                 Bytes(edit).CopyTo(data, (int)edit.Attribute("at"));
+            if ((string)font.Attribute("alignAscii") == "1") {
+                if (length != 14796 || BitConverter.ToUInt16(data, 12) != 785)
+                    throw new InvalidDataException("Unexpected GRAD6FNT metrics");
+                for (int i = 33; i < 127; ++i) {
+                    int pos = 785 + 2*i;
+                    if (data[pos] + data[pos+1] >= 12)
+                        throw new InvalidDataException("No spare row in GRAD6FNT");
+                    data[pos]++;
+                }
+            }
             blob.CopyTo(data, length);
             entries.Add((uint)font.Attribute("id"), data);
             Mix(Path.Combine(dest, length == 71960 ? "ecache99.mix" : "ecache98.mix"), entries);

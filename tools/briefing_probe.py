@@ -63,7 +63,8 @@ def write_frames(original, codes):
         frame = 3*(ord(slot)-33)
         for phase, color in enumerate((86, 40, 68)):
             header = 8 + 24*(frame+phase)
-            struct.pack_into("<4H4I", result, header, (20-width)//2, 4, width,
+            # Native capitals end on row 13. The CJK cell inks rows 1..11.
+            struct.pack_into("<4H4I", result, header, (20-width)//2, 2, width,
                              len(rows), 1, 0, 0, len(result))
             result.extend(color if pixel else 0 for row in rows for pixel in row)
     return result

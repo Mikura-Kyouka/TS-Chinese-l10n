@@ -14,6 +14,24 @@ SLOTS = tuple(n for n in range(128, 249) if n not in (133, 160, 176))
 BANK = len(SLOTS) * 144
 
 
+def prompt_ink(char):
+    rows = glyph(char)
+    if any(rows[0]):
+        raise ValueError(f"Cannot lift prompt glyph without clipping: {char}")
+    return b"".join(rows[1:] + rows[:1]).replace(b"\xff", b"\x01")
+
+
+def align_ascii(font):
+    # Preserve the original bitmap, width and descenders. GRAD6FNT has
+    # one free row below its deepest printable ASCII character.
+    heights = struct.unpack_from("<H", font, 12)[0]
+    for slot in range(33, 127):
+        pos = heights + 2*slot
+        if font[pos] + font[pos+1] >= 12:
+            raise ValueError("No spare row in GRAD6FNT")
+        font[pos] += 1
+
+
 def weather():
     labels = json.loads((TRANSLATIONS / "weather.zh-CN.json").read_text(encoding="utf8"))
     if set(labels) != {"string.685", "string.686"}:
@@ -71,6 +89,7 @@ def assemble(groups, texts, table, base):
     if len(chars) < len(SLOTS) or len(groups) != 57:
         raise ValueError("Incomplete campaign catalog")
     template = tutorial.font_preview(base, dict(zip(chars, SLOTS)))
+    align_ascii(template)
     if len(template) != 14796 + BANK or len(TAG) != 16:
         raise ValueError("Unexpected GRAD6FNT layout")
     offsets = {slot: i*144 for i, slot in enumerate(SLOTS)}
@@ -80,7 +99,7 @@ def assemble(groups, texts, table, base):
     # Global warnings can arrive before the first campaign bank is selected.
     initial = bytearray(BANK)
     for char, slot in reserved.items():
-        ink = b"".join(glyph(char)).replace(b"\xff", b"\x01")
+        ink = prompt_ink(char)
         if len(ink) != 144:
             raise ValueError(char)
         start = offsets[slot]
@@ -90,7 +109,7 @@ def assemble(groups, texts, table, base):
         for char, slot in codes[name].items():
             if char in reserved:
                 continue
-            ink = b"".join(glyph(char)).replace(b"\xff", b"\x01")
+            ink = prompt_ink(char)
             if len(ink) != 144:
                 raise ValueError(char)
             start = offsets[slot]
@@ -109,7 +128,7 @@ def assemble(groups, texts, table, base):
     font = bytes(template[:-BANK]) + initial + TAG + directory + pixels
     initial_frames = inspect_font(font[:14796+BANK], 0)
     for char, slot in reserved.items():
-        if initial_frames[slot] != (12, 0, 12, b"".join(glyph(char)).replace(b"\xff", b"\x01")):
+        if initial_frames[slot] != (12, 0, 12, prompt_ink(char)):
             raise ValueError("Missing initial warning glyph")
     actual = tutorial.messages(data)
     if actual != rows:
@@ -118,7 +137,7 @@ def assemble(groups, texts, table, base):
         name = key.rstrip(b"\0").decode().removesuffix(".MAP")
         frames = inspect_font(font[:14796]+pixels[index*BANK:(index+1)*BANK], 0)
         for char, slot in reserved.items():
-            if frames[slot] != (12, 0, 12, b"".join(glyph(char)).replace(b"\xff", b"\x01")):
+            if frames[slot] != (12, 0, 12, prompt_ink(char)):
                 raise ValueError(f"Incorrect weather glyph on {name}")
         for ident in groups[name]:
             raw = actual[str(ident).encode()]
@@ -126,7 +145,7 @@ def assemble(groups, texts, table, base):
                 if char.isascii():
                     if slot != ord(char):
                         raise ValueError(f"ASCII mismatch on {name}")
-                elif frames[slot] != (12, 0, 12, b"".join(glyph(char)).replace(b"\xff", b"\x01")):
+                elif frames[slot] != (12, 0, 12, prompt_ink(char)):
                     raise ValueError(f"Incorrect glyph on {name} for message {ident}")
     return data, font
 

@@ -27,6 +27,7 @@ def font(root, name, start, size, ranges, body):
     for pos, length in ranges:
         add(node, "write", body[pos:pos+length], at=pos)
     add(node, "append", body[size:])
+    return node
 
 
 def briefings(root, maps):
@@ -71,7 +72,9 @@ def prompts(root, groups):
     ranges = [(0, 2), (18, 2)]
     for slot in live.SLOTS:
         ranges.extend(((20+slot*2, 2), (530+slot, 1), (785+slot*2, 2)))
-    font(root, "GRAD6FNT.FNT", 26624, 14796, ranges, bank)
+    node = font(root, "GRAD6FNT.FNT", 26624, 14796, ranges, bank)
+    # ASCII offsets are relative to the player's font, absent in CI.
+    node.set("alignAscii", "1")
 
 
 def buttons(root):

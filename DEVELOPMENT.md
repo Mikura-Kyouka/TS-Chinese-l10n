@@ -94,6 +94,12 @@ After native/build.cmd, create a fresh ignored directory under local/ and copy d
 
 After preparing the movie texture preview toolchain, run `py -3 -m tools.movie_preview GAME --briefings --name campaigns-zh`. Launch Game.exe directly. The optional cnc-ddraw surface unlock callback selects the current map in the verified English 2.03 process. It updates only the reserved 50,976 bytes of glyph pixels in the generated tagged FULLFNT3 resource in the MIX cache. The original 71,960 bytes include the updated extension frame descriptors. ASCII remains intact. A 57-entry directory maps scenario names to 56 banks of 118 three-phase tiles. The game handles measurement, drawing and timing. The same build includes the shared tutorial table and a separate tagged GRAD6FNT resource.
 
+### Mixed-script alignment
+
+At 1920×1080 on the ModDB EA 2.03 borderless preview, the GDI1A screenshot showed native capitals ending two rows above the Chinese baseline. Set the extended FULLFNT3 top to 2 in all three phases. The original ASCII frames and 20-pixel line pitch stay intact. The NOD1A and FSNOD03 native frame checks cover all seven and fourteen rows respectively.
+
+In the FSNOD01 prompt, CABAL ink occupied rows 1–7 while Chinese occupied 1–11. Rotate only the empty first CJK row to the bottom, including both storm warnings. Increase printable ASCII top offsets by one in the campaign GRAD6FNT. The two ink centers now coincide at row 5. Preserve the 12-pixel cell, widths, pixel data and descenders. Apply the same relative offset on the player machine because the CI template lacks the original metrics. Verify with tools.verify_patch and compare mixed text plus English-only controls in game.
+
 ### Multi-page briefing
 
 Run `py -3 -m tools.briefing_pages GAME` for read-only checks. On EA 2.03 the text, slot assignment and three-phase glyphs for all 56 briefings match the current layout. A synthetic 12-row screen exercises 252 distinct characters across three pages. These checks do not run the game.
