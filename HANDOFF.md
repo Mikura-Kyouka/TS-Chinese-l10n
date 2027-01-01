@@ -14,6 +14,10 @@ Run [the multi-page briefing test](DEVELOPMENT.md#multi-page-briefing) separatel
 
 The 1080p GDI1A experiment selected both pages during reveal and the native capture showed the three paragraphs. Redraw remains unconfirmed. The maintainer confirmed [mixed-script alignment](DEVELOPMENT.md#mixed-script-alignment) in the normal FSNOD01 prompt and briefing at 1080p.
 
+## Battlefield prompt research
+
+The [offline audit](DEVELOPMENT.md#per-message-font-experiment) verified all 414 drafts with independent font pages. The player still translates 246. The game copies and requeues wrapped lines. Before any live changes, verify how to retain the ID across queue insertion, redraw and expiry. The simulated queue supplies that ID explicitly. Do not infer trigger assignments from matching numbers in unrelated actions.
+
 ## Next checks
 
 1. Use a fresh player ZIP on a disposable copy. Check normal progression, both language entries, shared settings, Chinese save isolation and reloading. Never use a quick-win copy for this check.

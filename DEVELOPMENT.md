@@ -189,6 +189,14 @@ Run `py -3 -m tools.tutorial GAME --bank` to rebuild all isolated pairs. The pri
 
 Firestorm accounts for 80 distinct IDs across 13 nonempty sets, with 105 glyphs in FSNOD03. Preserve the five separate power plant counts in messages 412–416. The catalog covers all 414 nonblank rows. ID 258 contains one space and ID 387 is empty. Keep both unchanged. The 168 drafts outside the action scan passed individual offline pixel font builds and readback. Their runtime use and automatic switching remain unverified. Preserve dialogue continuations across IDs, including 319–320 and 336–338.
 
+### Per-message font experiment
+
+Run `py -3 -m tools.prompt_pages GAME` for a read-only comparison with the campaign build. The ModDB EA 2.03 dispatch at 0x619134 indexes 105 actions starting at one. Only action 11 points directly to 0x619943. That handler reads the ID at +0x40, looks up the tutorial table at 0x7E2440 and calls the message queue at 0x572FE0. This establishes a path for 246 IDs across 57 maps. It does not prove the other 168 are unused. IDs 269 and 270 are absent. Preserve the blank values at 258 and 387.
+
+The experiment stores 774 prompt glyphs once and retains 11 storm glyphs in the template. Each line has an ID, encoded bytes and its own slot bindings. The largest of 414 lines needs 44 of 118 slots including storm reservations. Offline checks compare every glyph against the source masks and the 246 assigned encodings against the shipped layout. They also verify that unassigned English and blank rows remain unchanged. Adding a single unassigned draft to an existing map would exceed capacity in 173 of 9,576 hypothetical pairings. This is a capacity check, not trigger evidence.
+
+NOD7B message 39 and FSNOD05 message 292 encode different text with identical bytes under their respective map fonts. The queue scans 14 storage slots at 0x573331. It copies the line into a 162-byte buffer, stores the pointer at +0x30 at 0x57339A and recursively queues wrapped text at 0x57343B. Drawing reads +0x30 at 0x64D17E. The original text address alone cannot track the line. A Python model checked 6,433 possible two-part splits with buffer reuse. It supplies identity explicitly. Live identification, expiry and redraw still need verification. Never select a font by text bytes alone. The current player still uses map-specific banks.
+
 ## Campaign selector experiment
 
 Run `py -3 -m tools.campaigns GAME` on ACP 936. Keep local/campaigns private. Test BATTLE.INI, BATTLEFS.INI, Language.dll and ecache99.mix together in a disposable copy. Restore the English DLL and remove the three overrides afterward. The builder changes Description values in the supported battle lists and checks their CP936 readback. It uses the same dialog files as tools/skirmish.py.
