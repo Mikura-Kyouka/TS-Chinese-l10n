@@ -35,7 +35,7 @@ Use open fonts with verified redistribution rights for menu images, glyph atlase
 - Keep 2× scaling limited to full-screen movies. Leave menu geometry, child windows and mouse mapping unchanged. Repeat the [staging check](DEVELOPMENT.md#directdraw-staging-check) after compositor changes. Keep the seven guided test pages aligned and run Playtest.exe --check only in the private guided build.
 - Run [local checks](DEVELOPMENT.md#local-checks) for affected content. Never distribute game copies, test maps or generated probes. Confine --campaign-wins to fresh previews. Preserve normal progression and the Firestorm SkipMapSelect flags. Do not change real key bindings or delete saves.
 
-- Keep the [multi-page briefing](DEVELOPMENT.md#multi-page-briefing) private. Check both reveal and redraw against visible text before broadening support. Do not put raw GBK in the native byte stream.
+- Keep the [multi-page briefing](DEVELOPMENT.md#multi-page-briefing) private. Use --transition only in a new disposable preview. Check both reveal and redraw against visible text before broadening support. Simulated redraw does not establish live coverage. Do not put raw GBK in the native byte stream.
 
 ## Localization constraints
 

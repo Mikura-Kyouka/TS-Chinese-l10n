@@ -61,3 +61,20 @@ class ScorePreviewTests(unittest.TestCase):
                 score.quick_win(game, sun, campaigns=True)
             self.assertEqual(target.read_bytes(), b"B=1,13,0,8\r\nB=win\r\n")
             self.assertEqual(source.read_bytes(), data + b"[Digest]")
+
+    def test_transition_delay_only_changes_first_mission(self):
+        from tools.briefing_pages import settings
+        delay = settings()["victory_delay"]
+        self.assertGreater(delay, 8)
+        event = b"062EE710=3,19,0,1,19,0,3,11,0,1\r\n"
+        action = b"062EE710=1,1,0,0,0,0,0,0,A\r\n"
+        with tempfile.TemporaryDirectory() as tmp, patch.object(
+                score, "campaign_maps", return_value={"GDI1A": event + action}):
+            sun = Path(tmp)
+            for invalid in (0, -1, True, 601, "8"):
+                with self.assertRaises(ValueError):
+                    score.quick_win(None, sun, delay=invalid)
+            score.quick_win(None, sun, delay=delay)
+            self.assertEqual(list(sun.iterdir()), [sun / "GDI1A.MAP"])
+            self.assertEqual((sun / "GDI1A.MAP").read_bytes(),
+                             f"062EE710=1,13,0,{delay}\r\n".encode() + action)

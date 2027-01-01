@@ -7,12 +7,16 @@ static DWORD methods[5];
 static unsigned char slots[512], banks[512];
 static unsigned length;
 static bool reported[2][_countof(ink)];
+static bool missed;
 
 static Face* __stdcall pick(DWORD caller, unsigned reveal, unsigned repaint, unsigned code) {
     const bool current = caller == 0x56D0DD;
-    if (!current && caller != 0x56D324) return &fonts[0].face;
     const unsigned index = current ? reveal-1 : repaint;
-    if (index >= length || slots[index] != (code & 255)) return &fonts[0].face;
+    if ((!current && caller != 0x56D324) || index >= length || slots[index] != (code & 255)) {
+        if (!missed) record("wide-miss", caller, index, code & 255);
+        missed = true;
+        return &fonts[0].face;
+    }
     const unsigned bank = banks[index];
     if (!reported[current][bank]) {
         reported[current][bank] = true;
@@ -64,6 +68,8 @@ static void select(const char* text, Face*& face) {
         page.face.table = DWORD(methods);
     }
     methods[4] = DWORD(draw);
+    std::memset(reported, 0, sizeof(reported));
+    missed = false;
     length = i;
     std::memcpy(slots, text, i);
     std::memcpy(banks, next, i);

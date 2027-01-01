@@ -103,9 +103,13 @@ def verify(game):
           f"{len(plan.tables)} native pages")
 
 
+def settings():
+    return json.loads((CONFIG / "briefing-pages.json").read_text("utf8"))
+
+
 def preview_plan():
     texts = json.loads((TRANSLATIONS / "briefings.zh-CN.json").read_text("utf8"))
-    refs = json.loads((CONFIG / "briefing-pages.json").read_text("utf8"))
+    refs = settings()["paragraphs"]
     rows = probe.screen_lines([texts[name][0] for name in refs])
     plan = compile_rows([row.encode("gbk") for row in rows])
     if len(plan.tables) < 2 or len(plan.text) >= 512:
@@ -128,8 +132,8 @@ def write_include(path):
     path.write_text("\n".join(rows) + "\n};\n", encoding="ascii")
 
 
-def preview(game, source):
-    from tools import movie_preview, root_preview
+def preview(game, source, transition=False):
+    from tools import movie_preview, root_preview, score_preview
     driver = movie_preview.compile_driver(True, score_game=game, wide=True)
     sun = root_preview.prepare(source, driver=driver)
     folder = sun / "TS-Chinese"
@@ -144,6 +148,8 @@ def preview(game, source):
     if b"[" in data[start:end] or not data[start:end].startswith(b"1="):
         raise ValueError("Unexpected GDI1A section")
     path.write_bytes(data[:start] + body + data[end:])
+    if transition:
+        score_preview.quick_win(game, sun, delay=settings()["victory_delay"])
     print(f"GDI1A test: {sum(map(len, plan.tables))} glyphs, {len(rows)} rows")
 
 
@@ -151,7 +157,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("game", type=Path)
     parser.add_argument("--prepared", type=Path)
+    parser.add_argument("--transition", action="store_true")
     args = parser.parse_args()
+    if args.transition and not args.prepared:
+        parser.error("--transition requires --prepared")
     verify(args.game)
     if args.prepared:
-        preview(args.game, args.prepared)
+        preview(args.game, args.prepared, args.transition)

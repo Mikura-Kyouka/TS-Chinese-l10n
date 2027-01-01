@@ -36,8 +36,10 @@ def write_include(path):
     path.write_text("\n".join(rows) + "\n};\n", encoding="ascii")
 
 
-def quick_win(game, sun, *, campaigns=False):
+def quick_win(game, sun, *, campaigns=False, delay=8):
     """Change only the event condition in a disposable preview."""
+    if type(delay) is not int or not 1 <= delay <= 600:
+        raise ValueError("Invalid preview delay")
     rules = json.loads((CONFIG / "quick-win.json").read_text("utf8"))
     if campaigns:
         if (sun.resolve().parent.parent != root_preview.LOCAL or
@@ -62,7 +64,7 @@ def quick_win(game, sun, *, campaigns=False):
                 raise ValueError(f"Modified loose map {name}")
         elif target.exists():
             raise FileExistsError(target)
-        pending.append((target, loose, data.replace(event, f"{key}=1,13,0,8\r\n".encode())))
+        pending.append((target, loose, data.replace(event, f"{key}=1,13,0,{delay}\r\n".encode())))
     for target, loose, data in pending:
         if loose:
             temp = target.with_suffix(".quick")

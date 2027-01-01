@@ -63,11 +63,15 @@ static void select(char*& text, Face*& face) {
 
 using Create = void* (__thiscall*)(void*, char*, int, int, Face*, void*, int, int, int, int);
 static auto original = reinterpret_cast<Create>(0x56C6F0);
-static void* __fastcall create(void* self, void*, char* text, int x, int y, Face* face,
+static inline void* __fastcall create(void* self, void*, char* text, int x, int y, Face* face,
                                void* rect, int delay, int speed, int flags, int center) {
     if (DWORD(_ReturnAddress()) == 0x5543FC) select(text, face);
 #ifdef TS_WIDE_PREVIEW
-    if (DWORD(_ReturnAddress()) == 0x5C0627) wide::select(text, face);
+    if (DWORD(_ReturnAddress()) == 0x5C0627) {
+        Face* before = face;
+        wide::select(text, face);
+        if (face == before) record("wide-original", 0, 0, 0);
+    }
 #endif
     return original(self, text, x, y, face, rect, delay, speed, flags, center);
 }

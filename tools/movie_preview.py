@@ -50,6 +50,9 @@ def compile_driver(briefings=False, scale_preview=False, *, score_game=None, wid
     env = Path(vs) / "VC/Auxiliary/Build/vcvars32.bat"
     script = work / "compile-movie.cmd"
     script.write_text(f'@call "{env}" || exit /b 1\n' +
+                      ('@cl /nologo /std:c++17 /EHsc /W4 /WX /MT /O2 /I. '
+                       '..\\..\\native\\briefing_pages_check.cpp || exit /b 1\n'
+                       '@briefing_pages_check.exe || exit /b 1\n' if wide else '') +
                       ('@cl /DTS_CAMPAIGN /Isrc /nologo ' if briefings else '@cl /nologo ') +
                       ('/I. ' if briefings else '') +
                       ('/DTS_WIDE_PREVIEW ' if wide else '') +

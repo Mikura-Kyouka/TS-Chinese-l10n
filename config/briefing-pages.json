@@ -1,1 +1,4 @@
-["GDI1A", "GDI2A", "GDI3A"]
+{
+  "paragraphs": ["GDI1A", "GDI2A", "GDI3A"],
+  "victory_delay": 35
+}
