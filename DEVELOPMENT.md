@@ -233,6 +233,10 @@ Run `py -3 -m tools.missions GAME --titles` to build local/mission-titles/MISSIO
 
 ## Dialog glyph budget
 
+The ModDB EA 2.03 profile loads 453 labels plus two separate storm strings. The multiplayer file adds 199 control labels across 24 templates and eight colors. All previous 246 encodings and 144 glyph assignments remain identical. The combo at 0x5F7843 inserts strings 856, 694, 696, 699, 857, 858, 695 and 859 into control 1290. Use plain CP936 for those list items. The DLL readback does not verify live combo drawing or prove that every template is reachable.
+
+At the next 1920×1080 borderless check compare the closed color field and expanded list, especially blue versus sky blue. Inspect map selection dialogs 112 and 205, random map controls and the abort prompt. Keep runtime placeholders such as Msg and Button 3 unchanged. Remaining gaps include terrain settings, confirmation text in 217, network rules and map names. The table below describes earlier capacity experiments.
+
 The general catalog has 158 verified resource entries. These translations have passed write/read checks only. The 22 labels in translations/skirmish.zh-CN.json are a separate experiment. Counts below use distinct Unicode characters including punctuation, before padding. Each row includes dialog 180 and only the listed additions.
 
 | Additional dialogs | Labels including 180 | Slots required |

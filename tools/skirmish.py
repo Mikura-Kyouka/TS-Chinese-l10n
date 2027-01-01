@@ -44,7 +44,8 @@ def load_labels(profile=PROFILE):
 
 # List rows are decoded by the game as CP936, unlike bitmap controls.
 NATIVE = {"string.166", "dialog.163.5.4294967295"} | {f"string.{i}" for i in (
-    *range(31, 47), *range(91, 127), *range(133, 137), 140, 141, *range(342, 382), 997, 998)}
+    *range(31, 47), *range(91, 127), *range(133, 137), 140, 141, *range(342, 382),
+    694, 695, 696, 699, *range(856, 860), 997, 998)}
 
 
 def map_labels(labels, allowed=None):

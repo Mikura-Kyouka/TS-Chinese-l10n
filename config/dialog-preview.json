@@ -3,5 +3,6 @@
   "zh-CN.json": [148, "string.148", "string.149", "string.150", 181, 182, 183, 692, 693, "string.24", "string.166",
                  184, 214, 245, 3003, 126, 213, 216, "string.151", "string.152", "string.153",
                  "string.154", "string.155", "string.156", "string.157", "string.158", "string.159"],
-  "keyboard.zh-CN.json": ["all"]
+  "keyboard.zh-CN.json": ["all"],
+  "multiplayer.zh-CN.json": ["all"]
 }

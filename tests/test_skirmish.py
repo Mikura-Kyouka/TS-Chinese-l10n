@@ -1,4 +1,7 @@
+import json
 import unittest
+
+from tools.paths import TRANSLATIONS
 
 from tools.skirmish import BLANK, NATIVE, SLOTS, load_labels, map_labels, unpack, windows_bytes
 
@@ -38,7 +41,7 @@ class DialogTests(unittest.TestCase):
     def test_options_controls(self):
         labels = load_labels()
         slots, encoded = map_labels(labels, labels)
-        self.assertEqual(len(labels), 246)
+        self.assertEqual(len(labels), 453)
         self.assertEqual(len(slots) - 1, 144)
         self.assertEqual(len(set(slots.values())), len(slots))
         self.assertTrue(all(n >= 33 for n in slots.values()))
@@ -48,6 +51,23 @@ class DialogTests(unittest.TestCase):
         self.assertEqual(labels["dialog.214.5.65535"], "语音音量")
         for key, value in encoded.items():
             self.assertEqual(windows_bytes(value), value.encode("gbk"), key)
+
+    def test_multiplayer_reuses_existing_cells(self):
+        labels = load_labels()
+        extra = json.loads((TRANSLATIONS / "multiplayer.zh-CN.json").read_text("utf8"))
+        old = {k: v for k, v in labels.items() if k not in extra}
+        self.assertEqual(len(old), 246)
+        before, encoded = map_labels(old, old)
+        after, combined = map_labels(labels, labels)
+        self.assertEqual(before, after)
+        self.assertEqual(encoded, {k: combined[k] for k in old})
+        colors = [856, 694, 696, 699, 857, 858, 695, 859]
+        self.assertEqual([combined[f"string.{i}"] for i in colors],
+                         "金色 红色 蓝色 绿色 橙色 天蓝色 紫色 粉色".split())
+        self.assertEqual(labels["dialog.112.5.1411"], "随机地图")
+        self.assertEqual(labels["dialog.3002.0.1653"], labels["dialog.181.0.1653"])
+        self.assertNotIn("dialog.206.3.1455", labels)
+        self.assertNotIn("dialog.124.1.1456", labels)
 
     def test_keyboard_controls(self):
         labels = load_labels()

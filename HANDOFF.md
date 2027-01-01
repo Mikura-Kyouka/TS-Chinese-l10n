@@ -1,6 +1,8 @@
 # Developer handoff
 
-The first 24 experimental speech captions are selected independently of the historical review groups. Check NOD1A speech 201 first. Keep any remaining 139 draft IDs inactive pending evidence.
+Prioritize remaining interface gaps over system speech. Check the eight skirmish colors and map selection buttons alongside the next campaign test. See the [dialog audit](DEVELOPMENT.md#dialog-glyph-budget).
+
+Keep routine alerts without subtitles. The first 24 experimental campaign captions are selected independently of the historical review groups. Keep any remaining 139 draft IDs inactive pending evidence.
 
 Use tools.speech_review with a local XCC Mixer catalog to prioritize the 116 outstanding IDs. Check FSNOD08 speech 477 and resolve the competing claims for 528 before changing any candidate spans.
 

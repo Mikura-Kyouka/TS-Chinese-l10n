@@ -39,6 +39,8 @@ Use open fonts with verified redistribution rights for menu images, glyph atlase
 
 ## Localization constraints
 
+- Keep captions scoped to campaign dialogue and mission events. Do not add routine EVA, CABAL or repeating system alerts. Preserve the original 246 dialog encodings when extending multiplayer labels. Check color list 1290 and map selection in the next grouped test.
+
 - Run tools.speech_review offline for speech triage. Keep local XCC descriptions and generated reports private. Never activate captions from text similarity or detached scripts.
 
 - Keep tutorial references separate from speech indices. Both speech candidate files are offline only. Use --speech-probe only in private previews. Never infer audible timing from channel flags alone. Limit status masks to the two verified sidebar call sites. Check queue digits and special weapon states at the next live test.
