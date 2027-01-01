@@ -1,9 +1,25 @@
+import re
 import unittest
 
-from tools.dialog_pages import pages
+from tools.dialog_pages import combo_page, pages
+from tools.skirmish import COMBOS, load_labels, windows_bytes
 
 
 class DialogPageTests(unittest.TestCase):
+    def test_combo_bytes_and_glyphs(self):
+        name, slots, source = combo_page()
+        decode = {v: c for c, v in slots.items()}
+        labels = load_labels()
+        self.assertEqual(len(COMBOS), 20)
+        for ident, row in zip(COMBOS, source.splitlines(), strict=True):
+            self.assertIn(name + "i.pcx", row)
+            raw, codes = [bytes(int(n, 8) for n in re.findall(r"\\([0-7]{3})", part))
+                          for part in row.split('"')[7:10:2]]
+            expected = labels[f"string.{ident}"]
+            self.assertEqual(raw, windows_bytes(expected))
+            self.assertEqual("".join(decode[b] for b in codes), expected)
+            self.assertEqual(len(raw), 2*len(codes))
+
     def test_page_switches_only_between_labels(self):
         groups = list(pages({"a": "甲乙", "b": "乙\n甲", "c": "丙丁"}, limit=2))
         self.assertEqual(len(groups), 2)

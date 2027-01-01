@@ -42,10 +42,11 @@ def load_labels(profile=PROFILE):
     return labels
 
 
-# List rows are decoded by the game as CP936, unlike bitmap controls.
+# Combo items are stored as CP936 but use a named bitmap page at draw time.
+COMBOS = (856, 694, 696, 699, 857, 858, 695, 859, *range(835, 847))
 NATIVE = {"string.166", "dialog.163.5.4294967295"} | {f"string.{i}" for i in (
     *range(31, 47), *range(91, 127), *range(133, 137), 140, 141, *range(342, 382),
-    694, 695, 696, 699, *range(856, 860), 997, 998)}
+    *COMBOS, 997, 998)}
 
 
 def map_labels(labels, allowed=None):
@@ -216,6 +217,9 @@ def generate(game, *, out=ROOT/"local"/"skirmish", font=None, dialog_files=None)
         raise ValueError("Use the supported English game as input")
     labels = load_labels()
     slots, encoded = map_labels(labels, labels.keys())
+    from tools.dialog_pages import combo_page, sheets
+    stem, extra, _ = combo_page()
+    dialog_files = {**sheets(data, stem, extra), **(dialog_files or {})}
     files = {
         "DLGSYSA.PCX": make_sheet(data, 27965480, slots, True),
         "DLGSYSI.PCX": make_sheet(data, 27941112, slots, False),

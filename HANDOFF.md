@@ -1,8 +1,8 @@
 # Developer handoff
 
-The [dialog page prototype](DEVELOPMENT.md#private-dialog-page-experiment) passes the seven-page offline check. Verify the skirmish player label and terrain settings before extending the standard profile. Keep this experiment separate from released game resources.
+The [dialog page prototype](DEVELOPMENT.md#private-dialog-page-experiment) displayed the skirmish nickname and terrain labels. The color list exposed a separate bitmap path. The combo page passed all eight colored rows and the collapsed sky blue selection in the private preview. Random map defaults and the expanded time list also rendered correctly.
 
-Prioritize remaining interface gaps over system speech. Check the eight skirmish colors and map selection buttons alongside the next campaign test. See the [dialog audit](DEVELOPMENT.md#dialog-glyph-budget).
+Prioritize remaining interface gaps over system speech. Check map selection buttons and the abort prompt alongside the next campaign test. See the [dialog audit](DEVELOPMENT.md#dialog-glyph-budget).
 
 Keep routine alerts without subtitles. The first 24 experimental campaign captions are selected independently of the historical review groups. Keep any remaining 139 draft IDs inactive pending evidence.
 

@@ -1,4 +1,4 @@
-"""Build private named PCX font pages for the EA 2.03 dialog renderer."""
+"""Build the combo font page and optional private EA 2.03 dialog pages."""
 import argparse
 import hashlib
 import json
@@ -32,6 +32,33 @@ def pages(strings, limit=125):
 
 def literal(data):
     return '"' + "".join(f"\\{v:03o}" for v in data) + '"'
+
+
+def sheets(archive, name, slots):
+    files = {}
+    for suffix, offset, mono in (("a", 27965480, True), ("i", 27941112, False)):
+        filename = name + suffix + ".pcx"
+        files[filename] = skirmish.make_sheet(archive, offset, slots, mono)
+        skirmish.verify_sheet(files[filename], slots, filename, 254 if mono else 0)
+    return files
+
+
+def combo_page():
+    base = skirmish.load_labels()
+    _, encoded = skirmish.map_labels(base, base)
+    keys = [f"string.{i}" for i in skirmish.COMBOS]
+    (slots, lines), = pages({k: base[k] for k in keys})
+    seen = {v.encode("gbk") for k, v in encoded.items() if k not in keys}
+    name = "zdc0000"
+    rows = []
+    for key, data in lines.items():
+        raw = encoded[key].encode("gbk")
+        if raw in seen or not raw or b"\0" in raw:
+            raise ValueError("Ambiguous combo item " + key)
+        seen.add(raw)
+        rows.append('{"%s","%sa.pcx","%si.pcx",%s,%s},' %
+                    (name, name, name, literal(raw), literal(data)))
+    return name, slots, "\n".join(rows)
 
 
 def check_pool(archive):
@@ -72,10 +99,7 @@ def compile_pages(game):
     files, rows, seen = {}, [], set()
     for number, (slots, labels) in enumerate(pages(texts)):
         name = f"zdf{number:04d}"
-        for suffix, offset, mono in (("a", 27965480, True), ("i", 27941112, False)):
-            filename = name + suffix + ".pcx"
-            files[filename] = skirmish.make_sheet(archive, offset, slots, mono)
-            skirmish.verify_sheet(files[filename], slots, filename, 254 if mono else 0)
+        files.update(sheets(archive, name, slots))
         for key, data in labels.items():
             original = encoded.get(key, originals[key]).encode("gbk")
             if not original or original in seen or b"\0" in original:

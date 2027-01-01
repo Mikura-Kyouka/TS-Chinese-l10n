@@ -130,10 +130,14 @@ def compile_data():
     slots, encoded = skirmish.map_labels(labels, labels)
     for key, text in (encoded | live.weather()[1]).items():
         add(root, "label", text.encode("utf-16le"), key=key)
-    for char, slot in slots.items():
-        add(root, "tile", b"".join(glyph(char)) if char != " " else bytes(144), slot=slot)
-    for name, pos, bg in [("DLGSYSA.PCX", 27965480, 254), ("DLGSYSI.PCX", 27941112, 0)]:
-        add(root, "sheet", start=pos, bg=bg, id=menu.mix_id(name))
+    from tools.dialog_pages import combo_page
+    stem, extra, _ = combo_page()
+    for page, cells in (("dlgsys", slots), (stem, extra)):
+        for char, slot in cells.items():
+            add(root, "tile", b"".join(glyph(char)) if char != " " else bytes(144),
+                slot=slot, page=page)
+        for suffix, pos, bg in [("a", 27965480, 254), ("i", 27941112, 0)]:
+            add(root, "sheet", start=pos, bg=bg, id=menu.mix_id(page+suffix+".pcx"), page=page)
     briefings(root, groups)
     prompts(root, groups)
     buttons(root)

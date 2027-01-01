@@ -57,6 +57,8 @@ def compile_driver(briefings=False, scale_preview=False, *, score_game=None, wid
     mode = "Campaign" if briefings else "Movie"
     runtime = LOCAL / "runtime"
     if briefings:
+        from tools.dialog_pages import combo_page
+        (work / "combo_page.inc").write_text(combo_page()[2], "ascii")
         if dialog_source:
             (work / "dialog_pages.inc").write_text(dialog_source, "ascii")
         from tools.score_preview import write_include

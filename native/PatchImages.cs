@@ -62,6 +62,7 @@ static partial class Patch {
         byte bg = (byte)(int)sheet.Attribute("bg");
         var image = Decode(archive, ref pos, 640*160);
         foreach (var tile in plan.Elements("tile")) {
+            if ((string)tile.Attribute("page") != (string)sheet.Attribute("page")) continue;
             int n = (int)tile.Attribute("slot")+1;
             int offset = n/45*18*640 + n%45*14;
             var ink = Bytes(tile);

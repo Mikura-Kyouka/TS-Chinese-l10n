@@ -1,11 +1,14 @@
 #pragma once
 #include "detours/detours.h"
 
-// Private EA 2.03 preview. Let the game measure, wrap and tint the new page.
+// Let the game measure, wrap and tint the page, including colored combo items.
 namespace dialog_pages {
 struct Row { const char *font, *alpha, *ink, *original, *translated; };
 static constexpr Row rows[] = {
+#include "combo_page.inc"
+#ifdef TS_DIALOG_PAGES
 #include "dialog_pages.inc"
+#endif
 };
 using Draw = DWORD (__fastcall*)(DWORD, const char*, DWORD, const char*, DWORD, DWORD, DWORD);
 static Draw original = reinterpret_cast<Draw>(0x59e100);
@@ -26,11 +29,15 @@ static DWORD __fastcall draw(DWORD surface, const char* text, DWORD rect, const 
     if (text && font && !_stricmp(font, "dlgsys")) {
         for (const auto& row : rows) {
             if (std::strcmp(text, row.original)) continue;
+#ifdef TS_DIALOG_PAGES
             static unsigned logged = 0;
+#endif
             const bool ready = sheet(row.ink, 0) && sheet(row.alpha, 1);
-            if (logged < 20)
+#ifdef TS_DIALOG_PAGES
+            if (logged < 80)
                 record(ready ? "dialog-page" : "dialog-missing", logged++,
                        int(&row-rows), int(std::strlen(row.translated)));
+#endif
             if (ready)
                 return original(surface, row.translated, rect, row.font, color, style, spacing);
             break;

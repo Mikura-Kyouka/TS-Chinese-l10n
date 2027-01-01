@@ -23,7 +23,7 @@ Build a Simplified Chinese localization for Tiberian Sun and Firestorm. Keep the
 
 ## Fonts
 
-Keep TS_DIALOG_PAGES in disposable root previews only. Run tools.dialog_pages against the supported game after page changes. Preserve the default atlas and check glyphs separately from native cache selection.
+Keep TS_DIALOG_PAGES in disposable root previews only. The standard mounted combo page uses zdc0000. Never treat color control 1290 as a plain native list. Run tools.dialog_pages against the supported game after page changes. Preserve the default atlas and check glyphs separately from native cache selection.
 
 Keep the native Fusion Pixel BDF for offline briefing layouts and Source Han Sans for menu images. Check NOD1A and FSNOD03 at native resolution after spacing changes.
 
@@ -41,7 +41,7 @@ Use open fonts with verified redistribution rights for menu images, glyph atlase
 
 ## Localization constraints
 
-- Keep captions scoped to campaign dialogue and mission events. Do not add routine EVA, CABAL or repeating system alerts. Preserve the original 246 dialog encodings when extending multiplayer labels. Check color list 1290 and map selection in the next grouped test.
+- Keep captions scoped to campaign dialogue and mission events. Do not add routine EVA, CABAL or repeating system alerts. Preserve the original 246 dialog encodings when extending multiplayer labels. Control 1290 passed expanded and collapsed checks. Check map selection next. Capture the game window directly on the maintainer PC because Print Screen opens Snipping Tool.
 
 - Run tools.speech_review offline for speech triage. Keep local XCC descriptions and generated reports private. Never activate captions from text similarity or detached scripts.
 
