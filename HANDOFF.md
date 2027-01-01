@@ -2,7 +2,7 @@
 
 The [dialog page prototype](DEVELOPMENT.md#private-dialog-page-experiment) displayed the skirmish nickname and terrain labels. The color list exposed a separate bitmap path. The combo page passed all eight colored rows and the collapsed sky blue selection in the private preview. Random map defaults and the expanded time list also rendered correctly. The 16 terrain labels now use the standard page with CP936 resource text. Check them again outside the private preview with the expanded environment and size lists.
 
-Check dialogs 199 and 217 for clipped labels and automatic display restoration. The private dialog preview matches 39 English map descriptions at draw time. Verify actual list matches before enabling them in a player build.
+Check dialogs 199 and 217 for clipped labels and automatic display restoration. Use the [grouped checks](PLAYTEST.md) with the standard patch. The maintainer wants English multiplayer map names. Leave the 39 private title drafts inactive and skip map title experiments.
 
 Prioritize remaining interface gaps over system speech. Check map selection buttons and the abort prompt alongside the next campaign test. See the [dialog audit](DEVELOPMENT.md#dialog-glyph-budget).
 
