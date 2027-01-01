@@ -148,16 +148,34 @@ def windows_bytes(text):
     return buffer.raw[:size]
 
 
-def verify_output(out, labels, slots, font=None):
+def verify_sheet(data, slots, name, bg):
+    _, pixels, _ = unpack(data, 0)
+    for char, slot in slots.items():
+        row, col = divmod(slot+1, 45)
+        cell = (row*18)*WIDTH + col*14
+        actual = {j*14+i for j in range(18) for i in range(14)
+                  if pixels[cell+j*WIDTH+i] != bg}
+        glyph = [] if char == " " else pixel_glyph(char)
+        expected = {(j+2)*14+i for j, line in enumerate(glyph)
+                    for i, alpha in enumerate(line) if alpha}
+        if actual != expected or (char != " " and not actual):
+            raise ValueError(f"Unexpected glyph in {name}, slot {slot}")
+
+
+def verify_output(out, labels, slots, font=None, dialog_files=None):
     """Check the actual DLL and both images in the serialized MIX as a pair."""
     strings = catalog(dict(resources(out/"Language.dll")))
     archive = (out/"ecache99.mix").read_bytes()
     flags, count, size = struct.unpack_from("<IHI", archive)
     start = 10 + 12*count
-    if flags or count != (2 if font is None else 3) or size != len(archive)-start:
+    if flags or count != (2 if font is None else 3) + len(dialog_files or {}) or size != len(archive)-start:
         raise ValueError("Invalid atlas package")
     index = {key: (offset, length) for key, offset, length in
              struct.iter_unpack("<III", archive[10:start])}
+    for name, body in (dialog_files or {}).items():
+        offset, length = index[mix_id(name)]
+        if archive[start+offset:start+offset+length] != body:
+            raise ValueError(name)
     if font is not None:
         offset, length = index[mix_id("FULLFNT3.SHP")]
         if length != len(font) or archive[start+offset:start+offset+length] != font:
@@ -166,17 +184,7 @@ def verify_output(out, labels, slots, font=None):
         offset, length = index[mix_id(name)]
         if offset + length > size:
             raise ValueError(name)
-        _, pixels, _ = unpack(archive[start+offset:start+offset+length], 0)
-        for char, slot in slots.items():
-            row, col = divmod(slot+1, 45)
-            cell = (row*18)*WIDTH + col*14
-            actual = {j*14+i for j in range(18) for i in range(14)
-                      if pixels[cell+j*WIDTH+i] != bg}
-            glyph = [] if char == " " else pixel_glyph(char)
-            expected = {(j+2)*14+i for j, line in enumerate(glyph)
-                        for i, alpha in enumerate(line) if alpha}
-            if actual != expected or (char != " " and not actual):
-                raise ValueError(f"Unexpected glyph in {name}, slot {slot}")
+        verify_sheet(archive[start+offset:start+offset+length], slots, name, bg)
     reverse = {slot: char for char, slot in slots.items()}
     for key, label in labels.items():
         if key in NATIVE:
@@ -198,7 +206,7 @@ def keyboard_template(data):
     return data[:372] + field.pack(0, 0, 0x50004150, 29, 68, 127, 42, 1227, 65535, 131, 0, 0) + data[404:]
 
 
-def generate(game, *, out=ROOT/"local"/"skirmish", font=None):
+def generate(game, *, out=ROOT/"local"/"skirmish", font=None, dialog_files=None):
     if ctypes.windll.kernel32.GetACP() != 936:
         raise ValueError("The preview requires Windows ACP 936")
     source = game/"Language.dll"
@@ -214,6 +222,7 @@ def generate(game, *, out=ROOT/"local"/"skirmish", font=None):
     }
     if font is not None:
         files["FULLFNT3.SHP"] = font
+    files.update(dialog_files or {})
     package = pack_mix(files)
     if out.resolve() == game.resolve():
         raise ValueError("Use a separate input directory")
@@ -229,7 +238,7 @@ def generate(game, *, out=ROOT/"local"/"skirmish", font=None):
     blocks[5, 163] = keyboard_template(blocks[5, 163])
     build(source, blocks, encoded, out/"Language.dll")
     (out/"ecache99.mix").write_bytes(package)
-    verify_output(out, labels, slots, font)
+    verify_output(out, labels, slots, font, dialog_files)
     print(f"{len(labels)} labels, {len(slots)-1} glyphs in {out}")
 
 

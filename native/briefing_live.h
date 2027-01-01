@@ -1,4 +1,7 @@
 #pragma once
+#ifdef TS_DIALOG_PAGES
+#include "dialog_pages.h"
+#endif
 #ifdef TS_SPEECH_PROBE
 #include "speech_probe.h"
 #endif
@@ -92,6 +95,9 @@ extern "C" void ts_briefing_tick() noexcept {
         if (supportedGame && ts_files::mounted) {
             score_live::install();
             cameo_live::installStatus();
+#ifdef TS_DIALOG_PAGES
+            if (ts_files::rootLayout) dialog_pages::install();
+#endif
 #ifdef TS_SPEECH_PROBE
             if (ts_files::rootLayout) speech_probe::tick();
 #endif

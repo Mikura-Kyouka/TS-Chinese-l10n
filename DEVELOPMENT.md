@@ -233,6 +233,16 @@ Run `py -3 -m tools.missions GAME --titles` to build local/mission-titles/MISSIO
 
 ## Dialog glyph budget
 
+### Private dialog page experiment
+
+Run `py -3 -m tools.dialog_pages GAME` for offline checks. Append `--prepared PREPARED` with the same input as tools.root_preview to build a fresh disposable SUN. Run the runtime and native builds first. The ModDB EA 2.03 executable and archive are checked before page generation. No original lookup strings, generated tables or PCX files belong in Git. The normal driver does not define TS_DIALOG_PAGES.
+
+The byte renderer at 0x59E2E0 skips values through 0x20 and maps the unsigned byte plus one to a cell. The caller at 0x59E100 takes the font stem and text before width measurement at 0x59E14E. The private driver redirects exact dlgsys labels at this boundary, using the original routine for measurement, wrapping and drawing. Its cache lookup at 0x5FE100 and lazy load at 0x5FDCC0 use the original pair of palette modes. Missing sheets fall back to the original text. No page overwrites another. Each page holds 125 codes from 129 to 254 excluding 160. The codes bypass CP936 conversion only inside this draw. Lists and other fonts retain their previous paths.
+
+The stress check packs 772 distinct Han characters into seven pairs and verifies both masks and reserved cells. The live preview adds one pair for 22 labels including 58 new characters. At 1920×1080 borderless on ACP 936, inspect the player name in skirmish, random terrain labels and timed display confirmation. Check dialog-page-init, dialog-page and dialog-missing in movie-upload.log. The selector uses the whole incoming string, so identical text in unrelated contexts could also match. Verify scoping, cache reloads, clipping and multiline wrapping before considering release.
+
+### Standard profile
+
 The ModDB EA 2.03 profile loads 453 labels plus two separate storm strings. The multiplayer file adds 199 control labels across 24 templates and eight colors. All previous 246 encodings and 144 glyph assignments remain identical. The combo at 0x5F7843 inserts strings 856, 694, 696, 699, 857, 858, 695 and 859 into control 1290. Use plain CP936 for those list items. The DLL readback does not verify live combo drawing or prove that every template is reachable.
 
 At the next 1920×1080 borderless check compare the closed color field and expanded list, especially blue versus sky blue. Inspect map selection dialogs 112 and 205, random map controls and the abort prompt. Keep runtime placeholders such as Msg and Button 3 unchanged. Remaining gaps include terrain settings, confirmation text in 217, network rules and map names. The table below describes earlier capacity experiments.

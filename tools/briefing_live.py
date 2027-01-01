@@ -19,7 +19,7 @@ def header(original, tables):
     return probe.replace_frames(original, dict(zip(chars, probe.SLOTS)))[:len(original)]
 
 
-def build(game, out):
+def build(game, out, *, dialog_files=None):
     texts = json.loads((TRANSLATIONS / "briefings.zh-CN.json").read_text("utf8"))
     titles = json.loads((TRANSLATIONS / "mission-titles.zh-CN.json").read_text("utf8"))
     original = probe.source(game, 0)[1]
@@ -57,6 +57,6 @@ def build(game, out):
         start = index*BANK
         table = routing.pop(key.rstrip(b"\0").decode("ascii"))
         probe.verify_frames(base + pixels[start:start+BANK], codes[table])
-    skirmish.generate(game, out=out, font=font)
+    skirmish.generate(game, out=out, font=font, dialog_files=dialog_files)
     campaigns.write_tables(game, out)
     tutorial_live.build(game, out)

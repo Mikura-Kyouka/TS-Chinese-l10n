@@ -42,7 +42,9 @@ def sidebar_rows():
 
 
 def compile_driver(briefings=False, scale_preview=False, *, score_game=None, wide=False,
-                   speech_probe=False):
+                   speech_probe=False, dialog_source=None):
+    if dialog_source and (not briefings or score_game is None):
+        raise ValueError("Dialog pages require a private campaign preview")
     if speech_probe and (not briefings or score_game is None):
         raise ValueError("Speech tracing requires a private campaign preview")
     if wide and (not briefings or score_game is None):
@@ -55,6 +57,8 @@ def compile_driver(briefings=False, scale_preview=False, *, score_game=None, wid
     mode = "Campaign" if briefings else "Movie"
     runtime = LOCAL / "runtime"
     if briefings:
+        if dialog_source:
+            (work / "dialog_pages.inc").write_text(dialog_source, "ascii")
         from tools.score_preview import write_include
         from tools import map_hover
         write_include(work / "score.inc")
@@ -78,6 +82,7 @@ def compile_driver(briefings=False, scale_preview=False, *, score_game=None, wid
                       ('/I. ' if briefings else '') +
                       ('/DTS_WIDE_PREVIEW ' if wide else '') +
                       ('/DTS_SPEECH_PROBE ' if speech_probe else '') +
+                      ('/DTS_DIALOG_PAGES ' if dialog_source else '') +
                       ('/DTS_SCALE_PREVIEW ' if scale_preview else '') +
                       ' /c /std:c++17 /EHsc /W4 /WX /MT /O2 /I..\\runtime '
                       '..\\..\\native\\movie_upload.cpp || exit /b 1\n'
