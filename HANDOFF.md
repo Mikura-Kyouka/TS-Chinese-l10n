@@ -1,5 +1,7 @@
 # Developer handoff
 
+See the [trigger and status audit](DEVELOPMENT.md#campaign-trigger-and-sidebar-audit). Batch the five sidebar states with the next live check. Resolve FSGDI07 script audio before considering new captions.
+
 Read [repository rules](AGENTS.md) and [release checks](DEVELOPMENT.md#windows-patch-build). Work from the indexed driver revision. Do not include unrelated changes from the working tree.
 
 ## v0.4.0-alpha

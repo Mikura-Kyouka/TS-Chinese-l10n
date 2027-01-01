@@ -39,6 +39,8 @@ Use open fonts with verified redistribution rights for menu images, glyph atlase
 
 ## Localization constraints
 
+- Keep tutorial references separate from team scripts and speech indices in tools.prompt_trace. Limit status masks to the two verified sidebar call sites. Check queue digits and special weapon states at the next live test.
+
 - Use 火风暴, 弥赛亚 for Messiah, 救世主 for savior, 赛博格特种兵 for CYC2 and 升级中心 for GAPLUG in NOD10A and NOD12B. Keep protected terms intact across line breaks. Preserve blank JEEP and per-map name overrides. Keep 10px labels on the icons and retain SidebarCameoText and ToolTips.
 - Keep paired .en.json and .zh-CN.json tracks and JSON line breaks. Validate timing against local movies. Preserve the Nod finale chant and GDI finale callbacks. Use current cues.inc identifiers. Keep all recordings private.
 - Preserve native ASCII and the tagged private font bank. FSNOD03 uses all 118 extended slots and 14 rows. Preserve tutorial blanks 258 and 387, leave 168 unassigned prompts in English and keep storm resources 685 and 686 separate. Keep dialog 163 control 1227 as a native CP936 list. Keep dialog-extra-slots.json paired with dialog-preview.json and preserve the 22 skirmish labels. Use direct GBK for campaign titles and native string 166 for empty slots.

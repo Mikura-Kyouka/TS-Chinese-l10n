@@ -24,6 +24,23 @@ def driver_archive():
     return subprocess.check_output(["git", "archive", "--format=zip", revision], cwd=DRIVER)
 
 
+def sidebar_rows():
+    import json
+    from tools.paths import TRANSLATIONS
+    from tools.runtime import cameo_glyph
+    entries = json.loads((TRANSLATIONS / "sidebar-status.zh-CN.json").read_text("utf8"))
+    originals = {"6": "Ready", "7": "On Hold", "690": "Activated",
+                 "691": "Charging...", "817": "Release"}
+    if entries.keys() != originals.keys():
+        raise ValueError("Unexpected sidebar state IDs")
+    for key, english in originals.items():
+        rows = [b"".join(row) for row in zip(*(cameo_glyph(c) for c in entries[key]))]
+        if len(rows) != 10 or not 0 < len(rows[0]) <= (24 if key == "7" else 60):
+            raise ValueError(key)
+        bits = [sum(1 << i for i, v in enumerate(row) if v) for row in rows]
+        yield '{"%s",%d,{%s}},' % (english, len(rows[0]), ",".join(f"{v}ULL" for v in bits))
+
+
 def compile_driver(briefings=False, scale_preview=False, *, score_game=None, wide=False):
     if wide and (not briefings or score_game is None):
         raise ValueError("Requires a private campaign preview")
@@ -38,6 +55,7 @@ def compile_driver(briefings=False, scale_preview=False, *, score_game=None, wid
         from tools.score_preview import write_include
         from tools import map_hover
         write_include(work / "score.inc")
+        (work / "status.inc").write_text("\n".join(sidebar_rows()), "ascii")
         map_hover.write_include(score_game, work / "hover.inc")
         if wide:
             from tools import briefing_pages

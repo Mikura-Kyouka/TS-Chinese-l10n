@@ -1,5 +1,13 @@
 # Development and testing
 
+## Campaign trigger and sidebar audit
+
+Run `py -3 -m tools.prompt_trace GAME > local/trigger-trace.jsonl` from the repository root. On ModDB EA English 2.03 the 57 campaign maps contain 361 direct action 11 occurrences covering 246 tutorial IDs. The report also lists 432 action 21 and 83 action 32 occurrences and 102 paths from action 4 through a team to script command 24. These are static references, including potentially disabled triggers. Event tuples remain raw. Only action 11 populates the tutorial field.
+
+FSGDI07 has no direct tutorial action. Its two villages, mutants and mayor correspond by scene to drafts 343–346, 347–353, 354–358 and 359–365. The approach and reply scripts use command 24 with pairs 517/468, 518/483, 519/499 and 525/470. The replies test local variables 1–4 with event 13 values 15, 20, 20 and 30 respectively. Verify actual audio and timing before adding captions. Never trigger these drafts by matching numeric values.
+
+The mounted campaign driver intercepts the formatted draw at 0x474A50 only for sidebar calls returning to 0x5F5488 or 0x5F55D2 through the two fixed formatter frames. The outer return address lies 0x228 bytes above the inner one. The status masks use the same 10px font as names and leave Language.dll unchanged. Check Ready and On Hold with and without a queue count, then Activated, Charging... and Release on special weapons. Placement and colors await a live check at 1920×1080 borderless.
+
 Run modules from the repository root. Replace GAME with the quoted path to the supported English SUN folder. Keep original installations intact. See [current checks](HANDOFF.md), [building](#windows-patch-build) and [player testing](PLAYTEST.md).
 
 ## Game baseline

@@ -1,4 +1,5 @@
 #pragma once
+#include <intrin.h>
 #include "detours/detours.h"
 
 namespace cameo_live {
@@ -49,6 +50,60 @@ static void __fastcall label(const char* name, const Point* p, const Rect* clip,
     BYTE enabled = 0;
     if (sample(0x74a01c, enabled) && enabled == 1 && draw(name, p, clip, width)) return;
     original(name, p, clip, width);
+}
+
+// Both sidebar formatters pass the formatted string to the same native renderer.
+// Use their fixed frames only on the supported executable. Leave counts alone.
+using Render = Point* (__fastcall*)(Point*, const char*, DWORD, const Rect*, const Point*,
+                                    DWORD, DWORD, DWORD, DWORD);
+static Render render = reinterpret_cast<Render>(0x474a50);
+static Point* __fastcall status(Point* result, const char* text, DWORD surface, const Rect* clip,
+                               const Point* pos, DWORD palette, DWORD bg, DWORD style, DWORD flag) {
+    const DWORD caller = DWORD(_ReturnAddress());
+    DWORD outer, sidebar, table, fill;
+    // 0x208 bytes of locals, seven stack arguments and the inner return address.
+    if ((caller == 0x474ed3 || caller == 0x474df8) && (style == 0x142 || style == 0x42) &&
+        sample(DWORD(_AddressOfReturnAddress()) + 0x228, outer) &&
+        ((caller == 0x474ed3 && outer == 0x5f5488) || (caller == 0x474df8 && outer == 0x5f55d2)) &&
+        text && result && clip && pos && sample(0x74c5d0, sidebar) && sidebar == surface &&
+        sample(surface, table) && sample(table+0x14, fill) && fill >= 0x401000 && fill < 0x6ca000) {
+        struct State { const char* english; int width; unsigned long long rows[10]; };
+        static constexpr State states[] = {
+#include "status.inc"
+        };
+        for (const auto& state : states) {
+            if (std::strcmp(text, state.english)) continue;
+            const int x = pos->x - ((style & 0x100) ? state.width/2 : 0);
+            if (x < 0 || x+state.width+1 > clip->w || pos->y < 0 || pos->y+11 > clip->h) break;
+            using Fill = bool (__thiscall*)(void*, Rect*, unsigned);
+            const unsigned ink = !std::strcmp(text, "On Hold") ? 0xf800 : 0xffe0;
+            for (int shadow = 1; shadow >= 0; --shadow)
+                for (int y = 0; y < 10; ++y)
+                    for (int i = 0; i < state.width;) {
+                        if (!(state.rows[y] & (1ULL << i))) { ++i; continue; }
+                        int start = i++;
+                        while (i < state.width && (state.rows[y] & (1ULL << i))) ++i;
+                        Rect run{clip->x+x+start+shadow, clip->y+pos->y+y+shadow, i-start, 1};
+                        reinterpret_cast<Fill>(fill)(reinterpret_cast<void*>(surface), &run, shadow ? 0 : ink);
+                    }
+            *result = *pos;
+            return result;
+        }
+    }
+    return render(result, text, surface, clip, pos, palette, bg, style, flag);
+}
+
+static void installStatus() {
+    static bool attempted = false;
+    if (attempted) return;
+    attempted = true;
+    if (DetourTransactionBegin() != NO_ERROR) return;
+    if (DetourUpdateThread(GetCurrentThread()) != NO_ERROR ||
+        DetourAttach(reinterpret_cast<PVOID*>(&render), reinterpret_cast<PVOID>(status)) != NO_ERROR) {
+        DetourTransactionAbort();
+        return;
+    }
+    record("status-init", unsigned(DetourTransactionCommit()), 0, 0);
 }
 
 static void install() {
