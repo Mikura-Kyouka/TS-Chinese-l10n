@@ -10,6 +10,8 @@ from tools.install import GAME_HASH
 from tools.map_messages import campaign_maps
 from tools.paths import CONFIG, TRANSLATIONS
 
+TEAM_ACTIONS = (4, 7, 80)
+
 
 def speech_table(game):
     exe = (game / "Game.exe").read_bytes()
@@ -34,7 +36,7 @@ def speech_table(game):
 def speech(row, table):
     if row["action"] == 21:
         index = int(row["arg"])
-    elif row["action"] == 4 and row.get("command", "").startswith("24,"):
+    elif row["action"] in TEAM_ACTIONS and row.get("command", "").startswith("24,"):
         index = int(row["command"][3:])
     else:
         return {}
@@ -43,7 +45,7 @@ def speech(row, table):
     return dict(speech=index, audio=table[index])
 
 
-def trace(data):
+def sections_of(data):
     sections = {}
     current = {}
     for line in data.decode("latin1").splitlines():
@@ -53,6 +55,22 @@ def trace(data):
         elif "=" in line:
             key, value = line.split("=", 1)
             current[key.strip()] = value.strip()
+    return sections
+
+
+def detached_scripts(data):
+    sections = sections_of(data)
+    used = {record.get("Script") for record in sections.values()}
+    for key in sections.get("ScriptTypes", {}).values():
+        if key in used:
+            continue
+        for step, command in sections.get(key, {}).items():
+            if step.isdigit() and command.startswith("24,"):
+                yield dict(script_id=key, step=step, detached_speech=int(command[3:]))
+
+
+def trace(data):
+    sections = sections_of(data)
     for key, raw in sections["Actions"].items():
         trigger = sections.get("Triggers", {}).get(key, "").split(",")
         parts = raw.split(",")
@@ -66,7 +84,7 @@ def trace(data):
                 yield dict(row, tutorial=int(arg))
             elif action in (21, 32):
                 yield row
-            elif action == 4:
+            elif action in TEAM_ACTIONS:
                 team = sections.get(arg, {})
                 script = sections.get(team.get("Script"), {})
                 for step, command in script.items():
@@ -111,6 +129,8 @@ def campaign_trace(game):
     linked = []
     entries = []
     for name, data in campaign_maps(game).items():
+        for item in detached_scripts(data):
+            entries.append(dict(item, map=name))
         for row in trace(data):
             entry = dict(row, map=name, **speech(row, table))
             key = (name, row["trigger"], str(entry.get("speech")))

@@ -1,5 +1,7 @@
 # Developer handoff
 
+Use tools.speech_review with a local XCC Mixer catalog to prioritize the 116 outstanding IDs. Check FSNOD08 speech 477 and resolve the competing claims for 528 before changing any candidate spans.
+
 See the [trigger and status audit](DEVELOPMENT.md#campaign-trigger-and-sidebar-audit). Batch the five sidebar states with the next live check. Compare private probe observations with actual playback. Prioritize FSGDI07 speech 483 and check whether it names two Disruptors. The 52 draft matches have no listening confirmation.
 
 Read [repository rules](AGENTS.md) and [release checks](DEVELOPMENT.md#windows-patch-build). Work from the indexed driver revision. Do not include unrelated changes from the working tree.

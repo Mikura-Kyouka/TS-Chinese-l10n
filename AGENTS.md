@@ -39,6 +39,8 @@ Use open fonts with verified redistribution rights for menu images, glyph atlase
 
 ## Localization constraints
 
+- Run tools.speech_review offline for speech triage. Keep local XCC descriptions and generated reports private. Never activate captions from text similarity or detached scripts.
+
 - Keep tutorial references separate from speech indices. Both speech candidate files are offline only. Use --speech-probe only in private previews. Never infer audible timing from channel flags alone. Limit status masks to the two verified sidebar call sites. Check queue digits and special weapon states at the next live test.
 
 - Use 火风暴, 弥赛亚 for Messiah, 救世主 for savior, 赛博格特种兵 for CYC2 and 升级中心 for GAPLUG in NOD10A and NOD12B. Keep protected terms intact across line breaks. Preserve blank JEEP and per-map name overrides. Keep 10px labels on the icons and retain SidebarCameoText and ToolTips.
