@@ -1,5 +1,9 @@
 # Developer handoff
 
+## Single-player resource review
+
+Check the new [single-player messages](DEVELOPMENT.md#standard-profile) in a disposable campaign. Verify a new save, overwrite cancellation, loading and replay after defeat. Never delete a real save. The resource audit compares installed text and does not establish live rendering.
+
 ## v0.5.1-alpha
 
 The maintainer confirmed [battlefield hover names](DEVELOPMENT.md#battlefield-tooltip-preview) on FSGDI02 at 1080p. Direct-start victory played the next movie but returned to FSGDI01 after an error. The maintainer then confirmed successful entry into FSGDI03 from a fresh corrected direct start with accelerated victory. Check restart and Nod separately. Old saves retain their previous stage.

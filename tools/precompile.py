@@ -130,9 +130,8 @@ def compile_data():
     slots, encoded = skirmish.map_labels(labels, labels)
     for key, text in (encoded | live.weather()[1]).items():
         add(root, "label", text.encode("utf-16le"), key=key)
-    from tools.dialog_pages import combo_page
-    stem, extra, _ = combo_page()
-    for page, cells in (("dlgsys", slots), (stem, extra)):
+    from tools.dialog_pages import standard_pages
+    for page, cells, _ in [("dlgsys", slots, ""), *standard_pages()]:
         for char, slot in cells.items():
             add(root, "tile", b"".join(glyph(char)) if char != " " else bytes(144),
                 slot=slot, page=page)

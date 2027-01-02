@@ -3,7 +3,7 @@ import unittest
 
 from tools.paths import TRANSLATIONS
 
-from tools.skirmish import BLANK, NATIVE, PAGE_LABELS, RULES_DISPLAY, SLOTS, load_labels, map_labels, unpack, windows_bytes
+from tools.skirmish import BLANK, NATIVE, PAGE_LABELS, RULES_DISPLAY, SINGLE, SYSTEM, SLOTS, load_labels, map_labels, unpack, windows_bytes
 
 
 class DialogTests(unittest.TestCase):
@@ -41,7 +41,7 @@ class DialogTests(unittest.TestCase):
     def test_options_controls(self):
         labels = load_labels()
         slots, encoded = map_labels(labels, labels)
-        self.assertEqual(len(labels), 490)
+        self.assertEqual(len(labels), 527)
         self.assertEqual(len(slots) - 1, 144)
         self.assertEqual(len(set(slots.values())), len(slots))
         self.assertTrue(all(n >= 33 for n in slots.values()))
@@ -55,7 +55,7 @@ class DialogTests(unittest.TestCase):
     def test_multiplayer_reuses_existing_cells(self):
         labels = load_labels()
         extra = json.loads((TRANSLATIONS / "multiplayer.zh-CN.json").read_text("utf8"))
-        old = {k: v for k, v in labels.items() if k not in extra and k not in PAGE_LABELS}
+        old = {k: v for k, v in labels.items() if k not in extra and k not in PAGE_LABELS + SINGLE + SYSTEM}
         self.assertEqual(len(old), 246)
         before, encoded = map_labels(old, old)
         after, combined = map_labels(labels, labels)
@@ -71,7 +71,7 @@ class DialogTests(unittest.TestCase):
 
     def test_terrain_preserves_existing_labels(self):
         labels = load_labels()
-        previous = {k: v for k, v in labels.items() if k not in PAGE_LABELS}
+        previous = {k: v for k, v in labels.items() if k not in PAGE_LABELS + SINGLE + SYSTEM}
         self.assertEqual(len(previous), 465)
         slots, encoded = map_labels(labels, labels)
         self.assertEqual(map_labels(previous, previous),
@@ -80,13 +80,25 @@ class DialogTests(unittest.TestCase):
 
     def test_rules_and_display(self):
         labels = load_labels()
-        previous = {k: v for k, v in labels.items() if k not in RULES_DISPLAY}
+        previous = {k: v for k, v in labels.items() if k not in RULES_DISPLAY + SINGLE + SYSTEM}
         self.assertEqual(len(previous), 481)
         slots, encoded = map_labels(labels, labels)
         self.assertEqual(map_labels(previous, previous),
                          (slots, {k: encoded[k] for k in previous}))
         self.assertIn("超时", labels["dialog.217.2.1499"])
         self.assertNotIn("dialog.199.5.1446", labels)
+
+    def test_single_player_messages(self):
+        labels = load_labels()
+        old = {k: v for k, v in labels.items() if k not in SINGLE + SYSTEM}
+        self.assertEqual(len(old), 490)
+        slots, encoded = map_labels(labels, labels)
+        self.assertEqual(map_labels(old, old), (slots, {k: encoded[k] for k in old}))
+        self.assertNotIn("string.165", NATIVE)
+        self.assertEqual([labels[f"string.{n}"] for n in (11, 12, 15)], ["是", "否", "取消"])
+        self.assertIn("覆盖", labels["string.65"])
+        self.assertIn("重新开始", labels["string.264"])
+        self.assertTrue(set(SYSTEM) <= NATIVE)
 
     def test_save_feedback(self):
         labels = load_labels()

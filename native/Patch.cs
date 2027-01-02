@@ -31,7 +31,7 @@ static partial class Patch {
             var plan = XElement.Load(input);
             if ((string)plan.Attribute("format") != "1" || plan.Elements("mission").Count() != 57 ||
                 plan.Elements("brief").Count() != 56 || plan.Elements("prompt").Count() != 246 ||
-                plan.Elements("label").Count() != 492) throw new InvalidDataException("patch.dat");
+                plan.Elements("label").Count() != 529) throw new InvalidDataException("patch.dat");
             return plan;
         }
     }

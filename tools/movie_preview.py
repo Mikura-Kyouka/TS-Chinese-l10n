@@ -132,7 +132,7 @@ def compile_driver(briefings=False, scale_preview=False, *, score_game=None, wid
     mode = "Campaign" if briefings else "Movie"
     runtime = LOCAL / "runtime"
     if briefings:
-        from tools.dialog_pages import combo_page
+        from tools.dialog_pages import standard_pages
         ids = json.loads((CONFIG / "campaign-prompts.json").read_text("utf8"))
         if len(ids) != 57 or not all(re.fullmatch(r"(?:FS)?(?:GDI|NOD)[0-9]{1,2}[A-D]?", i) for i in ids):
             raise ValueError("Invalid campaign mission list")
@@ -141,7 +141,8 @@ def compile_driver(briefings=False, scale_preview=False, *, score_game=None, wid
         stages = mission_stages(ids)
         (work / "mission_stages.inc").write_text("".join(f"{stages[i]},\n" for i in ids), "ascii")
         (work / "mission_movies.inc").write_text("".join(f'"{movies[i]}",\n' for i in ids), "ascii")
-        (work / "combo_page.inc").write_text(combo_page()[2], "ascii")
+        (work / "combo_page.inc").write_text(
+            "\n".join(rows for _, _, rows in standard_pages()), "ascii")
         if dialog_source:
             (work / "dialog_pages.inc").write_text(dialog_source, "ascii")
         from tools.score_preview import write_include

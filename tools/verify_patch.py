@@ -11,6 +11,7 @@ from zipfile import ZipFile
 
 from tools import briefing_live, map_hover, map_messages, menu, movie_preview, runtime, score_preview, units
 from tools.paths import ROOT
+from tools.language_audit import compare
 
 
 def digest(path):
@@ -64,6 +65,7 @@ def verify(game, archive):
                       or path.name.lower() in {"sun.ini", "keyboard.ini"})
             if digest(path) != before or (shared and (target / path.name).exists()):
                 raise ValueError(path.name)
+        compare(game, target)
         reference = Path(tmp) / "reference"
         reference.mkdir()
         shutil.copyfile(ROOT / "local/expand99.mix", reference / "expand99.mix")

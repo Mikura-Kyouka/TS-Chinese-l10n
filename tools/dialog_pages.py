@@ -44,22 +44,27 @@ def sheets(archive, name, slots):
     return files
 
 
-def combo_page():
+def standard_pages():
     base = skirmish.load_labels()
     _, encoded = skirmish.map_labels(base, base)
-    keys = [f"string.{i}" for i in skirmish.COMBOS] + list(skirmish.PAGE_LABELS)
-    (slots, lines), = pages({k: base[k] for k in keys})
-    seen = {v.encode("gbk") for k, v in encoded.items() if k not in keys}
-    name = "zdc0000"
-    rows = []
-    for key, data in lines.items():
-        raw = encoded[key].encode("gbk")
-        if raw in seen or not raw or b"\0" in raw:
-            raise ValueError("Ambiguous combo item " + key)
-        seen.add(raw)
-        rows.append('{"%s","%sa.pcx","%si.pcx",%s,%s},' %
-                    (name, name, name, literal(raw), literal(data)))
-    return name, slots, "\n".join(rows)
+    combo = [f"string.{i}" for i in skirmish.COMBOS] + list(skirmish.PAGE_LABELS)
+    selected = set(combo) | set(skirmish.PROMPTS)
+    seen = {v.encode("gbk") for k, v in encoded.items() if k not in selected}
+    # Preserve all zdc0000 assignments, even when another glyph could fit.
+    number = 0
+    for keys in (combo, skirmish.PROMPTS):
+        for slots, lines in pages({key: base[key] for key in keys}):
+            name = f"zdc{number:04d}"
+            rows = []
+            for key, data in lines.items():
+                raw = encoded[key].encode("gbk")
+                if raw in seen or not raw or b"\0" in raw:
+                    raise ValueError("Ambiguous dialog page item " + key)
+                seen.add(raw)
+                rows.append('{"%s","%sa.pcx","%si.pcx",%s,%s},' %
+                            (name, name, name, literal(raw), literal(data)))
+            yield name, slots, "\n".join(rows)
+            number += 1
 
 
 def check_pool(archive):
@@ -114,6 +119,9 @@ def compile_pages(game):
     if hashlib.sha256(archive).hexdigest() != skirmish.ARCHIVE:
         raise ValueError("Unexpected game archive")
     check_pool(archive)
+    for page, slots, rows in standard_pages():
+        sheets(archive, page, slots)
+        print(f"{page}: {len(rows.splitlines())} labels, {len(slots)} glyphs")
     originals = catalog(dict(resources(game / "Language.dll")))
     base = skirmish.load_labels()
     main, encoded = skirmish.map_labels(base, base)

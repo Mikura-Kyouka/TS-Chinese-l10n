@@ -1,19 +1,26 @@
 import re
 import unittest
 
-from tools.dialog_pages import combo_page, map_titles, pages
-from tools.skirmish import COMBOS, PAGE_LABELS, TERRAIN, load_labels, windows_bytes
+from tools.dialog_pages import standard_pages, map_titles, pages
+from tools.skirmish import COMBOS, PAGE_LABELS, PROMPTS, TERRAIN, load_labels, windows_bytes
 
 
 class DialogPageTests(unittest.TestCase):
     def test_combo_bytes_and_glyphs(self):
-        name, slots, source = combo_page()
-        decode = {v: c for c, v in slots.items()}
-        labels = load_labels()
+        combo, prompts = standard_pages()
+        self.assertEqual((combo[0], len(combo[1])), ("zdc0000", 113))
+        self.assertEqual(prompts[0], "zdc0001")
         self.assertEqual(len(COMBOS), 20)
         self.assertEqual(len(TERRAIN), 16)
         keys = [f"string.{i}" for i in COMBOS] + list(PAGE_LABELS)
         self.assertEqual(len(keys), 45)
+        self.check_page(combo, keys)
+        self.check_page(prompts, PROMPTS)
+
+    def check_page(self, page, keys):
+        name, slots, source = page
+        decode = {v: c for c, v in slots.items()}
+        labels = load_labels()
         for key, row in zip(keys, source.splitlines(), strict=True):
             self.assertIn(name + "i.pcx", row)
             raw, codes = [bytes(int(n, 8) for n in re.findall(r"\\([0-7]{3})", part))

@@ -1,10 +1,12 @@
 {
   "skirmish.zh-CN.json": [180],
-  "zh-CN.json": [148, "string.148", "string.149", "string.150", 181, 182, 183, 692, 693, "string.24", "string.166",
+  "zh-CN.json": [148, "string.11", "string.12", "string.13", "string.14", "string.15", "string.148", "string.149", "string.150", 181, 182, 183, 692, 693, "string.24", "string.166",
                  184, 214, 245, 3003, 126, 213, 216, "string.151", "string.152", "string.153",
                  "string.154", "string.155", "string.156", "string.157", "string.158", "string.159"],
   "keyboard.zh-CN.json": ["all"],
   "multiplayer.zh-CN.json": ["all"],
   "terrain.zh-CN.json": [107],
-  "rules-display.zh-CN.json": ["all"]
+  "rules-display.zh-CN.json": ["all"],
+  "single-player.zh-CN.json": ["all"],
+  "system-errors.zh-CN.json": ["all"]
 }

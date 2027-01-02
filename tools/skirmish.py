@@ -47,7 +47,13 @@ COMBOS = (856, 694, 696, 699, 857, 858, 695, 859, *range(835, 847))
 TERRAIN = tuple(json.loads((TRANSLATIONS / "terrain.zh-CN.json").read_text("utf8")))
 RULES_DISPLAY = tuple(json.loads((TRANSLATIONS / "rules-display.zh-CN.json").read_text("utf8")))
 PAGE_LABELS = TERRAIN + RULES_DISPLAY
-NATIVE = set(PAGE_LABELS) | {"string.166", "dialog.163.5.4294967295"} | {f"string.{i}" for i in (
+SINGLE = tuple(f"string.{n}" for n in range(11, 16)) + tuple(
+    json.loads((TRANSLATIONS / "single-player.zh-CN.json").read_text("utf8")))
+SYSTEM = tuple(json.loads((TRANSLATIONS / "system-errors.zh-CN.json").read_text("utf8")))
+# The delete prompt is formatted with a second line containing the save name.
+# Encode its prefix directly in dlgsys so it never depends on a whole-text match.
+PROMPTS = tuple(k for k in SINGLE if k != "string.165")
+NATIVE = set(PAGE_LABELS + PROMPTS + SYSTEM) | {"string.166", "dialog.163.5.4294967295"} | {f"string.{i}" for i in (
     *range(31, 47), *range(91, 127), *range(133, 137), 140, 141, *range(342, 382),
     *COMBOS, 997, 998)}
 
@@ -220,9 +226,10 @@ def generate(game, *, out=ROOT/"local"/"skirmish", font=None, dialog_files=None)
         raise ValueError("Use the supported English game as input")
     labels = load_labels()
     slots, encoded = map_labels(labels, labels.keys())
-    from tools.dialog_pages import combo_page, sheets
-    stem, extra, _ = combo_page()
-    dialog_files = {**sheets(data, stem, extra), **(dialog_files or {})}
+    from tools.dialog_pages import standard_pages, sheets
+    dialog_files = dict(dialog_files or {})
+    for stem, extra, _ in standard_pages():
+        dialog_files.update(sheets(data, stem, extra))
     files = {
         "DLGSYSA.PCX": make_sheet(data, 27965480, slots, True),
         "DLGSYSI.PCX": make_sheet(data, 27941112, slots, False),
