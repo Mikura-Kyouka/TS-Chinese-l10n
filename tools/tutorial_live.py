@@ -1,6 +1,7 @@
 """Package action-11 messages with a single shared table and per-map FNT pixels."""
 import json
 import struct
+from functools import lru_cache
 
 from tools import tutorial
 from tools.inspect_fonts import inspect_font
@@ -14,11 +15,28 @@ SLOTS = tuple(n for n in range(128, 249) if n not in (133, 160, 176))
 BANK = len(SLOTS) * 144
 
 
+@lru_cache(maxsize=2048)
 def prompt_ink(char):
     rows = glyph(char)
     if any(rows[0]):
         raise ValueError(f"Cannot lift prompt glyph without clipping: {char}")
-    return b"".join(rows[1:] + rows[:1]).replace(b"\xff", b"\x01")
+    ink = b"".join(rows[1:] + rows[:1]).replace(b"\xff", b"\x01")
+    # GRAD6FNT uses 3 for the rim and 2 for the lower-right shadow.
+    # Expand only original strokes, never another edge or an adjacent cell.
+    pixels = bytearray(ink)
+    for i, stroke in enumerate(ink):
+        if not stroke:
+            continue
+        y, x = divmod(i, 12)
+        for row in range(max(0, y-1), min(12, y+2)):
+            for col in range(max(0, x-1), min(12, x+2)):
+                pos = row*12 + col
+                if not ink[pos]:
+                    if row >= y and col >= x:
+                        pixels[pos] = 2
+                    elif not pixels[pos]:
+                        pixels[pos] = 3
+    return bytes(pixels)
 
 
 def align_ascii(font):

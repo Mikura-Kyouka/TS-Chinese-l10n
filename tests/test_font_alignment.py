@@ -18,9 +18,17 @@ class AlignmentTests(unittest.TestCase):
     def test_prompt_moves_only_blank_row(self):
         for c in "目标神殿，。":
             before = b"".join(glyph(c)).replace(b"\xff", b"\x01")
-            after = tutorial_live.prompt_ink(c)
+            pixels = tutorial_live.prompt_ink(c)
+            after = bytes(p == 1 for p in pixels)
             self.assertEqual(before, bytes(12) + after[:-12])
             self.assertEqual(after[-12:], bytes(12))
+
+    def test_prompt_rim_stays_inside_cell(self):
+        pixels = tutorial_live.prompt_ink("部")
+        self.assertEqual(len(pixels), 144)
+        self.assertEqual(pixels[2:5], bytes((3, 1, 2)))
+        self.assertEqual(pixels[11*12:11*12+3], bytes((3, 2, 2)))
+        self.assertEqual(pixels[11*12+11], 0)
 
     def test_ascii_preserves_descenders_and_other_slots(self):
         font = bytearray(14796)
