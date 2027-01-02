@@ -4,7 +4,7 @@
 
 After v0.5.1-alpha, the mounted EA English 2.03 campaign build uses the final tooltip buffer from 0x647b90. Dynamic battlefield IDs 500–900 follow 0x47af20. Never inspect the underlying object to identify a hidden enemy. Translate the three generic strings (50–52) separately. Use exact map and name matches from ts-names.tsv for full 12px labels. Match the four Tiberium rules names case-insensitively in the final tooltip. The 1080p random-map capture shows TIBERIUM RIPARIUS by a blossom tree. This identifies the green mineral, not a unique tree object. Map-independent labels work even without a campaign filename. Unit overrides still require a recognized map.
 
-Translate the final unrevealed terrain label (130) at 0x47afcc. For dynamic ID 999 only, match the exact two-line power format (249 at 0x5abd73) and copy both signed numbers from the final buffer using the ASCII digit strip. Leave unknowns, nulls, fixed resources and sidebar IDs from 1000 on their original paths.
+Translate the final unrevealed terrain label (130) at 0x47afcc. For dynamic ID 999 only, match the exact two-line power format (249 at 0x5abd73) and copy both signed numbers from the final buffer using the ASCII digit strip. The two sidebar columns use IDs 1000–1511 at 0x5f6632. Type 0x1f returns the bare rules name at 0x5f4e89. Match only the seven exact support names ignoring case and reuse the full unit translations. Leave price formats, unknowns, nulls and fixed resources on their original paths.
 
 The low power message (255 at 0x4bcdf7) enters the native message queue. Its four glyphs follow the storm warnings in weather.zh-CN.json. NOD3A uses all 118 prompt slots. Run tools.prompt_pages after changing these reservations.
 

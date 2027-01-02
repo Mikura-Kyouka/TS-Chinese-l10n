@@ -98,6 +98,15 @@ static void checkTooltips() {
     assert(!label.render("UNKNOWN", 500, "Barracks"));
     assert(!label.render("GDI1A", 500, std::string(256, 'X').c_str()));
     assert(!label.render("GDI1A", 1000, "Barracks"));
+    assert(label.render("SKIRMISH", 1256, "HUNTER SEEKER"));
+    assert(label.w == 36 && label.h == 12);
+    assert(label.render("FSGDI02", 1000, "Firestorm Defense"));
+    assert(!label.render("GDI1A", 1512, "Hunter Seeker"));
+    assert(!label.render("GDI1A", 1000, "Hunter Seeker ($500)"));
+    assert(!label.render("GDI1A", 1000, "Ion Cannon Uplink"));
+    assert(!label.render("GDI1A", 1256, "$500"));
+    assert(!label.render("GDI1A", 1256, "2"));
+    assert(!label.render(nullptr, 1000, "Ion Cannon"));
     assert(!label.render("GDI1A", 500, ""));
     assert(!label.render("GDI1A", 500, "Unknown"));
     assert(!label.render("GDI1A", 500, "$300"));
@@ -132,6 +141,14 @@ static void checkTooltips() {
         assert(ts_render(row.map, row.unit, ~0u, direct.data(), w*h, &w, &h));
         assert(ts_render(row.map, key.c_str(), ~0u, tip.data(), w*h, &x, &y));
         assert(x == w && y == h && tip == direct && painted == direct);
+        // The game shares the Drop Pod name between DPOD and DROPPODSPECIAL.
+        if (std::strstr(row.unit, "SPECIAL") || !std::strcmp(row.unit, "UNIT/DPOD")) {
+            for (unsigned id : {1000u, 1256u}) {
+                assert(label.render(row.map, id, row.name));
+                assert(label.w == w && label.h == h);
+                assert(std::equal(direct.begin(), direct.end(), label.pixels));
+            }
+        }
     }
     assert(!ts_render("GDI1A", "TIP/D's Dog House", ~0u, nullptr, 0, &w, &h));
     assert(!ts_render("GDI1A", "TIP/Light Inf", ~0u, nullptr, 0, &w, &h));

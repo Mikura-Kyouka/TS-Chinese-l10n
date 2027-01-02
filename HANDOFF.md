@@ -2,7 +2,7 @@
 
 ## Random maps
 
-Pending at 1080p on EA English 2.03. The progress dialog passed. Recheck base template 101, the largest width and height after closing both lists, the Mutated environment and sidebar names on a generated map. Hover green and blue ore on a generated map, then check a campaign refinery separately.
+The maintainer reported no remaining issues with random-map setup and cameo names at 1080p on EA English 2.03. The Nod Hunter Seeker tooltip still showed English. Check the new support tooltip route when available, together with ordinary prices and clearing near the bottom of the sidebar.
 
 ## Setup prompts
 

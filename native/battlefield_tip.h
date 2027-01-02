@@ -21,6 +21,11 @@ inline Target locate(Rect& box, bool right, int edge, bool sidebarActive) {
     return sidebarActive && box.x + box.w < edge ? Target::sidebar : Target::none;
 }
 
+// EA 2.03 uses two sidebar columns, with the visible row in the low byte.
+inline bool sidebar(unsigned id) {
+    return id >= 1000 && id < 1000 + 2*256;
+}
+
 struct Label {
     unsigned w = 0, h = 0;
     unsigned char pixels[128 * 32];
@@ -70,6 +75,26 @@ struct Label {
         if (!text || !*text || strnlen(text, 256) == 256)
             return false;
         if (id == 999) return power(text);
+        if (sidebar(id)) {
+            // Type 0x1f returns a bare rules name at 0x5f4e89. Never consume
+            // a price, a partially matching name or an unrelated sidebar label.
+            if (!map) return false;
+            static constexpr struct { const char* name; const char* key; } powers[] = {
+                {"Hunter Seeker", "UNIT/HUNTSEEKSPECIAL"},
+                {"E.M. Pulse", "UNIT/EMPULSESPECIAL"},
+                {"Firestorm Defense", "UNIT/FIRESTORMSPECIAL"},
+                {"Ion Cannon", "UNIT/IONCANNONSPECIAL"},
+                {"Multi-Missile", "UNIT/MULTISPECIAL"},
+                {"Chemical Missile", "UNIT/CHEMICALSPECIAL"},
+                {"Drop Pod", "UNIT/DROPPODSPECIAL"},
+            };
+            for (const auto& item : powers) {
+                if (_stricmp(text, item.name)) continue;
+                return ts_render(map, item.key, ~0u, pixels, sizeof(pixels), &w, &h)
+                    && h == 12 && w && w <= 256;
+            }
+            return false;
+        }
         if (id < 500 || id > 900) return false;
         // Use the final string after the game's visibility and alliance checks.
         // A generic enemy description must never resolve to a specific unit.

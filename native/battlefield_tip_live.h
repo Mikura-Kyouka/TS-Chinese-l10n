@@ -13,7 +13,7 @@ static bool resolve(void* manager, Tip* tip, Label& label) {
     DWORD current, id, resource, scenario;
     char map[16]{};
     if (!tip || !sample(DWORD(manager)+0x14, current) || !current ||
-        !sample(current, id) || (id != 999 && (id < 500 || id > 900)) ||
+        !sample(current, id) || (id != 999 && !sidebar(id) && (id < 500 || id > 900)) ||
         !sample(current+0x14, resource) || resource) return false;
     if (!sample(0x7e2438, scenario) || !scenario || scenario > 0x7ffff000 ||
         !sample(scenario+0x800, map)) return label.render(nullptr, id, tip->text);
