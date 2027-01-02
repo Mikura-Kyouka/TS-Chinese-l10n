@@ -2,7 +2,7 @@
 
 ## v0.5.1-alpha
 
-The maintainer confirmed [battlefield hover names](DEVELOPMENT.md#battlefield-tooltip-preview) on FSGDI02 at 1080p. Direct-start victory played the next movie but returned to FSGDI01 after an error. Retest FSGDI02 from a fresh direct start with the corrected stage. Expect the FSGDI03 briefing and battlefield without a selection screen. Do not use an old save.
+The maintainer confirmed [battlefield hover names](DEVELOPMENT.md#battlefield-tooltip-preview) on FSGDI02 at 1080p. Direct-start victory played the next movie but returned to FSGDI01 after an error. The maintainer then confirmed successful entry into FSGDI03 from a fresh corrected direct start with accelerated victory. Check restart and Nod separately. Old saves retain their previous stage.
 
 The maintainer approved the [right-drag timing preview](DEVELOPMENT.md#right-drag-timing-study). Batch the remaining packaged checks with the next playtest. Leave maxgameticks unchanged.
 
