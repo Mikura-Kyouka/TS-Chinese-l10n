@@ -8,32 +8,57 @@ from tempfile import TemporaryDirectory
 from tools import briefing_live, intermission, map_hover, movie_preview, root_preview
 from tools.briefing_probe import mapping, verify_frames, write_frames
 from tools.map_messages import campaign_maps
-from tools.paths import CONFIG
+from tools.paths import CONFIG, TRANSLATIONS
 
 # Return addresses after the eight resource calls in the single-player score screen.
 CALLERS = {17: 0x5E4A36, 18: 0x5E37DC, 19: 0x5E3CF9, 20: 0x5E3A39,
            21: 0x5E3F9F, 22: 0x5E4568, 23: 0x5E4095, 263: 0x5E420A}
+MULTI = {17: (0x568670,), 903: (0x568C06, 0x568C1F), 2: (0x568DAB,),
+         70: (0x568F2F,), 71: (0x569154,), 74: (0x569382,), 72: (0x5695AB,), 73: (0x5697D7,)}
 PREFIX = 71960
 
 
-def payload():
-    lines = intermission.pages()["score"]
-    codes = mapping(lines)
+def multi_lines():
+    path = TRANSLATIONS / "skirmish-score.zh-CN.json"
+    labels = json.loads(path.read_text("utf8"))
+    if set(labels) != {f"string.{i}" for i in MULTI if i != 17}:
+        raise ValueError("Unexpected skirmish score keys")
+    lines = {17: intermission.pages()["score"][0]}
+    for i in MULTI:
+        if i == 17:
+            continue
+        line = labels[f"string.{i}"]
+        fmt = {2: "%02d:%02d:%02d", 903: "%d"}.get(i, "")
+        if not line or len(line) >= 32 or fmt not in line or "%" in line.replace(fmt, "", 1):
+            raise ValueError(f"Invalid skirmish score label {i}")
+        lines[i] = line
+    return lines
+
+
+def payload(lines=None):
+    if lines is None:
+        lines = dict(zip(intermission.SCORE, intermission.pages()["score"], strict=True))
+    codes = mapping(lines.values())
     labels = {key: line.translate(str.maketrans(codes)).encode("latin1")
-              for key, line in zip(intermission.SCORE, lines, strict=True)}
+              for key, line in lines.items()}
     font = write_frames(bytes(PREFIX), codes)
     verify_frames(font, codes)
     return labels, bytes(font[PREFIX:])
 
 
 def write_include(path):
-    labels, pixels = payload()
-    rows = ["static Label labels[] = {"]
-    for key, value in labels.items():
-        rows.append("    {0x%X, %d, {%s, 0}}," % (CALLERS[key], key, ",".join(map(str, value))))
-    rows.append("};\nstatic constexpr unsigned char pixels[] = {")
-    rows.extend("    " + ",".join(map(str, pixels[i:i+32])) + "," for i in range(0, len(pixels), 32))
-    path.write_text("\n".join(rows) + "\n};\n", encoding="ascii")
+    rows = []
+    for name, lines, calls in (("campaign", None, {k: (v,) for k, v in CALLERS.items()}),
+                               ("multi", multi_lines(), MULTI)):
+        labels, pixels = payload(lines)
+        rows.append(f"namespace {name} {{\nstatic Label labels[] = {{")
+        for key, value in labels.items():
+            for caller in calls[key]:
+                rows.append("    {0x%X, %d, {%s, 0}}," % (caller, key, ",".join(map(str, value))))
+        rows.append("};\nstatic constexpr unsigned char pixels[] = {")
+        rows.extend("    " + ",".join(map(str, pixels[i:i+32])) + "," for i in range(0, len(pixels), 32))
+        rows.append("};\n}")
+    path.write_text("\n".join(rows) + "\n", encoding="ascii")
 
 
 def quick_win(game, sun, *, campaigns=False, delay=8):
@@ -86,12 +111,24 @@ def verify(game):
         raise ValueError("Unexpected score font call")
     if exe[0x1543F7:0x1543FC] != struct.pack("<Bi", 0xE8, 0x56C6F0-0x5543FC):
         raise ValueError("Unexpected map hover call")
+    for key, sites in MULTI.items():
+        for end in sites:
+            pos = end - 0x400000
+            if (exe[pos-5:pos] != struct.pack("<Bi", 0xE8, 0x472350-end) or
+                    struct.pack("<BI", 0xB9, key) not in exe[pos-24:pos-5]):
+                raise ValueError(f"Unexpected skirmish score call for {key}")
+    if (exe[0x1685A9:0x1685AE] != struct.pack("<Bi", 0xE8, 0x571E50-0x5685AE) or
+            exe[0x171E77:0x171E7C] != struct.pack("<BI", 0x68, 0x705990) or
+            exe[0x305990:0x30599D] != b"FULLFNT3.SHP\0"):
+        raise ValueError("Unexpected skirmish score font")
     original = intermission.check_assets(game)
     lines = intermission.pages()["score"]
     codes = mapping(lines)
     labels, pixels = payload()
     base = briefing_live.header(original, [mapping(group) for group in intermission.pages().values()])
     verify_frames(base + pixels, codes)
+    multi = multi_lines()
+    verify_frames(base + payload(multi)[1], mapping(multi.values()))
     print(f"Verified {len(labels)} score labels, {len(codes)} glyphs and {len(pixels)} bytes")
 
 

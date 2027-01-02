@@ -8,6 +8,12 @@ The low power message (255 at 0x4bcdf7) enters the native message queue. Its fou
 
 The preview passes a blank local copy with minimum dimensions to 0x44e3b0 and uses 0x44e5b0 for the native box. Match the native tactical or sidebar surface and subtract its horizontal origin only for the ink. The x86 surface check compares rendered runs against the catalog. Run tools.runtime GAME then native/build.cmd for all 13,319 mapped names, including sidebar entries. The CI fixture only has two names. The maintainer confirmed hover names in the FSGDI02 preview at 1080p borderless with ToolTips enabled. Verify placement, green ink, long names, enemy visibility, clearing, map overrides and sidebar prices separately. The bounded tip-layout and tip-ink records in movie-upload.log only indicate code execution.
 
+## Skirmish results
+
+EA 2.03 MultiScore creates a FULLFNT3 face at 0x5685a9. The return address limits the separate skirmish bank to this constructor call. Leave owned or untagged fonts unchanged. Nine lookup sites cover the continue prompt, two game-number branches, time and five column titles. The same screen can appear in multiplayer. Do not translate player names. Run tools.verify_patch and check the resulting screen separately after a skirmish. Verify numbers and repeated matches as well as the campaign score.
+
+The rules catalog already translates all seven Firestorm SuperWeaponTypes. DLL strings 682–684 and 687 are not evidence of a missing sidebar translation. Primary and Pri. still lack a confirmed display path.
+
 ## Right-drag timing study
 
 The maintainer reported consistent right-drag feel at speed five and maximum in a private ModDB EA 2.03 GDI11A preview at 1920×1080 borderless, Direct3D 9, maxfps=60, maxgameticks=0, ScrollMethod=0 and ScrollRate=3 during dragging. Across 18 and 4 half-second windows containing right-button calls, the logic counter advanced at 62.6 and 1,288 frames/s respectively. Both runs exercised the compensation. The mouse paths differed, so these measurements establish activation and the maintainer assessed feel.

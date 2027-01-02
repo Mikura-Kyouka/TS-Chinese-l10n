@@ -12,7 +12,7 @@ from tools.install import GAME_HASH
 
 from tools import skirmish, tutorial_live
 from tools.paths import CONFIG, ROOT, TRANSLATIONS
-from tools.score_preview import CALLERS
+from tools.score_preview import CALLERS, MULTI
 from tools.ts_l10n import catalog, resources
 
 
@@ -52,8 +52,6 @@ def classify(key, text, routed):
             return "待查弹窗及备用界面"
         return "其他对话框"
     ident = int(key.split(".")[1])
-    if ident == 2:
-        return "已定位多人结算计时"
     if ident == 168:
         return "已定位光盘提示"
     if ident in (4, 5):
@@ -79,7 +77,7 @@ def compare(game, prepared):
     expected.update(tutorial_live.weather()[1])
     if before.keys() != after.keys() or after != before | expected:
         raise ValueError("Unexpected changes to Language.dll")
-    routed = {f"string.{n}" for n in CALLERS}
+    routed = {f"string.{n}" for n in CALLERS.keys() | MULTI.keys()}
     for path in (CONFIG / "region-keys.json", TRANSLATIONS / "hover.zh-CN.json",
                  TRANSLATIONS / "sidebar-status.zh-CN.json"):
         routed.update("string." + n for n in json.loads(path.read_text("utf8")))

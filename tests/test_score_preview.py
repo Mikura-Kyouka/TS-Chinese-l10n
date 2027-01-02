@@ -21,6 +21,19 @@ class ScorePreviewTests(unittest.TestCase):
             self.assertEqual(len(labels[key]), len(line))
             self.assertNotIn(0, labels[key])
 
+    def test_skirmish_score(self):
+        lines = score.multi_lines()
+        labels, pixels = score.payload(lines)
+        self.assertEqual(set(labels), set(score.MULTI))
+        self.assertEqual(len({site for sites in score.MULTI.values() for site in sites}), 9)
+        self.assertEqual(lines[17], pages()["score"][0])
+        self.assertLessEqual(len(pixels), BANK)
+        self.assertIn(b"01:02:03", labels[2] % (1, 2, 3))
+        self.assertIn(b"12", labels[903] % 12)
+        for value in labels.values():
+            self.assertNotIn(0, value)
+            self.assertLess(len(value), 32)
+
     def test_quick_win_only_in_new_file(self):
         event = b"062EE710=3,19,0,1,19,0,3,11,0,1\r\n"
         action = b"062EE710=1,1,0,0,0,0,0,0,A\r\n"
