@@ -21,8 +21,13 @@ def catalog(game=None):
     units = load("units")
     overrides = load("mission-units")
     hover = load("hover")
-    if set(hover) != {"50", "51", "52"}:
-        raise ValueError("Unexpected enemy tooltip IDs")
+    if set(hover) != {"50", "51", "52", "130", "249"}:
+        raise ValueError("Unexpected tooltip IDs")
+    lines = hover["249"].split("\n")
+    if len(lines) != 2 or any(not line.endswith("%d") or line.count("%") != 1 for line in lines):
+        raise ValueError("Expected two power values")
+    hover["249"] = hover["249"].replace("%d", "")
+    hover["DIGITS"] = "0123456789-"
     entries = {"HOVER/" + key: text for key, text in hover.items()}
     routes = {name: name.removesuffix(".MAP") for name in titles}
     routes["GDI5C.MAP"] = "GDI5B"

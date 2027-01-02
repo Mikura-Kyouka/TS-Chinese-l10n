@@ -52,7 +52,7 @@ def align_ascii(font):
 
 def weather():
     labels = json.loads((TRANSLATIONS / "weather.zh-CN.json").read_text(encoding="utf8"))
-    if set(labels) != {"string.685", "string.686"}:
+    if set(labels) != {"string.685", "string.686", "string.255"}:
         raise ValueError("Unexpected weather resources")
     chars = list(dict.fromkeys("".join(labels.values())))
     slots = dict(zip(chars, (n for n in SLOTS if n > 128)))

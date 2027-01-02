@@ -33,7 +33,7 @@ Use open fonts with verified redistribution rights for menu images, glyph atlase
 
 ## Workflow
 
-- Keep the [battlefield tooltip preview](DEVELOPMENT.md#battlefield-tooltip-preview) separate from sidebar prices. The maintainer confirmed FSGDI02 hover names at 1080p. Preserve native visibility decisions and map-specific names.
+- Keep the [battlefield tooltip preview](DEVELOPMENT.md#battlefield-tooltip-preview) separate from sidebar prices. The maintainer confirmed FSGDI02 hover names at 1080p. Check fog, power totals and low power in game. Reserve string 255 alongside 685 and 686 in every prompt bank. Preserve native visibility decisions and map-specific names.
 - Keep the [right-drag measurement logs](DEVELOPMENT.md#right-drag-timing-study) private. Ship RealTimeDrag=yes for ScrollMethod=0 only and honor the settings.ini opt-out. The maintainer verified consistent feel at speed five and maximum. Preserve edge scrolling and keep measurement code out of releases.
 
 - Read [the handoff](HANDOFF.md) and [build guide](DEVELOPMENT.md#windows-patch-build). Only use the ModDB EA English 2.03 baseline. Use scripted checks first. Leave interactive tests to the maintainer unless requested. Prefer 1920×1080 borderless and compare 800×600 as needed.

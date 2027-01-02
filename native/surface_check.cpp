@@ -47,6 +47,36 @@ static void checkTooltips() {
         assert(label.render("GDI1A", 500, name));
         assert(label.w == 48 && label.h == 12);
     }
+    assert(label.render("GDI1A", 500, "Unrevealed Terrain"));
+    assert(label.w == 60 && label.h == 12);
+    assert(label.render("GDI1A", 999, "Power = 120\rDrain = 65"));
+    assert(label.w == 66 && label.h == 26);
+    unsigned char strip[66*12];
+    unsigned sw, sh;
+    assert(ts_render(nullptr, "HOVER/DIGITS", ~0u, strip, sizeof(strip), &sw, &sh));
+    for (unsigned y = 0; y < 12; ++y) {
+        assert(!std::memcmp(label.pixels+y*66+48, strip+y*66+6, 12));
+        assert(!std::memcmp(label.pixels+y*66+60, strip+y*66, 6));
+        assert(!std::memcmp(label.pixels+(14+y)*66+48, strip+y*66+36, 6));
+        assert(!std::memcmp(label.pixels+(14+y)*66+54, strip+y*66+30, 6));
+    }
+    assert(label.render("GDI1A", 999, "Power = -2147483648\rDrain = 0"));
+    assert(label.w == 114);
+    for (auto invalid : {"Power = 0\rDrain = ", "Power = -\rDrain = 1",
+                         "Power = 1\rDrain = 2x", "Power = 12345678901\rDrain = 2"})
+        assert(!label.render("GDI1A", 999, invalid));
+    assert(!label.render("GDI1A", 1000, "Power = 1\rDrain = 2"));
+    using battlefield_tip::Target;
+    battlefield_tip::Rect box{121, 0, 70, 30};
+    assert(locate(box, true, 120, false) == Target::none);
+    assert(locate(box, true, 120, true) == Target::sidebar && box.x == 1);
+    assert(locate(box, false, 120, true) == Target::sidebar);
+    assert(locate(box, true, 120, false) == Target::tactical);
+    box.x = 95;
+    assert(locate(box, true, 120, true) == Target::none);
+    assert(locate(box, false, 120, true) == Target::none);
+    box.x = 120;
+    assert(locate(box, false, 120, true) == Target::tactical && box.x == 0);
     assert(!label.render("GDI1A", 499, "Barracks"));
     assert(!label.render("GDI1A", 901, "Barracks"));
     assert(!label.render("GDI1A", 999, "Barracks"));

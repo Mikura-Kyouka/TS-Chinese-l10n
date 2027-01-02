@@ -12,7 +12,7 @@ static bool resolve(void* manager, Tip* tip, Label& label) {
     DWORD current, id, resource, scenario;
     char map[16]{};
     if (!tip || !sample(DWORD(manager)+0x14, current) || !current ||
-        !sample(current, id) || id < 500 || id > 900 ||
+        !sample(current, id) || (id != 999 && (id < 500 || id > 900)) ||
         !sample(current+0x14, resource) || resource ||
         !sample(0x7e2438, scenario) || !scenario ||
         !sample(scenario+0x800, map) || !std::memchr(map, 0, sizeof(map))) return false;
@@ -40,18 +40,20 @@ static void __fastcall renderBox(void* manager, void*, Tip* tip) {
     Label label;
     if (!resolve(manager, tip, label)) return draw(manager, tip);
     Rect box = tip->box, view;
-    BYTE right;
+    BYTE right, active;
     DWORD surface, table, fill;
-    if (!sample(0x7e4738, right) || !sample(0x74c250, view) ||
+    if (!sample(0x7e4738, right) || !sample(right == 1 ? 0x74c250 : 0x74c240, view) ||
+        !sample(DWORD(manager)+0x15c, active) ||
         box.w < int(label.w)+4 || box.h < int(label.h)+3 ||
-        box.x < view.x || box.x+box.w > view.x+view.w ||
-        !sample(0x74c5ec, surface) || !sample(surface, table) ||
+        box.x < 0 || box.w <= 0) return draw(manager, tip);
+    auto target = locate(box, right == 1, view.x + view.w, active == 1);
+    if (target == Target::none ||
+        !sample(target == Target::sidebar ? 0x74c5d0 : 0x74c5ec, surface) || !sample(surface, table) ||
         !sample(table+0x14, fill) || fill < 0x401000 || fill >= 0x6ca000)
         return draw(manager, tip);
-    // Keep the engine's background and green frame on its tactical surface.
-    Tip blank{box, " "};
+    // Native frame coordinates remain absolute, only the ink is surface-relative.
+    Tip blank{tip->box, " "};
     draw(manager, &blank);
-    if (right != 1) box.x -= view.x;
     static unsigned painted = 0;
     if (painted < 4) record("tip-ink", painted++, box.x, box.y);
     using Fill = bool (__thiscall*)(void*, Rect*, unsigned);

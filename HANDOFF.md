@@ -1,5 +1,9 @@
 # Developer handoff
 
+## Battlefield labels
+
+On EA English 2.03, check the new labels at 1080p with ToolTips enabled. Hover unexplored terrain and the power bar, compare both totals before and after switching off a power plant, and watch for the existing low power message. Check a sidebar price and an enemy tooltip separately. These checks are pending. Primary building labels 8 and 9 still need a confirmed display path.
+
 ## Single-player resource review
 
 Check the new [single-player messages](DEVELOPMENT.md#standard-profile) in a disposable campaign. Verify a new save, overwrite cancellation, loading and replay after defeat. Never delete a real save. The resource audit compares installed text and does not establish live rendering.
