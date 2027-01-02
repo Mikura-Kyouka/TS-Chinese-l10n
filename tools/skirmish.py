@@ -49,11 +49,14 @@ RULES_DISPLAY = tuple(json.loads((TRANSLATIONS / "rules-display.zh-CN.json").rea
 PAGE_LABELS = TERRAIN + RULES_DISPLAY
 SINGLE = tuple(f"string.{n}" for n in range(11, 16)) + tuple(
     json.loads((TRANSLATIONS / "single-player.zh-CN.json").read_text("utf8")))
+SETUP = tuple(json.loads((TRANSLATIONS / "setup-prompts.zh-CN.json").read_text("utf8")))
+BUTTONS = {f"dialog.{dialog}.{item}": f"string.{resource}"
+           for dialog in (124, 208) for item, resource in (("2.7", 12), ("3.6", 11))}
 SYSTEM = tuple(json.loads((TRANSLATIONS / "system-errors.zh-CN.json").read_text("utf8")))
 # The delete prompt is formatted with a second line containing the save name.
 # Encode its prefix directly in dlgsys so it never depends on a whole-text match.
-PROMPTS = tuple(k for k in SINGLE if k != "string.165")
-NATIVE = set(PAGE_LABELS + PROMPTS + SYSTEM) | {"string.166", "dialog.163.5.4294967295"} | {f"string.{i}" for i in (
+PROMPTS = tuple(k for k in SINGLE + SETUP if k != "string.165" and k not in BUTTONS)
+NATIVE = set(PAGE_LABELS + PROMPTS + SYSTEM) | BUTTONS.keys() | {"string.166", "dialog.163.5.4294967295"} | {f"string.{i}" for i in (
     *range(31, 47), *range(91, 127), *range(133, 137), 140, 141, *range(342, 382),
     *COMBOS, 997, 998)}
 

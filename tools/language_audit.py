@@ -36,6 +36,8 @@ def direct_lookups(exe):
 def classify(key, text, routed):
     if key in skirmish.SINGLE:
         return "新增单人提示"
+    if key in skirmish.SETUP:
+        return "新增对局设置及确认按钮"
     if key in skirmish.SYSTEM:
         return "新增系统提示"
     if key in routed:

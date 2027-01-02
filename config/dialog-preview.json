@@ -8,5 +8,6 @@
   "terrain.zh-CN.json": [107],
   "rules-display.zh-CN.json": ["all"],
   "single-player.zh-CN.json": ["all"],
+  "setup-prompts.zh-CN.json": ["all"],
   "system-errors.zh-CN.json": ["all"]
 }

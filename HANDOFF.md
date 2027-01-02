@@ -1,5 +1,9 @@
 # Developer handoff
 
+## Setup prompts
+
+Pending on EA English 2.03 at 1080p. Check empty nickname, duplicate game name, both confirmation buttons and the modified-map warning when encountered. Keep original map names. These changes also affect multiplayer dialogs.
+
 ## Skirmish results
 
 Pending at 1080p on EA English 2.03. Finish or surrender a skirmish and check the [results](DEVELOPMENT.md#skirmish-results) if displayed. Check that names, numbers and the next campaign score remain legible.

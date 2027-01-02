@@ -49,6 +49,11 @@ def standard_pages():
     _, encoded = skirmish.map_labels(base, base)
     combo = [f"string.{i}" for i in skirmish.COMBOS] + list(skirmish.PAGE_LABELS)
     selected = set(combo) | set(skirmish.PROMPTS)
+    # The two modal templates share the existing Yes/No lookup rows.
+    for button, target in skirmish.BUTTONS.items():
+        if encoded[button] != encoded[target]:
+            raise ValueError("Mismatched shared button " + button)
+        selected.add(button)
     seen = {v.encode("gbk") for k, v in encoded.items() if k not in selected}
     # Preserve all zdc0000 assignments, even when another glyph could fit.
     number = 0
