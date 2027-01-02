@@ -15,7 +15,7 @@ TS_API bool ts_briefing(const char* map, unsigned position, unsigned char* mask,
                         unsigned capacity, unsigned* width, unsigned* height, unsigned* length);
 
 // Use uppercase catalog keys. Supply a map stem or nullptr for global labels.
-// TIP/ takes an exact CP1252 English unit name and requires a campaign map.
+// TIP/ takes an exact CP1252 English unit name and uses a campaign map or SKIRMISH.
 // A null destination measures the full layout. The caller owns the 8-bit mask.
 TS_API bool ts_render(const char* map, const char* key, unsigned reveal,
                       unsigned char* mask, unsigned capacity, unsigned* width, unsigned* height);

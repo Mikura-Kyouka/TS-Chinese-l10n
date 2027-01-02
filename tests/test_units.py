@@ -15,7 +15,8 @@ class UnitTests(unittest.TestCase):
         maps = ["TS1", "FS2", "FS1"]
         base["B"] = dict(base["A"])
         self.assertEqual(list(tooltip_index(data, maps)), [
-            ("FS1", "Scout", "A"), ("FS2", "Guard", "A"), ("TS1", "Spy", "A")])
+            ("FS1", "Scout", "A"), ("FS2", "Guard", "A"), ("FS_SKIRMISH", "Scout", "A"),
+            ("SKIRMISH", "Spy", "A"), ("TS1", "Spy", "A")])
         base["B"]["zh"] = "特工"
         with self.assertRaisesRegex(ValueError, "Ambiguous tooltip"):
             list(tooltip_index(data, maps))

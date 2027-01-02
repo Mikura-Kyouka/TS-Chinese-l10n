@@ -1,3 +1,4 @@
+#include "unit_route.h"
 #include "renderer.h"
 #include "battlefield_tip.h"
 #include "movie_surface.h"
@@ -42,6 +43,12 @@ static unsigned checkReveal(const std::string& map, unsigned w, unsigned h, cons
 }
 
 static void checkTooltips() {
+    char campaign[16] = "gdi1a.map", random[16]{}, custom[16] = "test.map", longName[16];
+    std::memset(longName, 'a', sizeof(longName));
+    assert(!std::strcmp(unit_route::select(campaign), "GDI1A"));
+    assert(!std::strcmp(unit_route::select(random), "SKIRMISH"));
+    assert(!std::strcmp(unit_route::select(custom), "SKIRMISH"));
+    assert(!std::strcmp(unit_route::select(longName), "SKIRMISH"));
     battlefield_tip::Label label;
     for (auto name : {"Enemy Soldier", "Enemy Unit", "Enemy Structure"}) {
         assert(label.render("GDI1A", 500, name));
@@ -95,6 +102,11 @@ static void checkTooltips() {
     assert(!label.render("GDI1A", 500, "Unknown"));
     assert(!label.render("GDI1A", 500, "$300"));
     Pixels icon(62*10, 9);
+    assert(ts_cameo("SKIRMISH", "Barracks", icon.data(), 62*10));
+    assert(ts_cameo("SKIRMISH", "Drop Pod", icon.data(), 62*10));
+    assert(label.render("SKIRMISH", 500, "Drop Pod"));
+    assert(!ts_cameo("SKIRMISH", "Unknown", icon.data(), 62*10));
+    std::fill(icon.begin(), icon.end(), static_cast<unsigned char>(9));
     assert(!ts_cameo("GDI1A", "Barracks", icon.data(), 62*10-1));
     assert(!ts_cameo("GDI1A", "Unknown", icon.data(), 62*10));
     assert(icon == Pixels(62*10, 9));

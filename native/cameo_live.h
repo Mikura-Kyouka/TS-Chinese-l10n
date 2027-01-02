@@ -1,3 +1,4 @@
+#include "unit_route.h"
 #pragma once
 #include <intrin.h>
 #include "detours/detours.h"
@@ -13,15 +14,11 @@ static bool draw(const char* name, const Point* position, const Rect* clip, int 
     char map[16]{};
     if (!name || !position || !clip || width != 62 ||
         !sample(0x7e2438, scenario) || !scenario || scenario > 0x7ffff000 ||
-        !sample(scenario+0x800, map) || !std::memchr(map, 0, sizeof(map)) ||
+        !sample(scenario+0x800, map) ||
         !sample(0x74c5d0, surface) || !sample(surface, table) ||
         !sample(table+0x14, fill) || fill < 0x401000 || fill >= 0x6ca000) return false;
-    auto ext = std::strchr(map, '.');
-    if (!ext || _stricmp(ext, ".MAP")) return false;
-    *ext = 0;
-    _strupr_s(map);
     unsigned char mask[10][62];
-    if (!ts_cameo(map, name, mask[0], sizeof(mask))) return false;
+    if (!ts_cameo(unit_route::select(map), name, mask[0], sizeof(mask))) return false;
     const int x = clip->x + position->x + 1, y = clip->y + position->y - 4;
     static unsigned logged = 0;
     if (logged < 6) {

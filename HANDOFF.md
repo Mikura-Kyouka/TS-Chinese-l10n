@@ -2,7 +2,7 @@
 
 ## Random maps
 
-Pending at 1080p on EA English 2.03. Compare both generators, especially the base sliders and the progress dialog. Hover green and blue ore on a generated map, then check a campaign refinery separately.
+Pending at 1080p on EA English 2.03. The progress dialog passed. Recheck base template 101, the largest width and height after closing both lists, the Mutated environment and sidebar names on a generated map. Hover green and blue ore on a generated map, then check a campaign refinery separately.
 
 ## Setup prompts
 

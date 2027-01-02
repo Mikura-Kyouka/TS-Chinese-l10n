@@ -86,6 +86,21 @@ static partial class Patch {
         }
     }
 
+    static string NameRows(string map, List<string> ids, Dictionary<string,string> active, ref int total) {
+        var byName = new SortedDictionary<string,string>(StringComparer.Ordinal);
+        foreach (string id in ids) {
+            string name;
+            if (active.TryGetValue(id,out name) && name.Length > 0 && !byName.ContainsKey(name))
+                byName.Add(name,id);
+        }
+        var rows = new StringBuilder();
+        foreach (var item in byName) {
+            rows.Append(map).Append('\t').Append(item.Key).Append("\tUNIT/").Append(item.Value).Append('\n');
+            total++;
+        }
+        return rows.ToString();
+    }
+
     static void Names(XElement plan, string root, string dest, byte[] basic, byte[] extra) {
         var ids = new List<string>();
         var defaults = new Dictionary<string,string>();
@@ -106,24 +121,17 @@ static partial class Patch {
         foreach (var entry in plan.Elements("mission")) {
             string map = (string)entry.Attribute("name");
             if (index == 39) Units(Raw.GetString(extra,648612,34803),ids,defaults);
+            if (index == 0 || index == 39) {
+                string rules = index == 0 ? "SKIRMISH" : "FS_SKIRMISH";
+                result.Add(rules,NameRows(rules,ids,defaults,ref total));
+            }
             var active = new Dictionary<string,string>(defaults);
             Units(index < 39 ? maps[index] : Raw.GetString(File.ReadAllBytes(Path.Combine(root,map+".MAP"))),
                   null, active);
-            var byName = new SortedDictionary<string,string>(StringComparer.Ordinal);
-            foreach (string id in ids) {
-                string name;
-                if (active.TryGetValue(id,out name) && name.Length > 0 && !byName.ContainsKey(name))
-                    byName.Add(name,id);
-            }
-            var rows = new StringBuilder();
-            foreach (var item in byName) {
-                rows.Append(map).Append('\t').Append(item.Key).Append("\tUNIT/").Append(item.Value).Append('\n');
-                total++;
-            }
-            result.Add(map,rows.ToString());
+            result.Add(map,NameRows(map,ids,active,ref total));
             index++;
         }
-        if (total != 13319 || index != 57) throw new InvalidDataException("Sidebar routes: "+total);
+        if (total != 13794 || index != 57) throw new InvalidDataException("Sidebar routes: "+total);
         File.WriteAllBytes(Path.Combine(dest,"ts-names.tsv"),Raw.GetBytes(String.Concat(result.Values)));
     }
 }

@@ -49,11 +49,8 @@ static const Entry* resolve(const char* map, const char* key) {
         int size = std::snprintf(path, sizeof(path), "%s/%s", map, name);
         return size > 0 && size < int(sizeof(path)) ? lookup(path) : nullptr;
     };
-    if (!scoped("TITLE")) return nullptr;
-    if (!std::strncmp(key, "TIP/", 4)) {
-        key = unitKey(map, key + 4);
-        if (!key) return nullptr;
-    }
+    if (std::strcmp(map, "SKIRMISH") && std::strcmp(map, "FS_SKIRMISH") && !scoped("TITLE"))
+        return nullptr;
     if (auto entry = scoped(key)) return entry;
     if (!std::strncmp(key, "UNIT/", 5)) {
         if (!std::strncmp(map, "FS", 2)) {
@@ -63,6 +60,17 @@ static const Entry* resolve(const char* map, const char* key) {
         return lookup(key);
     }
     return !std::strncmp(key, "MSG/", 4) ? lookup(key) : nullptr;
+}
+
+// Both rule sets are indexed before any campaign overrides. Shared English
+// names must agree in translation. Expansion-only names fall through to FS.
+static const Entry* unitEntry(const char* map, const char* name) {
+    auto key = unitKey(map, name);
+    if (!key && !std::strcmp(map, "SKIRMISH")) {
+        map = "FS_SKIRMISH";
+        key = unitKey(map, name);
+    }
+    return key ? resolve(map, key) : nullptr;
 }
 
 static void paint(const Glyph& g, unsigned char* mask, unsigned stride, unsigned char ink) {
@@ -78,8 +86,7 @@ static constexpr Cameo cameos[] = {
 
 bool ts_cameo(const char* map, const char* name, unsigned char* mask, unsigned capacity) {
     if (!map || !name || !mask || capacity < 62*10) return false;
-    auto key = unitKey(map, name);
-    auto e = key ? resolve(map, key) : nullptr;
+    auto e = unitEntry(map, name);
     if (!e) return false;
     auto item = std::lower_bound(std::begin(cameos), std::end(cameos), e->key,
         [](const Cameo& a, const char* k) { return std::strcmp(a.key, k) < 0; });
@@ -117,7 +124,7 @@ bool ts_briefing(const char* map, unsigned position, unsigned char* mask,
 bool ts_render(const char* map, const char* key, unsigned reveal,
                unsigned char* mask, unsigned capacity, unsigned* width, unsigned* height) {
     if (!key || !width || !height) return false;
-    auto entry = resolve(map, key);
+    auto entry = map && !std::strncmp(key, "TIP/", 4) ? unitEntry(map, key + 4) : resolve(map, key);
     if (!entry) return false;
     *width = entry->width;
     *height = entry->height;

@@ -125,7 +125,12 @@ def reviewed_catalogs(game):
 
 
 def tooltip_index(catalogs, maps):
-    for key in sorted(maps):
+    shared = {item["name"]: item["zh"] for item in catalogs["base"].values() if item["name"]}
+    for item in catalogs["firestorm"].values():
+        name = item["name"]
+        if name in shared and shared[name] != item["zh"]:
+            raise ValueError(f"Ambiguous skirmish name: {name}")
+    for key in sorted([*maps, "SKIRMISH", "FS_SKIRMISH"]):
         defaults = catalogs["firestorm" if key.startswith("FS") else "base"]
         active = defaults | catalogs["missions"].get(key, {})
         names = {}

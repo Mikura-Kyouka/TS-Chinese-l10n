@@ -148,7 +148,8 @@ def build(game=None):
     maps = [key.split("/")[0] for key in entries if key.endswith("/TITLE")]
     # CI fixtures exercise lookup only. Neither file is part of a release ZIP.
     rows = (list(units.tooltip_index(units.reviewed_catalogs(game), maps)) if game is not None else
-            [("GDI1A", "Barracks", "GAPILE"), ("GDI1A", "Tiberium Refinery", "PROC")])
+            [("GDI1A", "Barracks", "GAPILE"), ("GDI1A", "Tiberium Refinery", "PROC"),
+             ("SKIRMISH", "Barracks", "GAPILE"), ("FS_SKIRMISH", "Drop Pod", "DPOD")])
     write_names(out, rows)
     with (out / "tooltips.inc").open("w", encoding="ascii") as header:
         for key, name, ident in rows:
