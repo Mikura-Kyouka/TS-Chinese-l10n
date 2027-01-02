@@ -63,8 +63,8 @@ To reproduce on Windows, use a clean checkout with the [graphics prerequisites](
 ```powershell
 py -3 -m unittest -v
 py -3 -m tools.dialogue_review
-py -3 -m tools.release v0.5.1
-py -3 -m tools.verify_patch GAME local/dist/TS-Chinese-v0.5.1.zip
+py -3 -m tools.release v0.5.1-alpha
+py -3 -m tools.verify_patch GAME local/dist/TS-Chinese-v0.5.1-alpha.zip
 ```
 
 Run the last command privately on ACP 936 with the ModDB baseline. It prepares a disposable copy twice with an empty PATH and compares localized outputs with the developer builders. Keep game data out of CI.

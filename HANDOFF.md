@@ -1,6 +1,6 @@
 # Developer handoff
 
-## v0.5.1
+## v0.5.1-alpha
 
 Next, trace battlefield unit and building hover text separately from sidebar prices. Preserve visibility rules and scenario overrides.
 
