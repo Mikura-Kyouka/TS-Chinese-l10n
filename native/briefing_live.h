@@ -3,6 +3,7 @@
 #include "dialog_pages.h"
 #include "mission_start.h"
 #include "drag_live.h"
+#include "battlefield_tip_live.h"
 #endif
 #ifdef TS_SPEECH_PROBE
 #include "speech_probe.h"
@@ -97,6 +98,7 @@ extern "C" void ts_briefing_tick() noexcept {
         if (supportedGame && ts_files::mounted) {
             mission_start::prepare();
             drag_live::prepare();
+            battlefield_tip::install();
             score_live::install();
             cameo_live::installStatus();
             dialog_pages::install();

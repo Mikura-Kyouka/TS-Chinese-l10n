@@ -1,5 +1,11 @@
 # Development and testing
 
+## Battlefield tooltip preview
+
+After v0.5.1-alpha, the mounted EA English 2.03 campaign build uses the final tooltip buffer from 0x647b90. Dynamic battlefield IDs 500–900 follow 0x47af20. Never inspect the underlying object to identify a hidden enemy. Translate the three generic strings (50–52) separately. Use exact map and name matches from ts-names.tsv for full 12px labels. Leave unknowns, nulls, fixed resources, ID 999 and sidebar IDs from 1000 on their original paths.
+
+The preview passes a blank local copy with minimum dimensions to 0x44e3b0 and uses 0x44e5b0 for the native box. Paint the mask on the tactical surface. The x86 surface check compares rendered runs against the catalog. Run tools.runtime GAME then native/build.cmd for all 13,319 mapped names, including sidebar entries. The CI fixture only has two names. Check live at 1080p borderless with ToolTips enabled. Verify placement, green ink, long names, enemy visibility, clearing, map overrides and sidebar prices separately. The bounded tip-layout and tip-ink records in movie-upload.log only indicate code execution.
+
 ## Right-drag timing study
 
 The maintainer reported consistent right-drag feel at speed five and maximum in a private ModDB EA 2.03 GDI11A preview at 1920×1080 borderless, Direct3D 9, maxfps=60, maxgameticks=0, ScrollMethod=0 and ScrollRate=3 during dragging. Across 18 and 4 half-second windows containing right-button calls, the logic counter advanced at 62.6 and 1,288 frames/s respectively. Both runs exercised the compensation. The mouse paths differed, so these measurements establish activation and the maintainer assessed feel.

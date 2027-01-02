@@ -2,7 +2,7 @@
 
 ## v0.5.1-alpha
 
-Next, trace battlefield unit and building hover text separately from sidebar prices. Preserve visibility rules and scenario overrides.
+The [battlefield tooltip preview](DEVELOPMENT.md#battlefield-tooltip-preview) needs live confirmation. Hover over friendly infantry, a refinery, a hostile target and a sidebar icon. Check the bottom and right edges. Preserve visibility rules and scenario overrides.
 
 The maintainer approved the [right-drag timing preview](DEVELOPMENT.md#right-drag-timing-study). Batch the remaining packaged checks with the next playtest. Leave maxgameticks unchanged.
 

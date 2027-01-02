@@ -1,4 +1,5 @@
 #include "renderer.h"
+#include "battlefield_tip.h"
 #include "movie_surface.h"
 #include "speech_surface.h"
 #include <cassert>
@@ -41,6 +42,21 @@ static unsigned checkReveal(const std::string& map, unsigned w, unsigned h, cons
 }
 
 static void checkTooltips() {
+    battlefield_tip::Label label;
+    for (auto name : {"Enemy Soldier", "Enemy Unit", "Enemy Structure"}) {
+        assert(label.render("GDI1A", 500, name));
+        assert(label.w == 48 && label.h == 12);
+    }
+    assert(!label.render("GDI1A", 499, "Barracks"));
+    assert(!label.render("GDI1A", 901, "Barracks"));
+    assert(!label.render("GDI1A", 999, "Barracks"));
+    assert(!label.render("GDI1A", 500, nullptr));
+    assert(!label.render("UNKNOWN", 500, "Barracks"));
+    assert(!label.render("GDI1A", 500, std::string(256, 'X').c_str()));
+    assert(!label.render("GDI1A", 1000, "Barracks"));
+    assert(!label.render("GDI1A", 500, ""));
+    assert(!label.render("GDI1A", 500, "Unknown"));
+    assert(!label.render("GDI1A", 500, "$300"));
     Pixels icon(62*10, 9);
     assert(!ts_cameo("GDI1A", "Barracks", icon.data(), 62*10-1));
     assert(!ts_cameo("GDI1A", "Unknown", icon.data(), 62*10));
@@ -56,10 +72,17 @@ static void checkTooltips() {
     for (const auto& row : rows) {
         auto key = std::string("TIP/") + row.name;
         assert(ts_render(row.map, row.unit, ~0u, nullptr, 0, &w, &h));
+        assert(label.render(row.map, 900, row.name));
+        assert(label.w == w && label.h == h);
+        Pixels painted(w*h);
+        label.paint({9, 7, int(w)+4, int(h)+4}, [&](battlefield_tip::Rect r) {
+            assert(r.x >= 11 && r.y >= 9 && r.x+r.w <= 11+int(w) && r.y < 9+int(h));
+            std::fill_n(painted.begin() + (r.y-9)*w + (r.x-11), r.w, static_cast<unsigned char>(255));
+        });
         Pixels direct(w*h), tip(w*h);
         assert(ts_render(row.map, row.unit, ~0u, direct.data(), w*h, &w, &h));
         assert(ts_render(row.map, key.c_str(), ~0u, tip.data(), w*h, &x, &y));
-        assert(x == w && y == h && tip == direct);
+        assert(x == w && y == h && tip == direct && painted == direct);
     }
     assert(!ts_render("GDI1A", "TIP/D's Dog House", ~0u, nullptr, 0, &w, &h));
     assert(!ts_render("GDI1A", "TIP/Light Inf", ~0u, nullptr, 0, &w, &h));

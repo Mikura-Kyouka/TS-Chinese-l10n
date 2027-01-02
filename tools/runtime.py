@@ -20,7 +20,10 @@ def catalog(game=None):
     titles = load("mission-titles")
     units = load("units")
     overrides = load("mission-units")
-    entries = {}
+    hover = load("hover")
+    if set(hover) != {"50", "51", "52"}:
+        raise ValueError("Unexpected enemy tooltip IDs")
+    entries = {"HOVER/" + key: text for key, text in hover.items()}
     routes = {name: name.removesuffix(".MAP") for name in titles}
     routes["GDI5C.MAP"] = "GDI5B"
     if len(routes) != 57 or set(routes.values()) != briefings.keys():
