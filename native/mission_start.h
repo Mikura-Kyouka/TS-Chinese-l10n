@@ -86,7 +86,7 @@ __declspec(naked) static void pick() {
 static void initializeRegion() {
     // MAPSEL indexes the faction's ordered section list, not the mission number.
     // The normal restart path restores the stage from the campaign snapshot.
-    if (request.expansion || request.region <= 0) return;
+    if (request.region <= 0) return;
     DWORD current = 0;
     char filename[16]{};
     WORD stage = 0, saved = 0;

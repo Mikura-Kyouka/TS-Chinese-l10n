@@ -44,10 +44,14 @@ def sidebar_rows():
 
 def mission_stages(ids, game=None):
     stages = json.loads((CONFIG / "mission-stages.json").read_text("utf8"))
-    if stages.keys() != {k for k in ids if not k.startswith("FS")} or any(
+    if stages.keys() != set(ids) or any(
             type(i) is not int or not 0 <= i < (30 if k.startswith("GDI") else 32)
             for k, i in stages.items()):
-        raise ValueError("Invalid base campaign stages")
+        raise ValueError("Invalid campaign stages")
+    for side in ("GDI", "NOD"):
+        for i in range(9):
+            if stages.get(f"FS{side}{i+1:02}") != i:
+                raise ValueError("Invalid Firestorm stage order")
     if game is not None:
         from tools.units import sections
         data = (game / "TIBSUN.MIX").read_bytes()
@@ -61,8 +65,30 @@ def mission_stages(ids, game=None):
                 name = dict(ini[section])["SCENARIO"].upper().removesuffix(".MAP")
                 # A direct launch has no preceding branch. Prefer the first matching route.
                 expected.setdefault(name, index)
+        # SkipMapSelect hides the UI, but the engine still validates NextScenario
+        # against the current Firestorm stage. The first sections omit Scenario.
+        data = (game / "expand01.mix").read_bytes()
+        start = data.index(b"; GDI Progression Stages")
+        fs = sections(data[start:start+18000], encoding="latin1")
+        for side in ("GDI", "NOD"):
+            table = dict(fs[side])
+            for number in range(1, 10):
+                name = table[str(number)].upper()
+                stage = dict(fs[name])
+                expected[name] = number - 1
+                if number > 1 and stage["SCENARIO"].upper() != name + ".MAP":
+                    raise ValueError(f"Unexpected Firestorm scenario for {name}")
+                if number == 9:
+                    continue
+                target = stage[str(number+1)].upper()
+                basic = dict(sections((game / (name + ".MAP")).read_bytes(),
+                                      encoding="latin1")["BASIC"])
+                if (target != table[str(number+1)].upper() or
+                        basic["NEXTSCENARIO"].upper() != target + ".MAP" or
+                        basic["SKIPMAPSELECT"].lower() != "yes"):
+                    raise ValueError(f"Unexpected Firestorm transition from {name}")
         if stages != expected:
-            raise ValueError("Direct launch stages differ from MAPSEL.INI")
+            raise ValueError("Direct launch stages differ from the campaign tables")
     return stages
 
 
@@ -113,7 +139,7 @@ def compile_driver(briefings=False, scale_preview=False, *, score_game=None, wid
         (work / "mission_ids.inc").write_text("".join(f'"{i}.MAP",\n' for i in ids), "ascii")
         movies = mission_movies()
         stages = mission_stages(ids)
-        (work / "mission_stages.inc").write_text("".join(f"{stages.get(i, -1)},\n" for i in ids), "ascii")
+        (work / "mission_stages.inc").write_text("".join(f"{stages[i]},\n" for i in ids), "ascii")
         (work / "mission_movies.inc").write_text("".join(f'"{movies[i]}",\n' for i in ids), "ascii")
         (work / "combo_page.inc").write_text(combo_page()[2], "ascii")
         if dialog_source:

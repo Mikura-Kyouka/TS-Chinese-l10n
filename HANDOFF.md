@@ -2,7 +2,7 @@
 
 ## v0.5.1-alpha
 
-The [battlefield tooltip preview](DEVELOPMENT.md#battlefield-tooltip-preview) needs live confirmation. Hover over friendly infantry, a refinery, a hostile target and a sidebar icon. Check the bottom and right edges. Preserve visibility rules and scenario overrides.
+The maintainer confirmed [battlefield hover names](DEVELOPMENT.md#battlefield-tooltip-preview) on FSGDI02 at 1080p. Direct-start victory played the next movie but returned to FSGDI01 after an error. Retest FSGDI02 from a fresh direct start with the corrected stage. Expect the FSGDI03 briefing and battlefield without a selection screen. Do not use an old save.
 
 The maintainer approved the [right-drag timing preview](DEVELOPMENT.md#right-drag-timing-study). Batch the remaining packaged checks with the next playtest. Leave maxgameticks unchanged.
 

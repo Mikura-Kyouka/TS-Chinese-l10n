@@ -24,6 +24,20 @@ class PatchTests(unittest.TestCase):
         self.assertEqual(labels["GDI5C/BRIEF"], labels["GDI5B/BRIEF"])
         self.assertEqual(sum(k.endswith("/BRIEF") for k in labels), 57)
 
+    def test_firestorm_direct_starts(self):
+        import json
+        from tools import movie_preview
+        ids = json.loads((movie_preview.CONFIG / "campaign-prompts.json").read_text("utf8"))
+        stages = movie_preview.mission_stages(ids)
+        self.assertEqual(len(stages), 57)
+        for side in ("GDI", "NOD"):
+            keys = [f"FS{side}{n:02}" for n in range(1, 10)]
+            self.assertEqual([stages[k] for k in keys], list(range(9)))
+            broken = dict(stages, **{keys[1]: 0})
+            with patch.object(json, "loads", return_value=broken):
+                with self.assertRaisesRegex(ValueError, "Firestorm stage"):
+                    movie_preview.mission_stages(ids)
+
     def test_public_inputs(self):
         for path in ("tools/install.py", "tools/Game.exe.manifest", "native/renderer.cpp",
                      "native/StartChinese.cs", "native/Missions.cs", "TS-Chinese.txt", "TS-Chinese.en.txt",

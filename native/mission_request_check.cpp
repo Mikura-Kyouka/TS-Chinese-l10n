@@ -25,7 +25,7 @@ int main() {
                 r.match(first, !fs, 1) || r.match("OTHER.MAP", fs, 1) ||
                 !r.match(first, fs, 3)) return 1;
             Request wrong = r;
-            if (fs != (r.region == -1) ||
+            if (r.region < 0 || (fs && r.region != map[6] - '1') ||
                 (!std::strcmp(map, "GDI11A.MAP") && r.region != 27) ||
                 (!std::strcmp(map, "GDI3B.MAP") && r.region != 4) ||
                 (!std::strcmp(map, "NOD12A.MAP") && r.region != 31)) return 11;
