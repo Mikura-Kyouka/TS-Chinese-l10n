@@ -1,6 +1,8 @@
 # Developer handoff
 
-## After v0.5.0-alpha
+## v0.5.1
+
+Next, trace battlefield unit and building hover text separately from sidebar prices. Preserve visibility rules and scenario overrides.
 
 The maintainer approved the [right-drag timing preview](DEVELOPMENT.md#right-drag-timing-study). Batch the remaining packaged checks with the next playtest. Leave maxgameticks unchanged.
 
