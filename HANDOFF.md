@@ -1,5 +1,9 @@
 # Developer handoff
 
+## Stable release
+
+The v1.0.0 player guides cover both games, upgrades and optional mission selection. Keep the selector marked experimental. The two new Nod screenshots show the skirmish sidebar and results, not a live check of the latest support tooltip fix.
+
 ## Random maps
 
 The maintainer reported no remaining issues with random-map setup and cameo names at 1080p on EA English 2.03. The Nod Hunter Seeker tooltip still showed English. Check the new support tooltip route when available, together with ordinary prices and clearing near the bottom of the sidebar.

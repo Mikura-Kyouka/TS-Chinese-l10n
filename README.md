@@ -1,32 +1,45 @@
-# Simplified Chinese localization for Tiberian Sun and Firestorm · WIP
+# Tiberian Sun and Firestorm · Simplified Chinese localization
 
 **EA has not endorsed and does not support this product.**
 
-[简体中文](README.zh-CN.md) · [Developer guide](DEVELOPMENT.md)
+[简体中文](README.zh-CN.md) · [Download v1.0.0](https://github.com/Mikura-Kyouka/TS-Chinese-l10n/releases/tag/v1.0.0) · [Release notes](releases/v1.0.0.md) · [Report an issue](https://github.com/Mikura-Kyouka/TS-Chinese-l10n/issues)
 
-This unofficial Simplified Chinese playtest patch covers menus, campaign briefings, battlefield messages and movie subtitles in Tiberian Sun and Firestorm. Translation review is ongoing. The game is not included.
+This free patch adds Simplified Chinese to Command & Conquer: Tiberian Sun and its Firestorm expansion. Play all four campaigns from the original menus, jump to a mission or play a skirmish against the computer. English voices and original music are preserved. The game is not included.
 
-## Install and launch
+## Start playing
 
-1. Use the [English EA freeware 2.03 release with Firestorm on ModDB](https://www.moddb.com/games/cc-tiberian-sun/downloads/cc-tiberian-sun-with-firestorm-free-full-game). Keep the original files and all 18 loose Firestorm maps in `SUN`. Other versions of `Game.exe` may be incompatible.
-2. Download the player ZIP from [Releases](https://github.com/Mikura-Kyouka/TS-Chinese-l10n/releases). Extract everything into `SUN` so that `TS-Chinese.exe` sits beside `Game.exe`. You can skip `-source.zip`.
-3. From `SUN`, launch **TS-Chinese.exe** for Chinese or **Game.exe** for English. The first Chinese launch checks the game and prepares resources.
+1. Use the [EA English freeware 2.03 release with Firestorm on ModDB](https://www.moddb.com/games/cc-tiberian-sun/downloads/cc-tiberian-sun-with-firestorm-free-full-game). You need 64-bit Windows, .NET Framework 4.8 and system code page 936 (Simplified Chinese). Python is unnecessary.
+2. Download **`TS-Chinese-v1.0.0.zip`** from the release page and extract everything into `SUN`. The three programs below should be in the same folder. You can skip the source archives.
+3. Double-click **`TS-Chinese.exe`**. Allow time for the first launch to verify your installation and prepare Chinese resources locally.
 
-Requires 64-bit Windows, .NET Framework 4.8 and system code page 936 (Simplified Chinese). No Python installation is needed. Allow about 13 MiB after setup plus space for saves.
+| Program in SUN | Purpose |
+| --- | --- |
+| `TS-Chinese.exe` | Open the Chinese menus to start a campaign, load a save or play a skirmish |
+| `TS-Missions.exe` | Choose a mission in the Chinese console selector |
+| `Game.exe` | Start the original English game |
 
-**Settings and saves** — Both languages share `SUN.INI` (including resolution) and `KEYBOARD.INI` in the root folder. Chinese saves stay in `TS-Chinese/game`. Before updating, exit the game and move the entire `TS-Chinese` folder outside `SUN` for backup. Private v0.2 settings do not migrate automatically.
+**Upgrading from an alpha** — Exit the game, move the entire old `TS-Chinese` folder outside `SUN` as a backup, then extract the new ZIP and replace the patch programs in the root folder. After the first successful Chinese launch, copy only the saves you need from the backup’s `game` folder into the new `TS-Chinese/game`. Keep the backup. Old saves retain their branch state.
 
-Right-button scrolling uses elapsed time by default with the standard mouse mode (ScrollMethod=0). Adjust the speed in game. To restore the original behavior, set RealTimeDrag=no under [Scrolling] in TS-Chinese/settings.ini and restart. Edge scrolling is unchanged.
+[Installation, upgrades and removal](TS-Chinese.en.txt) · [Troubleshooting and feedback](PLAYTEST.md) · [Building from source](DEVELOPMENT.md#windows-patch-build) · [Guided developer tests](DEVELOPMENT.md#guided-playtest)
 
-[Install and uninstall](TS-Chinese.en.txt) · [Playtest and feedback](PLAYTEST.md) · [Development and builds](DEVELOPMENT.md#windows-patch-build) · [Guided developer test](DEVELOPMENT.md#guided-playtest)
+## What’s translated
 
-**Experimental mission selection**  In a disposable copy, open **TS-Missions.exe**. Choose a campaign and a mission by number, or type a mission ID directly. Press Enter for normal difficulty and Enter again to launch. Type 0 to go back or Q to quit. Selected missions should skip the logo and title and play the selected mission’s story video. Some branches share a video. Confirming an abort should exit the game and return to the list.
-
-Alternatively, from SUN run `TS-Chinese.exe --mission GDI3B --difficulty normal`. Use a [mission ID](translations/mission-titles.zh-CN.json) with or without .MAP. Choose easy, normal (default) or hard. The request applies to one launch. Direct starts do not reconstruct earlier mission flags. Repeated maps use the first listed route. Existing saves retain their original progress. A normal double-click keeps the original menu.
+| Area | Coverage |
+| --- | --- |
+| Menus and settings | Both main menus, game and scroll speed, graphics, volume, music, hotkey groups and descriptions, common save, load and confirmation prompts |
+| Four campaigns | 57 mission map titles, 56 briefings, 126 objectives, base campaign region intelligence and mission results. Press Esc and choose 查看简报 to reread objectives |
+| Movies | 1,177 Chinese cues across 37 base game and 20 Firestorm clips with original audio. See the [English and Chinese tracks](translations/subtitles/) |
+| Battlefield | 246 map-triggered mission messages, ion storm and low power warnings. Hover over units, structures, minerals, unexplored terrain or the power bar for details |
+| Sidebar | 264 unit and structure names, seven support powers and 59 overrides on 28 campaign maps. Icons use short labels, support tooltips use full names, and regular production keeps prices and queue numbers |
+| Skirmish | Factions, colors, rules, random map settings, generation progress, sidebar and results. Map names remain in English |
 
 ## In-game screenshots
 
-Click a playtest capture to view the full image. The accompanying `-source.zip` omits the gallery.
+The 10-second campaign result comes from a developer test. The player patch preserves normal victory conditions.
+
+| Nod skirmish sidebar and support powers | Skirmish results |
+| --- | --- |
+| ![Hunter Seeker, Multi-Missile, Chemical Missile and EMP icons](docs/screenshots/skirmish.png) | ![Losses, kills, economy, score and elapsed time](docs/screenshots/skirmish-score.png) |
 
 | Movie subtitles and battlefield messages | Sidebar icons |
 | --- | --- |
@@ -40,29 +53,22 @@ Click a playtest capture to view the full image. The accompanying `-source.zip` 
 | --- | --- |
 | ![Green briefing with three objectives for restoring the base](docs/screenshots/gdi.png) | ![Red briefing with three objectives for recovering CABAL’s core](docs/screenshots/nod.png) |
 
-During a mission, press Esc and choose 查看简报 to review the objectives. The game retains the original faction colors, progressive text reveal and buttons.
-
-### New in v0.4.0-alpha · Region intelligence and mission results
-
 | Two target regions for GDI mission 3 | GDI mission 1 results |
 | --- | --- |
 | ![Chinese intelligence below the map for the highlighted region](docs/screenshots/regions.png) | ![Chinese labels for efficiency, losses, funds and elapsed time](docs/screenshots/score.png) |
 
-Hover over a target in the base campaign to read its description. GDI region switching and results passed in a development copy. Long Nod descriptions still need review. Both Firestorm campaigns skip this map after missions 1–8 by design. The ten-second result comes from a developer test that triggered an early victory. The player patch preserves the original victory conditions.
+## Campaigns, display and controls
 
-## Coverage and known issues
+- **Story progression** — Start from the Chinese main menu. Hover over target regions to read intelligence in the base game. Firestorm skips the region screen after missions 1–8 as in the original.
+- **Direct missions (experimental)** — Open `TS-Missions.exe`. Select a campaign and mission by number or enter a [mission ID](translations/mission-titles.zh-CN.json) such as `GDI3B`. Press Enter for normal difficulty and again to start. Use `0` to go back or `Q` to quit. Direct starts skip startup logos and retain mission movies. Some branches share movies. Aborting returns to the selector. From `SUN`, you can also run `TS-Chinese.exe --mission GDI3B --difficulty normal` with `easy`, `normal` or `hard`. Direct starts cannot reconstruct earlier branch flags and default to the first route for a shared map.
+- **Resolution and saves** — Both languages share `SUN.INI` and `KEYBOARD.INI` in the root folder. Chinese saves live separately in `TS-Chinese/game`. We recommend 1920×1080 and `StretchMovies=no`. At 1280×960 or above, centered 640×400 full-screen movies double to 1280×800 with subtitles below. Lower resolutions retain the original size. Menus and small video calls stay at native size.
+- **Right-button drag** — In the default mouse mode (`ScrollMethod=0`), scrolling follows elapsed time for a consistent feel at higher game speeds. Adjust scroll speed in game. To restore original behavior, set `RealTimeDrag=no` under `[Scrolling]` in `TS-Chinese/settings.ini` and restart. Edge scrolling is unchanged.
 
-- **Menus and settings** — Both main menus, game and scroll speeds, detail, volume, music and keyboard help have Chinese labels. The skirmish color list and random map terrain, environment, time and size options use a separate Chinese font page. Network rule labels and the display mode confirmation prompt are also translated. Key names, map names, some network settings and confirmation messages may remain in English. “Exit” may briefly appear in English during transitions. Some punctuation and extended characters may render incorrectly. The keyboard help box has a thin inner border.
-- **Campaigns and saves** — Drafts cover 57 map titles, 56 briefings and 126 objectives. Chinese briefings were checked in all four opening missions. Default save names received spot checks. Full save, reload and campaign progression tests remain open.
-- **Battlefield messages** — All 414 nonblank messages have drafts. Map triggers identify 246 of them. Messages triggered on unexpected maps may display incorrect characters. Ion storm warnings have separate translations.
-- **Battlefield speech captions (experimental)** — Another 29 drafts supply captions for 24 voice lines across seven maps. They appear near the bottom of the battlefield in Direct3D 9. Matches rely on scripts and speech descriptions. Listening and live timing checks are pending. The remaining 139 drafts are inactive.
-- **Sidebar icons** — Drafts cover 264 unit and building names, seven support powers and 59 overrides across 28 maps. With icon text enabled, names appear on the icons and hovering still shows prices. Unmatched names and those that do not fit stay in English.
-- **Production and special weapons** — Five Chinese status labels await in-game checks, including Ready and On Hold. Queue counts retain their original formatting.
-- **Movie subtitles** — 1,177 draft cues cover 37 base-game clips and 20 Firestorm clips. Both GDI openings received spot checks. The Firestorm Nod council scene has revised timing. Five small video messages and exclusive fullscreen still need testing. The installation montage has offline subtitles only. The [paired English listening drafts and Chinese subtitles](translations/subtitles/) may contain transcription errors.
+## Known limitations
 
-We recommend **1920×1080** with `StretchMovies` disabled. At 1280×960 or above, centered 640×400 full-screen movies double to 1280×800 with captions below. Lower resolutions retain the original movie size. Menus and small video messages stay at their original size. At 800×600 the campaign picker may appear small at the top left.
-
-When reporting issues, include the game version, faction, mission and where the problem appeared. For subtitles, include the approximate time and what you heard. Omit personal paths. Share only the original player ZIP and keep game folders, footage and saves private.
+- Only the English release above is supported. Keep the original files and all 18 standalone expansion maps. Other releases, modified executables and third-party mods are unverified. Some online screens, key names and unmatched labels remain in English. Some windows may move to the upper left at 800×600.
+- Unexpected cross-map messages can display incorrect glyphs. Another 168 original prompts lack confirmed triggers and remain in English. Direct starts, progression from older saves and some support tooltips need more live testing.
+- Movie transcriptions and timing are still under review. Five small video calls and exclusive fullscreen have limited testing. Installation movie subtitles are offline only. Direct3D 9 also provides experimental captions for 24 story voice events across seven maps. Their matches and timing need review. Routine EVA and CABAL alerts have no captions.
 
 ## Rights and reuse
 
@@ -73,6 +79,6 @@ See the [license overview](LICENSE) for the scope of each license.
 - **Code and build tools** use [GPL-3.0-only](LICENSES/GPL-3.0-only.txt). When distributing binaries, follow the GPL’s corresponding source requirements.
 - **Original contributions to translations, documentation, subtitles and artwork** use [CC BY-NC-SA 4.0](LICENSES/CC-BY-NC-SA-4.0.txt). Credit the project and contributors, indicate changes, use the material noncommercially and share adaptations alike.
 - **Adobe Source Han Sans CN Bold** retains its [SIL Open Font License 1.1](fonts/LICENSE.txt).
-- **Fusion Pixel 12px** is used in briefing previews and in-game experiments. See its [SIL Open Font License 1.1](fonts/fusion-pixel/OFL.txt) and [upstream notices](fonts/fusion-pixel/LICENSES).
+- **Fusion Pixel 12px** is used in briefings and in-game text. See its [SIL Open Font License 1.1](fonts/fusion-pixel/OFL.txt) and [upstream notices](fonts/fusion-pixel/LICENSES).
 
 Suggested credit for adapted text — [TS-Chinese-l10n](https://github.com/Mikura-Kyouka/TS-Chinese-l10n) by Mikura Kyouka and contributors, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Describe your edits alongside the credit.

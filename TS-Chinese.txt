@@ -1,20 +1,35 @@
 EA has not endorsed and does not support this product.
 本项目未经 EA 背书，也不受 EA 支持。
 
-《泰伯利亚之日》与《火风暴》简体中文试玩版
+《泰伯利亚之日》与《火风暴》简体中文补丁 v1.0.0
 
-1. 使用 ModDB 上的 EA 英文免费版 2.03，保留 SUN 目录中的原版文件。
-   https://www.moddb.com/games/cc-tiberian-sun/downloads/cc-tiberian-sun-with-firestorm-free-full-game
-2. 将补丁完整解压到 SUN，确保 TS-Chinese.exe 和 Game.exe 在同一目录。
-3. 双击 TS-Chinese.exe 玩中文版，Game.exe 玩英文版。不要直接启动子目录中的 Game.exe。
-选关（实验）　双击 TS-Missions.exe，按序号选择战役和任务，或直接输入 GDI3B 等任务编号。
-难度默认普通，回车确认后再按回车启动。0 返回，Q 退出。选关时应跳过徽标和版本片头，保留任务影片。确认放弃任务后应返回选关器。
-请用测试副本。实机流程待验证，中途开局不还原之前的分支选择。
-首次启动会校验原版并生成中文资源。请始终从 SUN 根目录启动。中英文共用根目录的 SUN.INI（含分辨率）和 KEYBOARD.INI，中文存档仍在 TS-Chinese/game。
+一、安装
+使用 ModDB 的 EA 免费英文版 2.03（含《火风暴》），保留 SUN 里的原版文件和 18 张资料片地图。
+https://www.moddb.com/games/cc-tiberian-sun/downloads/cc-tiberian-sun-with-firestorm-free-full-game
+需要 64 位 Windows、.NET Framework 4.8 和系统代码页 936（简体中文）。无需安装 Python。
+将 TS-Chinese-v1.0.0.zip 完整解压到 SUN。首次启动会校验游戏并在本机生成中文资源。
 
-默认鼠标模式（ScrollMethod=0）下，右键拖动按实际时间滚屏，速度仍可在游戏内调整。要恢复原版手感，请在 TS-Chinese/settings.ini 的 [Scrolling] 下设置 RealTimeDrag=no 并重启游戏。屏幕边缘滚动保持原样。
+二、启动
+请从 SUN 根目录选择入口，不要直接运行子目录中的 Game.exe。
+  TS-Chinese.exe    中文主菜单，包含战役、读档和遭遇战
+  TS-Missions.exe   战役选关器（实验功能）
+  Game.exe          原英文版
 
-需要 64 位 Windows、.NET Framework 4.8 和系统代码页 936。无需 Python。补丁准备后约占 13 MiB，另留存档空间。
-建议 1920×1080，保留 StretchMovies=no。
-更新前请退出游戏，将整个 TS-Chinese 文件夹移出 SUN 备份。第二版的独立设置不会自动迁移。只分享原始玩家 ZIP，游玩无需下载 -source.zip。
-卸载时也请先备份，再移除 TS-Chinese.exe、TS-Missions.exe 和两份补丁说明。
+选关器可输入战役、任务序号，也可直接输入 GDI3B 等编号。回车选普通难度，再按回车启动。0 返回，Q 退出。
+直接选关会跳过启动徽标，保留任务影片，无法还原此前分支。想完整体验剧情，建议从主菜单开始战役。
+
+三、画面与操作
+中英文共用 SUN 根目录的 SUN.INI 和 KEYBOARD.INI。建议 1920×1080，StretchMovies=no。
+全屏影片在 1280×960 及以上自动放大两倍，菜单和小窗通话保持原尺寸。
+默认鼠标模式下右键拖动按实际时间滚屏。要恢复原版手感，将 TS-Chinese/settings.ini 中 [Scrolling] 下的 RealTimeDrag 改为 no 并重启。
+
+四、升级与卸载
+退出游戏，将整个 TS-Chinese 文件夹移出 SUN 备份，中文存档在其中的 game 子目录。
+升级时解压新包，替换根目录的补丁程序。启动一次中文版并退出后，只把需要的存档复制回 TS-Chinese/game。不要覆盖新生成的资源。保留备份，旧存档进度不会自动修正。
+卸载时备份并移出上述文件夹，再移除 TS-Chinese.exe、TS-Missions.exe、TS-Chinese.txt 和 TS-Chinese.en.txt。保留原版 Game.exe。
+
+五、遇到问题
+启动失败请核对游戏版本、文件位置和系统代码页。遇到版本不一致提示，请按升级步骤重试。
+部分联机文字、按键名和地图名保留英文。字幕与部分任务提示仍在校对。
+反馈时附版本、任务编号、复现步骤及截图。请隐去个人信息，只分享原始玩家补丁包。
+https://github.com/Mikura-Kyouka/TS-Chinese-l10n/issues

@@ -1,19 +1,34 @@
 EA has not endorsed and does not support this product.
 
-Tiberian Sun and Firestorm · Simplified Chinese playtest
+Tiberian Sun and Firestorm · Simplified Chinese patch v1.0.0
 
-1. Use the English EA freeware 2.03 release from ModDB. Keep the SUN folder intact.
-   https://www.moddb.com/games/cc-tiberian-sun/downloads/cc-tiberian-sun-with-firestorm-free-full-game
-2. Extract the entire patch into SUN. TS-Chinese.exe should be beside Game.exe.
-3. Use TS-Chinese.exe for Chinese or Game.exe for English. Never run the internal Game.exe directly.
-Experimental mission selector. Open TS-Missions.exe and choose a campaign and mission by number, or enter a mission ID such as GDI3B.
-Press Enter for normal difficulty and Enter again to start. Use 0 to return or Q to quit. Selected missions should skip the logo and title, keep mission movies and return to the selector after a confirmed abort.
-Use a test copy. Live behavior is unverified and previous branch choices are not reconstructed.
-First launch validates the game and prepares Chinese resources. Always launch from SUN. Both languages share SUN.INI (including resolution) and KEYBOARD.INI in SUN. Chinese saves stay in TS-Chinese/game.
+1. Install
+Use the EA English freeware 2.03 release with Firestorm from ModDB. Keep the original SUN files and all 18 standalone expansion maps.
+https://www.moddb.com/games/cc-tiberian-sun/downloads/cc-tiberian-sun-with-firestorm-free-full-game
+Requires 64-bit Windows, .NET Framework 4.8 and system code page 936 (Simplified Chinese). No Python installation is required.
+Extract TS-Chinese-v1.0.0.zip into SUN. The first launch verifies the game and prepares local Chinese resources.
 
-Right-button scrolling uses elapsed time by default with the standard mouse mode (ScrollMethod=0). Adjust the speed in game. To restore the original behavior, set RealTimeDrag=no under [Scrolling] in TS-Chinese/settings.ini and restart. Edge scrolling is unchanged.
+2. Launch
+Use these programs in the SUN root folder. Avoid launching Game.exe from a subfolder.
+  TS-Chinese.exe    Chinese menus, campaigns, saves and skirmish
+  TS-Missions.exe   Campaign mission selector (experimental)
+  Game.exe          Original English game
 
-Requires 64-bit Windows, .NET Framework 4.8 and system code page 936. No Python required. Allow about 13 MiB after setup plus space for saves.
-We recommend 1920×1080 with StretchMovies=no.
-Before updating, exit and move the whole TS-Chinese folder outside SUN for backup. Private v0.2 settings are not migrated automatically. Share only the original player ZIP. Players can skip -source.zip.
-To uninstall, make the same backup and remove TS-Chinese.exe, TS-Missions.exe and both patch guides.
+Choose a campaign and mission by number or enter an ID such as GDI3B. Press Enter for normal difficulty and again to start. Use 0 to go back and Q to quit.
+Direct starts skip startup logos and keep mission movies. They cannot restore previous branch choices. Start a campaign from the main menu for the full story.
+
+3. Display and controls
+Both languages use SUN.INI and KEYBOARD.INI in the SUN root. We recommend 1920×1080 with StretchMovies=no.
+Full-screen movies double in size at 1280×960 or above. Menus and small video calls keep their original size.
+Right-button dragging uses elapsed time in the default mouse mode. To restore original behavior, change RealTimeDrag to no under [Scrolling] in TS-Chinese/settings.ini and restart.
+
+4. Upgrade or uninstall
+Exit the game and move the entire TS-Chinese folder outside SUN as a backup. Its game subfolder contains your Chinese saves.
+To upgrade, extract the new ZIP and replace the patch programs in SUN. Launch the Chinese game once and exit. Copy only the saves you need back into TS-Chinese/game. Keep the newly generated resources intact. Retain the backup as old saves keep their previous progression state.
+To uninstall, move the folder out as above, then remove TS-Chinese.exe, TS-Missions.exe, TS-Chinese.txt and TS-Chinese.en.txt. Keep the original Game.exe.
+
+5. Troubleshooting
+Check the game version, file locations and system code page if startup fails. For a patch version mismatch, repeat the upgrade steps.
+Some online text, key names and map names remain in English. Subtitle and mission text review continues.
+Include your version, mission ID, steps and screenshot in reports. Hide personal information and share only the original player ZIP.
+https://github.com/Mikura-Kyouka/TS-Chinese-l10n/issues
