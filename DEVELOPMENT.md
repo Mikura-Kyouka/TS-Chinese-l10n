@@ -1,5 +1,11 @@
 # Development and testing
 
+## Right-drag timing study
+
+The maintainer reported consistent right-drag feel at speed five and maximum in a private ModDB EA 2.03 GDI11A preview at 1920×1080 borderless, Direct3D 9, maxfps=60, maxgameticks=0, ScrollMethod=0 and ScrollRate=3 during dragging. Across 18 and 4 half-second windows containing right-button calls, the logic counter advanced at 62.6 and 1,288 frames/s respectively. Both runs exercised the compensation. The mouse paths differed, so these measurements establish activation and the maintainer assessed feel.
+
+The game polls input during frame waits. The preview scales only the two right-drag axis commits returning to 0x5E9969 and 0x5E9991. Multiply native distances by elapsed seconds × 200, carry fractional distances separately per axis and clear them on reversal. Cap elapsed time at 25 ms and use one native step on a new drag or after a gap over 50 ms. Constant-input simulations agreed from 60 to 2,000 polls/s. Before integration, remove counters and logging and check release, refocus, edge scrolling and non-default methods. The standard patch remains unchanged.
+
 ## Campaign trigger and sidebar audit
 
 Only config/speech-captions.json selects live captions. The initial 24 map and speech pairs use 29 drafts on seven maps. These are separate from action 11 and do not change the native tutorial table. For FSNOD08 speech 528 the short reinforcement line 402–403 matches the filename description more closely than 373–375. Leave the earlier guesses in the offline audit for comparison. NOD1A draft 16 conflicts with the map objective number and stays disabled.
