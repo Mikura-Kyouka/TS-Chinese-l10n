@@ -29,6 +29,10 @@ def catalog(game=None):
     hover["249"] = hover["249"].replace("%d", "")
     hover["DIGITS"] = "0123456789-"
     entries = {"HOVER/" + key: text for key, text in hover.items()}
+    minerals = load("tiberium")
+    if len(minerals) != 4 or any(not k.startswith("Tiberium ") for k in minerals):
+        raise ValueError("Unexpected Tiberium names")
+    entries.update({"ORE/" + k.removeprefix("Tiberium ").upper(): v for k, v in minerals.items()})
     routes = {name: name.removesuffix(".MAP") for name in titles}
     routes["GDI5C.MAP"] = "GDI5B"
     if len(routes) != 57 or set(routes.values()) != briefings.keys():

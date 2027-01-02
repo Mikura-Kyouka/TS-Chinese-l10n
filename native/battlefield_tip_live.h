@@ -13,11 +13,13 @@ static bool resolve(void* manager, Tip* tip, Label& label) {
     char map[16]{};
     if (!tip || !sample(DWORD(manager)+0x14, current) || !current ||
         !sample(current, id) || (id != 999 && (id < 500 || id > 900)) ||
-        !sample(current+0x14, resource) || resource ||
-        !sample(0x7e2438, scenario) || !scenario ||
-        !sample(scenario+0x800, map) || !std::memchr(map, 0, sizeof(map))) return false;
+        !sample(current+0x14, resource) || resource) return false;
+    // Random maps have no campaign route. Resolve only global labels without a map.
+    if (!sample(0x7e2438, scenario) || !scenario ||
+        !sample(scenario+0x800, map) || !std::memchr(map, 0, sizeof(map)))
+        return label.render(nullptr, id, tip->text);
     auto ext = std::strchr(map, '.');
-    if (!ext || _stricmp(ext, ".MAP")) return false;
+    if (!ext || _stricmp(ext, ".MAP")) return label.render(nullptr, id, tip->text);
     *ext = 0;
     _strupr_s(map);
     return label.render(map, id, tip->text);

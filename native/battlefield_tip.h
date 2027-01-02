@@ -77,6 +77,17 @@ struct Label {
                               !std::strcmp(text, "Enemy Unit") ? "HOVER/51" :
                               !std::strcmp(text, "Enemy Structure") ? "HOVER/52" :
                               !std::strcmp(text, "Unrevealed Terrain") ? "HOVER/130" : nullptr;
+        if (!_strnicmp(text, "Tiberium ", 9)) {
+            char ore[260] = "ORE/";
+            const char* kind = text + 9;
+            for (unsigned i = 0; kind[i]; ++i) {
+                char c = kind[i];
+                ore[i+4] = c >= 'a' && c <= 'z' ? char(c - 'a' + 'A') : c;
+            }
+            if (ts_render(nullptr, ore, ~0u, pixels, sizeof(pixels), &w, &h))
+                return h == 12 && w && w <= 256;
+        }
+        if (!generic && !map) return false;
         char key[260] = "TIP/";
         std::memcpy(key + 4, text, std::strlen(text) + 1);
         return ts_render(generic ? nullptr : map, generic ? generic : key, ~0u,

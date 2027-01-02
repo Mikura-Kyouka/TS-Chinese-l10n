@@ -38,7 +38,7 @@ int main() {
         assert(expected == render(nullptr, key.c_str()));
         ++count;
     }
-    assert(count == 865 + std::size(cues));
+    assert(count == 869 + std::size(cues));
     assert(!caption_at(0, 0));
     for (const auto& cue : cues) {
         assert(caption_at(cue.frames, cue.start) == &cue);

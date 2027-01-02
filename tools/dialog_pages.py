@@ -49,11 +49,11 @@ def standard_pages():
     _, encoded = skirmish.map_labels(base, base)
     combo = [f"string.{i}" for i in skirmish.COMBOS] + list(skirmish.PAGE_LABELS)
     selected = set(combo) | set(skirmish.PROMPTS)
-    # The two modal templates share the existing Yes/No lookup rows.
-    for button, target in skirmish.BUTTONS.items():
-        if encoded[button] != encoded[target]:
-            raise ValueError("Mismatched shared button " + button)
-        selected.add(button)
+    # Reuse the page rows for identical controls in separate dialog templates.
+    for key, target in skirmish.SHARED.items():
+        if target not in selected or encoded[key] != encoded[target]:
+            raise ValueError("Mismatched shared label " + key)
+        selected.add(key)
     seen = {v.encode("gbk") for k, v in encoded.items() if k not in selected}
     # Preserve all zdc0000 assignments, even when another glyph could fit.
     number = 0
@@ -128,6 +128,9 @@ def compile_pages(game):
         sheets(archive, page, slots)
         print(f"{page}: {len(rows.splitlines())} labels, {len(slots)} glyphs")
     originals = catalog(dict(resources(game / "Language.dll")))
+    for key, target in skirmish.TERRAIN_ALIASES.items():
+        if originals[key] != originals[target]:
+            raise ValueError("Different terrain controls " + key)
     base = skirmish.load_labels()
     main, encoded = skirmish.map_labels(base, base)
     texts = json.loads((TRANSLATIONS / "dialog-pages.zh-CN.json").read_text("utf8"))

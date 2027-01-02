@@ -1,5 +1,9 @@
 # Developer handoff
 
+## Random maps
+
+Pending at 1080p on EA English 2.03. Compare both generators, especially the base sliders and the progress dialog. Hover green and blue ore on a generated map, then check a campaign refinery separately.
+
 ## Setup prompts
 
 Pending on EA English 2.03 at 1080p. Check empty nickname, duplicate game name, both confirmation buttons and the modified-map warning when encountered. Keep original map names. These changes also affect multiplayer dialogs.

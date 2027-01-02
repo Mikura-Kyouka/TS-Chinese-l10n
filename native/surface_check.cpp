@@ -47,6 +47,13 @@ static void checkTooltips() {
         assert(label.render("GDI1A", 500, name));
         assert(label.w == 48 && label.h == 12);
     }
+    assert(label.render(nullptr, 500, "TIBERIUM RIPARIUS"));
+    assert(label.w == 84 && label.h == 12);
+    for (auto ore : {"Tiberium Riparius", "Tiberium Vinifera", "Tiberium Cruentus", "Tiberium Aboreus"})
+        assert(label.render("GDI1A", 900, ore));
+    assert(!label.render(nullptr, 500, "Tiberium Refinery"));
+    assert(!label.render(nullptr, 1000, "Tiberium Riparius"));
+    assert(!label.render(nullptr, 500, "Barracks"));
     assert(label.render("GDI1A", 500, "Unrevealed Terrain"));
     assert(label.w == 60 && label.h == 12);
     assert(label.render("GDI1A", 999, "Power = 120\rDrain = 65"));

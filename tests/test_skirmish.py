@@ -3,7 +3,7 @@ import unittest
 
 from tools.paths import TRANSLATIONS
 
-from tools.skirmish import SETUP, BUTTONS
+from tools.skirmish import SETUP, BUTTONS, TERRAIN, TERRAIN_ALIASES
 from tools.skirmish import BLANK, NATIVE, PAGE_LABELS, RULES_DISPLAY, SINGLE, SYSTEM, SLOTS, load_labels, map_labels, unpack, windows_bytes
 
 
@@ -42,7 +42,7 @@ class DialogTests(unittest.TestCase):
     def test_options_controls(self):
         labels = load_labels()
         slots, encoded = map_labels(labels, labels)
-        self.assertEqual(len(labels), 544)
+        self.assertEqual(len(labels), 561)
         error = {k: v for k, v in labels.items() if k.startswith("dialog.247.")}
         self.assertEqual(len(error), 6)
         self.assertEqual(error["dialog.247.3.1153"], "关闭")
@@ -114,7 +114,13 @@ class DialogTests(unittest.TestCase):
         self.assertEqual(len(BUTTONS), 4)
         for key, target in BUTTONS.items():
             self.assertEqual(encoded[key], encoded[target])
-        self.assertEqual(len(SETUP), 11)
+        self.assertEqual(len(SETUP), 28)
+        self.assertEqual(set(TERRAIN_ALIASES.values()), set(TERRAIN))
+        self.assertEqual(len(TERRAIN_ALIASES), 16)
+        for key, target in TERRAIN_ALIASES.items():
+            self.assertTrue(key.startswith("dialog.110."))
+            self.assertEqual(encoded[key], encoded[target])
+        self.assertIn("请稍候", labels["dialog.232.1.1592"])
 
     def test_save_feedback(self):
         labels = load_labels()
