@@ -13,5 +13,11 @@
   "string.76": "警告：无法创建 DirectSound 对象。",
   "string.77": "警告：无法设置 DirectSound 协作级别。",
   "string.78": "警告：无法创建 DirectSound 主缓冲区。",
-  "string.79": "警告：声卡不符合游戏的音频要求。"
+  "string.79": "警告：声卡不符合游戏的音频要求。",
+  "dialog.247.title": "泰伯利亚之日",
+  "dialog.247.0.65535": "泰伯利亚之日发生内部错误，",
+  "dialog.247.1.1151": "游戏无法继续运行。",
+  "dialog.247.2.1152": "原版更新和技术支持网站",
+  "dialog.247.3.1153": "关闭",
+  "dialog.247.4.65535": "http://www.westwood.com"
 }

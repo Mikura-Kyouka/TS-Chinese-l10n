@@ -41,7 +41,12 @@ class DialogTests(unittest.TestCase):
     def test_options_controls(self):
         labels = load_labels()
         slots, encoded = map_labels(labels, labels)
-        self.assertEqual(len(labels), 527)
+        self.assertEqual(len(labels), 533)
+        error = {k: v for k, v in labels.items() if k.startswith("dialog.247.")}
+        self.assertEqual(len(error), 6)
+        self.assertEqual(error["dialog.247.3.1153"], "关闭")
+        for key, value in error.items():
+            self.assertEqual(encoded[key], value)
         self.assertEqual(len(slots) - 1, 144)
         self.assertEqual(len(set(slots.values())), len(slots))
         self.assertTrue(all(n >= 33 for n in slots.values()))

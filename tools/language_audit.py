@@ -6,11 +6,31 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import struct
+
+from tools.install import GAME_HASH
 
 from tools import skirmish, tutorial_live
 from tools.paths import CONFIG, ROOT, TRANSLATIONS
 from tools.score_preview import CALLERS
 from tools.ts_l10n import catalog, resources
+
+
+def direct_lookups(exe):
+    """EA 2.03 only. Adjacent MOV ECX, id / CALL Fetch_String is positive evidence only."""
+    if hashlib.sha256(exe).hexdigest() != GAME_HASH:
+        raise ValueError("Expected EA English 2.03 Game.exe")
+    found = {}
+    for match in re.finditer(rb"(?=\xb9(.{4})\xe8(.{4}))", exe, re.S):
+        offset = match.start()
+        if not 0x1000 <= offset <= 0x2ca000 - 10:
+            continue
+        address = 0x400000 + offset + 5
+        if address + 5 + struct.unpack("<i", match[2])[0] != 0x472350:
+            continue
+        key = "string." + str(int.from_bytes(match[1], "little"))
+        found.setdefault(key, []).append(f"0x{address:X}")
+    return found
 
 
 def classify(key, text, routed):
@@ -32,7 +52,13 @@ def classify(key, text, routed):
             return "待查弹窗及备用界面"
         return "其他对话框"
     ident = int(key.split(".")[1])
-    if ident in (2, 3, 4, 5, 8, 9, 25, 26, 128, 129, 130, 131, 137, 138, 167, 168,
+    if ident == 2:
+        return "已定位多人结算计时"
+    if ident == 168:
+        return "已定位光盘提示"
+    if ident in (4, 5):
+        return "已定位价格格式"
+    if ident in (3, 8, 9, 25, 26, 128, 129, 130, 131, 137, 138, 167,
                  249, 255, 256, 257, 259, 260, 261, 262, 682, 683, 684, 687):
         return "待查战场及格式化文字"
     if ident in (*range(818, 825), 848):
@@ -57,6 +83,7 @@ def compare(game, prepared):
     for path in (CONFIG / "region-keys.json", TRANSLATIONS / "hover.zh-CN.json",
                  TRANSLATIONS / "sidebar-status.zh-CN.json"):
         routed.update("string." + n for n in json.loads(path.read_text("utf8")))
+    sites = direct_lookups((game / "Game.exe").read_bytes())
     rows = []
     for key, original in before.items():
         if key in skirmish.SINGLE + skirmish.SYSTEM:
@@ -64,7 +91,7 @@ def compare(game, prepared):
                 raise ValueError("Format mismatch: " + key)
         elif original != after[key]:
             continue
-        rows.append((classify(key, original, routed), key, original, labels.get(key, "")))
+        rows.append((classify(key, original, routed), key, original, labels.get(key, ""), ", ".join(sites.get(key, ()))))
     return sorted(rows)
 
 
@@ -78,7 +105,7 @@ def main():
     target.parent.mkdir(exist_ok=True)
     with target.open("w", encoding="utf-8-sig", newline="") as stream:
         writer = csv.writer(stream, delimiter="\t")
-        writer.writerow(("分类", "资源 ID", "英文原文", "本批译文"))
+        writer.writerow(("分类", "资源 ID", "英文原文", "本批译文", "紧邻常量的取词调用（空白不代表未使用）"))
         for row in rows:
             writer.writerow([s.replace("\r", "\\r").replace("\n", "\\n") for s in row])
     print(target, Counter(row[0] for row in rows))
