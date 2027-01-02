@@ -16,6 +16,8 @@ Requires 64-bit Windows, .NET Framework 4.8 and system code page 936 (Simplified
 
 **Settings and saves** — Both languages share `SUN.INI` (including resolution) and `KEYBOARD.INI` in the root folder. Chinese saves stay in `TS-Chinese/game`. Before updating, exit the game and move the entire `TS-Chinese` folder outside `SUN` for backup. Private v0.2 settings do not migrate automatically.
 
+Right-button scrolling uses elapsed time by default with the standard mouse mode (ScrollMethod=0). Adjust the speed in game. To restore the original behavior, set RealTimeDrag=no under [Scrolling] in TS-Chinese/settings.ini and restart. Edge scrolling is unchanged.
+
 [Install and uninstall](TS-Chinese.en.txt) · [Playtest and feedback](PLAYTEST.md) · [Development and builds](DEVELOPMENT.md#windows-patch-build) · [Guided developer test](DEVELOPMENT.md#guided-playtest)
 
 **Experimental mission selection**  In a disposable copy, open **TS-Missions.exe**. Choose a campaign and a mission by number, or type a mission ID directly. Press Enter for normal difficulty and Enter again to launch. Type 0 to go back or Q to quit. Selected missions should skip the logo and title and play the selected mission’s story video. Some branches share a video. Confirming an abort should exit the game and return to the list.

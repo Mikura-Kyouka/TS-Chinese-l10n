@@ -1,5 +1,9 @@
 # Developer handoff
 
+## After v0.5.0-alpha
+
+The maintainer approved the [right-drag timing preview](DEVELOPMENT.md#right-drag-timing-study). Batch the remaining packaged checks with the next playtest. Leave maxgameticks unchanged.
+
 ## v0.5.0-alpha
 
 Start a fresh GDI11A from TS-Missions.exe. Check Firestorm Defense and EMP icon labels, save to a new slot, then verify the next region leads to GDI12A. The previous run loaded GDI2A. Test a restart separately. Old saves retain the old stage. The new stage, icons and save prompts need live confirmation.

@@ -33,7 +33,7 @@ Use open fonts with verified redistribution rights for menu images, glyph atlase
 
 ## Workflow
 
-- Keep the [right-drag timing study](DEVELOPMENT.md#right-drag-timing-study) private. The maintainer verified consistent feel at speed five and maximum. Preserve edge scrolling and keep measurement code out of releases.
+- Keep the [right-drag measurement logs](DEVELOPMENT.md#right-drag-timing-study) private. Ship RealTimeDrag=yes for ScrollMethod=0 only and honor the settings.ini opt-out. The maintainer verified consistent feel at speed five and maximum. Preserve edge scrolling and keep measurement code out of releases.
 
 - Read [the handoff](HANDOFF.md) and [build guide](DEVELOPMENT.md#windows-patch-build). Only use the ModDB EA English 2.03 baseline. Use scripted checks first. Leave interactive tests to the maintainer unless requested. Prefer 1920×1080 borderless and compare 800×600 as needed.
 - Stage the pinned cnc-ddraw gitlink before building. Follow the [fork workflow](DEVELOPMENT.md#movie-texture-preview). Stage all intended inputs, build from a clean checkout, compare the bundled source and run tools.verify_patch on ACP 936. Prepare bilingual releases/<tag>.md for tag drafts. Leave publication to the maintainer. Ship neither Python nor original assets.

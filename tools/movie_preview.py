@@ -136,7 +136,10 @@ def compile_driver(briefings=False, scale_preview=False, *, score_game=None, wid
     script.write_text(f'@call "{env}" || exit /b 1\n' +
                       ('@cl /nologo /std:c++17 /EHsc /W4 /WX /MT /O2 /I. '
                        '..\\..\\native\\mission_request_check.cpp || exit /b 1\n'
-                       '@mission_request_check.exe || exit /b 1\n' if briefings else '') +
+                       '@mission_request_check.exe || exit /b 1\n'
+                       '@cl /nologo /std:c++17 /EHsc /W4 /WX /MT /O2 '
+                       '..\\..\\native\\drag_check.cpp || exit /b 1\n'
+                       '@drag_check.exe || exit /b 1\n' if briefings else '') +
                       ('@cl /nologo /std:c++17 /EHsc /W4 /WX /MT /O2 /I. '
                        '..\\..\\native\\briefing_pages_check.cpp || exit /b 1\n'
                        '@briefing_pages_check.exe || exit /b 1\n' if wide else '') +

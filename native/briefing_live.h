@@ -2,6 +2,7 @@
 #ifdef TS_CAMPAIGN
 #include "dialog_pages.h"
 #include "mission_start.h"
+#include "drag_live.h"
 #endif
 #ifdef TS_SPEECH_PROBE
 #include "speech_probe.h"
@@ -95,6 +96,7 @@ extern "C" void ts_briefing_tick() noexcept {
         if (supportedGame) cameo_live::install();
         if (supportedGame && ts_files::mounted) {
             mission_start::prepare();
+            drag_live::prepare();
             score_live::install();
             cameo_live::installStatus();
             dialog_pages::install();

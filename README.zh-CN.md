@@ -18,6 +18,8 @@
 
 **设置与存档**　中英文共用根目录的 `SUN.INI`（含分辨率）和 `KEYBOARD.INI`。中文存档位于 `TS-Chinese/game`。更新前请退出游戏，将整个 `TS-Chinese` 文件夹移出 `SUN` 备份。v0.2 的独立设置不会自动迁移。
 
+默认鼠标模式（ScrollMethod=0）下，右键拖动按实际时间滚屏，速度仍可在游戏内调整。要恢复原版手感，请在 TS-Chinese/settings.ini 的 [Scrolling] 下设置 RealTimeDrag=no 并重启游戏。屏幕边缘滚动保持原样。
+
 [安装与卸载](TS-Chinese.txt) · [试玩与反馈](PLAYTEST.zh-CN.md) · [开发与构建（英文）](DEVELOPMENT.md#windows-patch-build) · [开发者引导测试](DEVELOPMENT.md#guided-playtest)
 
 **实验性战役选关**　在独立测试副本双击 **TS-Missions.exe**。输入战役序号和任务序号，或直接输入任务编号。难度按回车选普通，再按回车启动。输入 0 返回，Q 退出。选关启动时应跳过徽标和版本片头，播放所选任务对应的剧情影片。部分分支共用影片。确认放弃任务后应退出游戏并回到选关列表。

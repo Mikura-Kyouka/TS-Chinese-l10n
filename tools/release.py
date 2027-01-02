@@ -65,6 +65,7 @@ def stage(folder, source, driver, version):
                        check=True, cwd=ROOT)
     for name in ("TS-Chinese.txt", "TS-Chinese.en.txt"):
         shutil.copyfile(source / name, folder / name)
+    shutil.copyfile(source / "config/settings.ini", data.parent / "settings.ini")
     notices = data / "licenses"
     shutil.copytree(source / "LICENSES", notices)
     shutil.copyfile(source / "LICENSE", notices / "LICENSE")

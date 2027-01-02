@@ -43,11 +43,17 @@ def verify(game, archive):
             if any(sun / name in originals for name in package.namelist()):
                 raise ValueError("Use a clean EA installation")
             package.extractall(sun)
+        settings = sun / "TS-Chinese/settings.ini"
+        if digest(settings) != digest(ROOT / "config/settings.ini"):
+            raise ValueError("Unexpected scrolling defaults")
+        settings.write_bytes(b"[Scrolling]\r\nRealTimeDrag=no\r\n")
         target = sun / "TS-Chinese/game"
         save = target / "probe.sav"
         for attempt in range(2):
             subprocess.run([sun / "TS-Chinese.exe", "--prepare-only"], cwd=sun, check=True,
                            timeout=90, env=dict(os.environ, PATH=""))
+            if settings.read_bytes() != b"[Scrolling]\r\nRealTimeDrag=no\r\n":
+                raise ValueError("Player settings overwritten")
             if not attempt:
                 with save.open("xb") as stream:
                     stream.write(b"private")

@@ -11,6 +11,8 @@ Press Enter for normal difficulty and Enter again to start. Use 0 to return or Q
 Use a test copy. Live behavior is unverified and previous branch choices are not reconstructed.
 First launch validates the game and prepares Chinese resources. Always launch from SUN. Both languages share SUN.INI (including resolution) and KEYBOARD.INI in SUN. Chinese saves stay in TS-Chinese/game.
 
+Right-button scrolling uses elapsed time by default with the standard mouse mode (ScrollMethod=0). Adjust the speed in game. To restore the original behavior, set RealTimeDrag=no under [Scrolling] in TS-Chinese/settings.ini and restart. Edge scrolling is unchanged.
+
 Requires 64-bit Windows, .NET Framework 4.8 and system code page 936. No Python required. Allow about 13 MiB after setup plus space for saves.
 We recommend 1920×1080 with StretchMovies=no.
 Before updating, exit and move the whole TS-Chinese folder outside SUN for backup. Private v0.2 settings are not migrated automatically. Share only the original player ZIP. Players can skip -source.zip.
